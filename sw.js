@@ -6,8 +6,10 @@
      가로채지 않음 → 항상 네트워크 우선/캐시 우회(타일 용량 폭주·오래된 경로 방지).
    - v6: 공공데이터 통합 장소(public-places.js) 프리캐시 추가 · Pretendard Variable 웹폰트 CDN
      (cdn.jsdelivr.net)도 다른 출처라 가로채지 않고 네트워크로 그대로 통과(폰트 실패 시 시스템 폰트 폴백).
+   - v7: v6.1 첫 사용자 동선 다듬기(1→2→3 스텝 가이드 · 단일 CTA 펄스 · 첫 방문 팁) 반영,
+     정적 쉘 파일 목록은 v6와 동일(index.html 갱신분을 즉시 내려받도록 캐시 이름만 상향).
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v6';
+const CACHE = 'rocent-pwa-v7';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',

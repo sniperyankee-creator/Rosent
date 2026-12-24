@@ -2890,6 +2890,279 @@ body[data-mode="pro"] .tab-btn { min-height: 58px; }
   .quick-btn.primary { background: var(--blue); border-color: var(--blue); }
 }
 
+/* =========================================================================
+   v6.1 첫 사용자 동선 다듬기 — 1→2→3 스텝 가이드 · 단일 CTA 위계 · 첫 방문 팁
+   — 히어로 아래 빠른 시작·위치/가상 주행 버튼은 아웃라인 보조 스타일로 낮추고,
+     지금 눌러야 할 핵심 버튼 1개만 로드 블루 + 은은한 펄스 링으로 강조.
+   — 내비 카드 상단 #quickGuideSteps 가 상태에 따라 1→2→3→안내 중 으로 자동 이동.
+   ========================================================================= */
+
+/* 1) 첫 방문 한 줄 슬림 팁 (#firstVisitTip) */
+.first-visit-tip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 6px 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(29, 86, 188, 0.16);
+  background: linear-gradient(90deg, #EEF4FC 0%, #FFFFFF 82%);
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+  word-break: keep-all;
+  box-shadow: 0 2px 10px rgba(15, 61, 130, 0.04);
+}
+.first-visit-tip[hidden] { display: none !important; }
+.fvt-spark {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #2563EB 0%, #1D56BC 100%);
+  color: #FFFFFF;
+  font-size: 11px;
+  line-height: 1;
+  box-shadow: 0 4px 10px -4px rgba(29, 86, 188, 0.6);
+}
+.fvt-text { flex: 1; min-width: 0; }
+.fvt-text strong { color: var(--ink); font-weight: 800; }
+.fvt-demo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  margin: 0 1px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(29, 86, 188, 0.3);
+  background: var(--sky-tint);
+  color: var(--blue);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  vertical-align: middle;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, transform 0.08s ease;
+}
+.fvt-demo:active { transform: scale(0.96); background: #DCE9FF; }
+@media (hover: hover) {
+  .fvt-demo:hover { background: #DCE9FF; }
+}
+.fvt-arrow { color: var(--blue); font-weight: 800; }
+.fvt-close {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+.fvt-close:active { background: var(--card-soft); }
+
+/* 2) 히어로 아래 중복 주행 버튼 2줄 슬림화 — 보조·아웃라인 */
+#quickBar .quick-btn,
+#quickBar .quick-btn.primary {
+  min-height: 42px;
+  padding: 8px 6px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  box-shadow: none;
+}
+#quickBar .quick-btn.primary { border-color: var(--line-strong); color: var(--ink); }
+#quickBar .quick-btn .glyph { width: 15px; height: 15px; }
+#quickBar .quick-btn:active { background: var(--card-soft); }
+
+#viewNav > .controls {
+  background: transparent;
+  border: 1px solid var(--line);
+  box-shadow: none;
+  padding: 10px 12px 11px;
+  gap: 8px;
+}
+#viewNav > .controls .ctrl-row .btn,
+#viewNav > .controls .ctrl-row .btn.primary {
+  min-height: 40px;
+  padding: 7px 10px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+#viewNav > .controls .ctrl-row .btn.primary { border-color: var(--line-strong); color: var(--ink); }
+#viewNav > .controls .ctrl-row .btn.active-sim { background: var(--gold-tint); border-color: var(--gold-line); color: var(--gold-ink); }
+#viewNav > .controls .ctrl-row .btn.warn { background: #FDECEC; border-color: #F3B8B8; color: #A93226; }
+#viewNav > .controls .ctrl-row .btn .glyph { width: 15px; height: 15px; }
+#viewNav > .controls .toggle-chip { min-height: 36px; padding: 5px 11px; font-size: 12px; }
+#viewNav > .controls .status-line { font-size: 12px; }
+
+/* 3) 1 → 2 → 3 스텝 가이드 바 (#quickGuideSteps) — 내비 카드 바로 위 */
+.quick-guide-wrap { display: grid; gap: 6px; min-width: 0; }
+.quick-guide {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 620px;
+}
+.qg-step {
+  flex: 1 1 0;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.qg-num {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--card-soft);
+  border: 1px solid var(--line);
+  color: var(--ink-muted);
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  transition: inherit;
+}
+.qg-sep { flex: 0 0 auto; color: var(--line-strong); font-size: 12px; font-weight: 800; line-height: 1; }
+.qg-step.is-done {
+  border-color: rgba(13, 148, 136, 0.3);
+  background: rgba(94, 234, 212, 0.16);
+  color: #0F766E;
+}
+.qg-step.is-done .qg-num { background: #0F766E; border-color: #0F766E; color: #FFFFFF; }
+.qg-step.is-active {
+  border-color: #1D56BC;
+  background: linear-gradient(135deg, #2563EB 0%, #1D56BC 100%);
+  color: #FFFFFF;
+  font-weight: 800;
+  box-shadow: 0 0 0 3px rgba(29, 86, 188, 0.14), 0 8px 18px -12px rgba(29, 86, 188, 0.75);
+}
+.qg-step.is-active .qg-num { background: #FFFFFF; border-color: #FFFFFF; color: #1D56BC; }
+.quick-guide-status {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(13, 148, 136, 0.3);
+  background: rgba(94, 234, 212, 0.18);
+  color: #0F766E;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.quick-guide-status[hidden] { display: none !important; }
+.qg-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #14B8A6;
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.18);
+}
+
+/* 4) 지금 눌러야 할 핵심 버튼 딱 1개 — 선명한 로드 블루 + 은은한 펄스 링 */
+@keyframes qgCtaPulse {
+  0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.36), 0 10px 20px -12px rgba(29, 86, 188, 0.7); }
+  70% { box-shadow: 0 0 0 10px rgba(37, 99, 235, 0), 0 10px 20px -12px rgba(29, 86, 188, 0.7); }
+  100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0), 0 10px 20px -12px rgba(29, 86, 188, 0.7); }
+}
+@keyframes qgFieldGlow {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(29, 86, 188, 0.1); border-color: rgba(29, 86, 188, 0.5); }
+  50% { box-shadow: 0 0 0 5px rgba(29, 86, 188, 0.06); border-color: #1D56BC; }
+}
+.nav-side-btn.primary,
+.nav-btn.primary {
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  color: var(--blue);
+  font-weight: 800;
+}
+.nav-side-btn.primary.is-cta,
+.nav-btn.primary.is-cta {
+  background: linear-gradient(135deg, #2563EB 0%, #1D56BC 100%);
+  border-color: #1D56BC;
+  color: #FFFFFF;
+  animation: qgCtaPulse 2s ease-out infinite;
+}
+.nav-btn.is-alt {
+  background: var(--sky-tint);
+  border-color: rgba(29, 86, 188, 0.35);
+  color: var(--blue);
+}
+.nav-field.is-guide-target .nav-input {
+  background: var(--card);
+  border-color: rgba(29, 86, 188, 0.5);
+  animation: qgFieldGlow 2.4s ease-in-out infinite;
+}
+.nav-presets.is-guide-target .nav-dest-chip {
+  border-color: rgba(29, 86, 188, 0.3);
+  background: var(--sky-tint);
+  color: var(--blue);
+}
+.nav-presets.is-guide-target .nav-dest-chip[data-dest="강릉 경포대"] { font-weight: 800; border-color: rgba(29, 86, 188, 0.55); }
+
+@media (max-width: 430px) {
+  .first-visit-tip { font-size: 11.5px; gap: 6px; padding-left: 8px; }
+  .quick-guide { gap: 3px; }
+  .qg-step { font-size: 11px; padding: 4px 4px; gap: 4px; min-height: 36px; }
+  .qg-num { width: 20px; height: 20px; font-size: 10px; }
+  .qg-sep { font-size: 10px; }
+}
+@media (prefers-color-scheme: dark) {
+  .first-visit-tip { border-color: var(--line-strong); background: linear-gradient(90deg, rgba(56, 189, 248, 0.12) 0%, var(--card) 82%); }
+  .fvt-demo { border-color: rgba(91, 155, 240, 0.45); }
+  .fvt-demo:active { background: rgba(56, 189, 248, 0.22); }
+  #quickBar .quick-btn, #quickBar .quick-btn.primary,
+  #viewNav > .controls .ctrl-row .btn, #viewNav > .controls .ctrl-row .btn.primary {
+    background: var(--card);
+    border-color: var(--line-strong);
+  }
+  .qg-step.is-done, .quick-guide-status { background: rgba(94, 234, 212, 0.14); color: #5EEAD4; border-color: rgba(94, 234, 212, 0.32); }
+  .qg-step.is-done .qg-num { background: #0F766E; border-color: #0F766E; color: #FFFFFF; }
+  .qg-step.is-active { border-color: #1D56BC; }
+  .qg-step.is-active .qg-num { background: #FFFFFF; color: #1D56BC; }
+  #viewNav > .controls .ctrl-row .btn.warn { background: rgba(169, 50, 38, 0.16); border-color: rgba(248, 113, 113, 0.45); color: #FCA5A5; }
+}
+
 </style>
 </head>
 <body data-mode="family" data-tab="nav">
@@ -2950,6 +3223,12 @@ body[data-mode="pro"] .tab-btn { min-height: 58px; }
       <p class="hero-lead" id="heroLead">이동하면서 국토 공부까지, 지나치는 곳마다 들려줘요</p>
       <p class="hero-sub" id="heroSub">차 안에서 편하게 듣고 퀴즈로 익히는 전국 2,354곳 길 위의 도슨트</p>
     </section>
+
+  <div class="first-visit-tip" id="firstVisitTip" role="note" aria-label="처음 방문 안내">
+      <span class="fvt-spark" aria-hidden="true">✦</span>
+      <span class="fvt-text"><strong>처음이신가요?</strong> <button type="button" class="fvt-demo" id="firstVisitDemo">강릉 경포대</button>를 눌러 보세요 <span class="fvt-arrow" aria-hidden="true">→</span> 경로·명소·결빙 구간이 한눈에 나와요</span>
+      <button type="button" class="fvt-close" id="firstVisitTipClose" aria-label="첫 방문 안내 닫기">×</button>
+    </div>
 
   <div class="quick-bar" id="quickBar" role="group" aria-label="빠른 시작">
       <button type="button" class="quick-btn primary" id="driveBtn">
@@ -3025,6 +3304,25 @@ body[data-mode="pro"] .tab-btn { min-height: 58px; }
         <span id="navUpdated">경로 탐색 OSRM 공개 서버</span>
       </div>
 
+      <div class="quick-guide-wrap">
+        <ol class="quick-guide" id="quickGuideSteps" data-stage="dest" aria-label="내비 이용 순서 1 목적지 선택 2 경로 찾기 3 안내 시작">
+          <li class="qg-step is-active" id="qgStep1" data-step="dest" aria-current="step">
+            <span class="qg-num" aria-hidden="true">1</span><span class="qg-label">목적지 선택</span>
+          </li>
+          <li class="qg-sep" aria-hidden="true">→</li>
+          <li class="qg-step" id="qgStep2" data-step="route">
+            <span class="qg-num" aria-hidden="true">2</span><span class="qg-label" id="qgStep2Label">경로 찾기</span>
+          </li>
+          <li class="qg-sep" aria-hidden="true">→</li>
+          <li class="qg-step" id="qgStep3" data-step="start">
+            <span class="qg-num" aria-hidden="true">3</span><span class="qg-label">안내 시작</span>
+          </li>
+        </ol>
+        <div class="quick-guide-status" id="quickGuideStatus" role="status" aria-live="polite" hidden>
+          <span class="qg-status-dot" aria-hidden="true"></span><span id="quickGuideStatusText">안내 중 · 자동 해설 ON</span>
+        </div>
+      </div>
+
       <div class="nav-card">
         <div class="nav-search-grid">
           <div class="nav-field">
@@ -3036,7 +3334,7 @@ body[data-mode="pro"] .tab-btn { min-height: 58px; }
             <div class="nav-suggest" id="navOriginSuggest" role="listbox" aria-label="출발지 검색 결과" hidden></div>
           </div>
           <button type="button" class="nav-swap-btn" id="navSwapBtn" aria-label="출발지와 목적지 바꾸기">⇅</button>
-          <div class="nav-field">
+          <div class="nav-field" id="navDestField">
             <label for="navDestInput">목적지</label>
             <div class="nav-input-row">
               <input type="search" class="nav-input" id="navDestInput" placeholder="목적지 검색 (명소 2,354 · 박물관·미술관 · 전통시장 · 체험농장 · 축제 · 라이더)" aria-label="목적지 검색" autocomplete="off" enterkeyhint="search">
@@ -3071,7 +3369,7 @@ body[data-mode="pro"] .tab-btn { min-height: 58px; }
             <div class="nav-progress" id="navProgress" role="progressbar" aria-label="경로 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="nav-progress-fill" id="navProgressBar"></i></div>
             <div class="nav-hud-actions">
               <button type="button" class="nav-btn primary" id="navStartBtn">안내 시작</button>
-              <button type="button" class="nav-btn" id="navSimBtn">모의 주행</button>
+              <button type="button" class="nav-btn" id="navSimBtn" title="차에 타지 않고 실제 도로 경로를 빠르게 달려 보는 체험용 주행">모의 주행</button>
               <button type="button" class="toggle-chip" id="navFollowBtn" aria-pressed="true">내 위치 고정</button>
               <button type="button" class="toggle-chip" id="navRiderToggle" aria-pressed="false">라이더 스팟 포함</button>
               <button type="button" class="toggle-chip" id="navPublicToggle" aria-pressed="false">박물관·시장·농장 포함</button>
@@ -6721,6 +7019,7 @@ function setAutoSpeak(on) {
   if (b) b.setAttribute('aria-pressed', String(state.autoSpeak));
   const s = document.getElementById('autoSpeakState');
   if (s) s.textContent = state.autoSpeak ? 'ON' : 'OFF';
+  if (typeof navUpdateGuide === 'function') navUpdateGuide();
 }
 
 function setDriveUI(on) {
@@ -7414,6 +7713,7 @@ function navSetOrigin(lm) {
   navRenderPresetState();
   navRenderRouteMeta();
   navUpdateExternalLinks();
+  navUpdateGuide();
 }
 function navSetDest(lm) {
   if (!lm) return;
@@ -7421,6 +7721,7 @@ function navSetDest(lm) {
   navSetInputVal('navDestInput', lm.name);
   navRenderRouteMeta();
   navUpdateExternalLinks();
+  navUpdateGuide();
 }
 function navRenderPresetState() {
   document.querySelectorAll('.nav-preset-chip').forEach(ch => {
@@ -7584,7 +7885,7 @@ function navPlanRoute() {
     navStopNav(false); navStopSim(true);
     navState.route = null; navState.corridor = []; navState.progress = 0; navState.pos = null;
     navSetNotice('출발지와 목적지가 같아요. 다른 목적지를 골라 주세요.');
-    navUpdateHud(); navRenderPins(); navRenderRouteMeta(); navUpdateExternalLinks();
+    navUpdateHud(); navRenderPins(); navRenderRouteMeta(); navUpdateExternalLinks(); navUpdateGuide();
     return;
   }
   navStopNav(false);
@@ -7595,6 +7896,7 @@ function navPlanRoute() {
   navClearRouteLayers();
   navUpdateHud(); navRenderPins(); navRenderRouteMeta(); navUpdateExternalLinks();
   navSetNotice('실제 도로 경로를 찾는 중… (' + o.name + ' → ' + d.name + ')');
+  navUpdateGuide();
   if (!navHasLeaflet()) navLoadLeafletFallback(); else navEnsureMap();
   const url = navOsrmUrl(o, d);
   navState.lastOsrmUrl = url;
@@ -7653,6 +7955,7 @@ function navApplyRoute(route) {
   navRenderRouteMeta();
   navUpdateExternalLinks();
   navRenderRouteOnMap();
+  navUpdateGuide();
 }
 
 /* ---------- 경로 회랑(corridor) 추출: 도로 회랑 폭 안의 명소·축제·라이더·블랙아이스 ---------- */
@@ -8114,6 +8417,80 @@ function navUpdateMeMarker(lat, lng) {
   }
 }
 
+/* ---------- v6.1 첫 사용자 동선: 1→2→3 스텝 가이드 · 단일 CTA 펄스 ---------- */
+const FIRST_TIP_KEY = 'rocent_first_tip_closed';
+function navGuideStage() {
+  if (navState.active || navState.simulating) return 'driving';
+  if (navState.route) return 'start';
+  if (navState.dest || navInputVal('navDestInput').trim()) return 'route';
+  return 'dest';
+}
+function navSetClass(id, cls, on) {
+  const el = typeof id === 'string' ? document.getElementById(id) : id;
+  if (!el) return;
+  const list = String(el.className || '').split(/\s+/).filter(Boolean);
+  const has = list.indexOf(cls) !== -1;
+  if (on && !has) list.push(cls);
+  if (!on && has) list.splice(list.indexOf(cls), 1);
+  el.className = list.join(' ');
+}
+function navUpdateGuide() {
+  const stage = navGuideStage();
+  const guide = document.getElementById('quickGuideSteps');
+  if (guide) guide.setAttribute('data-stage', stage);
+  const steps = [
+    { id: 'qgStep1', key: 'dest' },
+    { id: 'qgStep2', key: 'route' },
+    { id: 'qgStep3', key: 'start' }
+  ];
+  for (let i = 0; i < steps.length; i++) {
+    const el = document.getElementById(steps[i].id);
+    if (!el) continue;
+    const isActive = stage !== 'driving' && stage === steps[i].key;
+    const isDone = stage === 'driving' || (stage === 'start' && i < 2);
+    navSetClass(el, 'is-active', isActive);
+    navSetClass(el, 'is-done', isDone && !isActive);
+    if (isActive) el.setAttribute('aria-current', 'step');
+    else el.removeAttribute('aria-current');
+  }
+  const step2Label = document.getElementById('qgStep2Label');
+  if (step2Label) step2Label.textContent = navState.loading ? '경로 찾는 중…' : '경로 찾기';
+  const status = document.getElementById('quickGuideStatus');
+  if (status) {
+    status.hidden = stage !== 'driving';
+    const stText = document.getElementById('quickGuideStatusText');
+    if (stText && stage === 'driving') stText.textContent = '안내 중 · 자동 해설 ' + (state.autoSpeak ? 'ON' : 'OFF');
+  }
+  navSetClass('navRouteBtn', 'is-cta', stage === 'route');
+  navSetClass('navStartBtn', 'is-cta', stage === 'start');
+  navSetClass('navSimBtn', 'is-alt', stage === 'start');
+  navSetClass('navDestField', 'is-guide-target', stage === 'dest');
+  navSetClass('navQuickChips', 'is-guide-target', stage === 'dest');
+  return stage;
+}
+function initFirstVisitTip() {
+  const tip = document.getElementById('firstVisitTip');
+  if (!tip) return;
+  let closed = false;
+  try { closed = localStorage.getItem(FIRST_TIP_KEY) === '1'; } catch (e) {}
+  tip.hidden = !!closed;
+  const closeBtn = document.getElementById('firstVisitTipClose');
+  if (closeBtn) closeBtn.addEventListener('click', function () {
+    tip.hidden = true;
+    try { localStorage.setItem(FIRST_TIP_KEY, '1'); } catch (e) {}
+  });
+  const demo = document.getElementById('firstVisitDemo');
+  if (demo) demo.addEventListener('click', function () {
+    const target = navResolveQuery('강릉 경포대');
+    if (!target) return;
+    navSetDest(target);
+    const box = document.getElementById('navDestSuggest');
+    if (box) box.hidden = true;
+    navSetNotice('목적지를 ' + target.name + '(으)로 설정했어요.');
+    navStartPlanningFromCurrent();
+  });
+}
+
 /* ---------- 내비게이션 동작: 안내 시작 · 모의 주행 · 반경 진입 자동 안내 ---------- */
 function navUpdateNavButtons() {
   const sb = document.getElementById('navStartBtn');
@@ -8132,6 +8509,7 @@ function navUpdateNavButtons() {
   if (rb) rb.setAttribute('aria-pressed', String(navRiderIncluded()));
   const pb = document.getElementById('navPublicToggle');
   if (pb) pb.setAttribute('aria-pressed', String(navPublicIncluded()));
+  navUpdateGuide();
 }
 function navStopNav(showNotice) {
   if (navState.watchId != null && navigator.geolocation) {
@@ -8337,7 +8715,7 @@ function initNav() {
   const oi = document.getElementById('navOriginInput');
   if (oi) oi.addEventListener('input', () => navRenderSuggest('origin', oi.value));
   const di = document.getElementById('navDestInput');
-  if (di) di.addEventListener('input', () => navRenderSuggest('dest', di.value));
+  if (di) di.addEventListener('input', () => { navRenderSuggest('dest', di.value); navUpdateGuide(); });
   const gb = document.getElementById('navGpsBtn');
   if (gb) gb.addEventListener('click', () => navRequestGpsOrigin(!!navState.dest));
   const rb = document.getElementById('navRouteBtn');
@@ -8349,7 +8727,7 @@ function initNav() {
     if (d) navSetOrigin(d); else navSetInputVal('navOriginInput', '');
     if (o) navSetDest(o); else navSetInputVal('navDestInput', '');
     navState.origin = d || null; navState.dest = o || null;
-    navRenderPresetState(); navRenderRouteMeta(); navUpdateExternalLinks();
+    navRenderPresetState(); navRenderRouteMeta(); navUpdateExternalLinks(); navUpdateGuide();
     if (navState.origin && navState.dest) navPlanRoute();
   });
   document.querySelectorAll('.nav-dest-chip').forEach(ch => {
@@ -8381,6 +8759,8 @@ function initNav() {
   navRenderRouteMeta();
   navUpdateExternalLinks();
   navRenderPresetState();
+  initFirstVisitTip();
+  navUpdateGuide();
   // 이미 위치 권한이 허용된 사용자는 출발지를 내 위치(GPS)로 미리 채워 둔다
   try {
     if (navigator.permissions && typeof navigator.permissions.query === 'function') {
