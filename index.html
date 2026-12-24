@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>로슨트 — 길위의 도슨트</title>
 <meta name="description" content="주행 중 지나치는 전국 2,354곳 명소의 이야기를 들려주는 길 위의 도슨트, 로슨트. 오디 공식 성우 녹음 1,101곳 스트리밍 + 내장 AI 음성 5곳 + 구어체 도슨트 TTS + 전국 박물관·미술관 300곳·전통시장 200곳·체험농장 57곳 공공데이터 통합 탐색. 공공데이터 활용 민간 시범 서비스.">
-<meta name="theme-color" content="#0F3D82">
+<meta name="theme-color" content="#1D56BC">
 <meta name="color-scheme" content="light dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,6 +17,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
+<link rel="icon" href="icons/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
 <!-- v6.0 실제 도로 내비: Leaflet 1.9.4 공식 CDN(unpkg) + 실패 시 jsdelivr·cdnjs 폴백, CartoDB Voyager 타일(실패 시 OSM 타일 폴백) -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';">
 <!-- 공유 미리보기(카카오톡·유튜브·SNS). GitHub Pages 공개 주소 기준 절대 URL -->
@@ -29,7 +32,7 @@
 <meta property="og:image" content="https://sniperyankee-creator.github.io/Rosent/icons/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="갈색 관광지 표지판 도안의 로슨트 — 길위의 도슨트">
+<meta property="og:image:alt" content="청량한 블루 나침반과 민트빛 음파 도안의 로슨트 — 길위의 도슨트">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="로슨트 — 길위의 도슨트">
 <meta name="twitter:description" content="전국 2,354곳 명소를 지날 때마다 들려주는 차 안의 역사 도슨트. 오디 성우 해설 1,101곳 스트리밍과 구어체 도슨트 TTS, 한 줄 퀴즈.">
@@ -45,7 +48,7 @@
 
   Chosen: the docent's heritage field booklet, bound with a brown tourist signboard on its
   cover. v6.0: 맑은 공공 블루·아이스 화이트 팔레트(#F5F8FD · #FFFFFF · #1D56BC · #2563EB · #0EA5E9),
-  로슨트 시그니처 갈색 관광지 표지판(#5C3A21)만 포인트 컬러로 사용. Pretendard Variable 웹폰트.
+  현재 안내 표지판은 모던 블루 도로표지판(#2563EB→#1D56BC→#0F3D82) 그라데이션. Pretendard Variable 웹폰트.
   v5.0: 가족·교육(기본) / 라이더·전문가 2탭 모드, 추천 학습 코스 4개, 한 줄 역사 퀴즈,
   권역별 여행 여권, 가족 추천 문구 복사. 큐레이션 112곳 + 오디 2,242곳 = 2,354곳.
   v5.1: 실제 소리가 나는 음성 해설 플레이어 — ① 한국관광공사 오디 공식 성우 MP3
@@ -71,11 +74,11 @@
 
   --espresso: #0F3D82;
   --espresso-deep: #0A2E63;
-  --sign-bg: #5C3A21;
-  --sign-bg-deep: #462B16;
-  --sign-border: #F7F2E8;
-  --sign-ink: #FFFBF4;
-  --sign-muted: #EADCC8;
+  --sign-bg: #1D56BC;
+  --sign-bg-deep: #0F3D82;
+  --sign-border: #EAF2FF;
+  --sign-ink: #FFFFFF;
+  --sign-muted: #D6E6FF;
 
   --forest: #1D56BC;
   --forest-ink: #1D56BC;
@@ -94,7 +97,7 @@
   --radius: 20px;
   --radius-sm: 14px;
   --shadow: 0 2px 10px rgba(15, 61, 130, 0.05), 0 10px 24px -20px rgba(15, 61, 130, 0.22);
-  --sign-shadow: 0 2px 4px rgba(52, 35, 20, 0.1), 0 18px 36px -20px rgba(52, 35, 20, 0.6);
+  --sign-shadow: 0 2px 4px rgba(15, 61, 130, 0.1), 0 18px 36px -20px rgba(15, 61, 130, 0.6);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -110,11 +113,11 @@
 
     --espresso: #1B3F76;
     --espresso-deep: #122C54;
-    --sign-bg: #5C3A21;
-    --sign-bg-deep: #3F2613;
-    --sign-border: #F2E9DC;
-    --sign-ink: #FFFBF4;
-    --sign-muted: #E5D4C1;
+    --sign-bg: #1D56BC;
+    --sign-bg-deep: #0F3D82;
+    --sign-border: #DCE9FF;
+    --sign-ink: #FFFFFF;
+    --sign-muted: #D6E6FF;
 
     --forest: #5B9BF0;
     --forest-ink: #8FC0FF;
@@ -194,8 +197,8 @@ body {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  color: #F3C66B;
-  box-shadow: inset 0 0 0 1.5px rgba(247, 242, 232, 0.5), 0 6px 14px -8px rgba(52, 35, 20, 0.7);
+  color: #BAE6FD;
+  box-shadow: inset 0 0 0 1.5px rgba(234, 242, 255, 0.5), 0 6px 14px -8px rgba(15, 61, 130, 0.7);
 }
 
 .brand-text h1 {
@@ -318,7 +321,7 @@ body {
 .mode-tab[aria-selected="true"] {
   background: var(--espresso);
   color: var(--sign-ink);
-  box-shadow: 0 8px 16px -10px rgba(52, 35, 20, 0.8);
+  box-shadow: 0 8px 16px -10px rgba(15, 61, 130, 0.8);
 }
 
 .mode-tab:active { transform: scale(0.985); }
@@ -373,7 +376,7 @@ body {
 
 .btn:active { transform: scale(0.97); }
 .btn.primary { background: var(--forest); border-color: var(--forest); color: #FFFFFF; }
-.btn.active-sim { background: var(--gold); border-color: var(--gold); color: #2B1A04; }
+.btn.active-sim { background: var(--gold); border-color: var(--gold); color: #0F3D82; }
 .btn.warn { background: #A93226; border-color: #A93226; color: #FFFFFF; }
 
 .opts-row {
@@ -640,9 +643,9 @@ body[data-mode="pro"] .drive-end { min-height: 52px; font-size: 15px; }
   border-color: var(--espresso);
   color: var(--sign-ink);
 }
-.course-card[aria-pressed="true"] .course-card-sub { color: #F3C66B; }
+.course-card[aria-pressed="true"] .course-card-sub { color: #BAE6FD; }
 .course-card[aria-pressed="true"] .course-card-meta { color: var(--sign-muted); }
-.course-card[aria-pressed="true"] .course-route i { background: #F3C66B; }
+.course-card[aria-pressed="true"] .course-route i { background: #BAE6FD; }
 .course-card[aria-pressed="true"] .course-route i + i::before { background: rgba(243, 198, 107, 0.5); }
 
 .course-banner {
@@ -714,7 +717,7 @@ body[data-mode="pro"] .drive-end { min-height: 52px; font-size: 15px; }
   height: 26px;
   border-radius: 50%;
   background: var(--gold);
-  color: #2B1A04;
+  color: #0F3D82;
   display: inline-grid;
   place-items: center;
   font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif; font-variant-numeric: tabular-nums;
@@ -1069,7 +1072,7 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
   line-height: 1;
   color: var(--espresso);
 }
-@media (prefers-color-scheme: dark) { .pro-count { color: #F3C66B; } }
+@media (prefers-color-scheme: dark) { .pro-count { color: #BAE6FD; } }
 .pro-card em {
   font-style: normal;
   font-size: 12px;
@@ -1102,20 +1105,20 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
 
 /* ---------- Heritage signboard hero ---------- */
 .sign-outer {
-  background: linear-gradient(152deg, #5B3B27 0%, var(--sign-bg) 48%, var(--sign-bg-deep) 100%);
+  background: linear-gradient(152deg, #2563EB 0%, var(--sign-bg) 48%, var(--sign-bg-deep) 100%);
   border-radius: 22px;
   padding: 8px;
   box-shadow: var(--sign-shadow);
 }
 
 .sign-inner {
-  border: 1.5px solid rgba(247, 242, 232, 0.55);
+  border: 1.5px solid rgba(234, 242, 255, 0.55);
   border-radius: 15px;
   padding: 17px 17px 15px;
   color: var(--sign-ink);
   display: grid;
   gap: 13px;
-  box-shadow: inset 0 0 0 4px rgba(247, 242, 232, 0.07);
+  box-shadow: inset 0 0 0 4px rgba(234, 242, 255, 0.07);
 }
 
 .sign-head {
@@ -1132,13 +1135,13 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
   gap: 6px;
   font-size: 12px;
   font-weight: 700;
-  color: #F3C66B;
+  color: #BAE6FD;
 }
 
 .sign-region-pill {
   padding: 2px 8px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 251, 244, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.45);
   color: var(--sign-ink);
   font-size: 11px;
   font-weight: 700;
@@ -1150,8 +1153,8 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
   font-weight: 700;
   line-height: 1;
   color: var(--sign-ink);
-  background: rgba(20, 12, 6, 0.35);
-  border: 1.5px solid rgba(255, 251, 244, 0.32);
+  background: rgba(8, 22, 50, 0.35);
+  border: 1.5px solid rgba(255, 255, 255, 0.32);
   border-radius: 11px;
   padding: 7px 11px;
   white-space: nowrap;
@@ -1176,8 +1179,8 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
 }
 
 .story-box {
-  background: rgba(18, 10, 5, 0.28);
-  border: 1px solid rgba(255, 251, 244, 0.16);
+  background: rgba(8, 22, 50, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 13px;
   padding: 13px 14px;
 }
@@ -1185,7 +1188,7 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
 .story-label {
   font-size: 11.5px;
   font-weight: 700;
-  color: #F3C66B;
+  color: #BAE6FD;
   margin-bottom: 5px;
   letter-spacing: 0.01em;
 }
@@ -1201,7 +1204,7 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
 .story-tip {
   margin: 9px 0 0;
   padding-top: 9px;
-  border-top: 1px dashed rgba(255, 251, 244, 0.24);
+  border-top: 1px dashed rgba(255, 255, 255, 0.24);
   font-size: 12.5px;
   color: var(--sign-muted);
   line-height: 1.5;
@@ -1218,8 +1221,8 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
   min-height: 52px;
   border-radius: 13px;
   border: 1.5px solid var(--sign-border);
-  background: #E2A531;
-  color: #2B1A04;
+  background: #FFFFFF;
+  color: #0F3D82;
   font-family: inherit;
   font-size: 15px;
   font-weight: 800;
@@ -1231,25 +1234,25 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
 }
 .sign-btn:active { transform: scale(0.97); }
 .sign-btn.ghost {
-  background: rgba(255, 251, 244, 0.1);
+  background: rgba(255, 255, 255, 0.1);
   color: var(--sign-ink);
-  border-color: rgba(255, 251, 244, 0.5);
+  border-color: rgba(255, 255, 255, 0.5);
   font-size: 14px;
   font-weight: 700;
 }
-.sign-btn.speaking { background: #FFFBF4; color: #3C2618; }
+.sign-btn.speaking { background: #0EA5E9; color: #FFFFFF; }
 
 .tts-note {
   margin: 0;
   font-size: 12px;
-  color: #F3C66B;
+  color: #BAE6FD;
   line-height: 1.45;
 }
 
 /* ---------- v5.1 음성 해설 플레이어 ---------- */
 .player {
-  background: rgba(18, 10, 5, 0.34);
-  border: 1px solid rgba(255, 251, 244, 0.2);
+  background: rgba(8, 22, 50, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 13px;
   padding: 12px 13px 11px;
   display: grid;
@@ -1272,7 +1275,7 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
   border-radius: 999px;
   background: rgba(243, 198, 107, 0.18);
   border: 1px solid rgba(243, 198, 107, 0.62);
-  color: #F6D28A;
+  color: #BAE6FD;
   font-size: 11.5px;
   font-weight: 800;
   letter-spacing: 0.01em;
@@ -1283,7 +1286,7 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #F3C66B;
+  background: #BAE6FD;
   box-shadow: 0 0 0 3px rgba(243, 198, 107, 0.22);
 }
 
@@ -1323,10 +1326,10 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
   right: 0;
   height: 6px;
   border-radius: 999px;
-  background: rgba(255, 251, 244, 0.24);
+  background: rgba(255, 255, 255, 0.24);
 }
 .player-seek:focus-visible {
-  outline: 2px solid #F3C66B;
+  outline: 2px solid #BAE6FD;
   outline-offset: 2px;
 }
 .player-fill {
@@ -1335,7 +1338,7 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
   width: 0%;
   height: 6px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #F3C66B, #E2A531);
+  background: linear-gradient(90deg, #7DD3FC, #FFFFFF);
   pointer-events: none;
 }
 .player-knob {
@@ -1345,8 +1348,8 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
   height: 16px;
   margin-left: -8px;
   border-radius: 50%;
-  background: #FFFBF4;
-  border: 2px solid #E2A531;
+  background: #FFFFFF;
+  border: 2px solid #FFFFFF;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
   pointer-events: none;
 }
@@ -1375,8 +1378,8 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
   height: 48px;
   border-radius: 50%;
   border: 1.5px solid var(--sign-border);
-  background: #F3C66B;
-  color: #2B1A04;
+  background: #7DD3FC;
+  color: #0F3D82;
   font-family: inherit;
   font-size: 16px;
   font-weight: 800;
@@ -1387,7 +1390,7 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
   cursor: pointer;
 }
 .player-toggle:active { transform: scale(0.95); }
-.player-toggle.playing { background: #FFFBF4; }
+.player-toggle.playing { background: #FFFFFF; color: #0F3D82; }
 
 .speed-group {
   display: flex;
@@ -1402,8 +1405,8 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
   min-width: 50px;
   padding: 0 8px;
   border-radius: 11px;
-  border: 1px solid rgba(255, 251, 244, 0.34);
-  background: rgba(255, 251, 244, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.06);
   color: var(--sign-muted);
   font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif; font-variant-numeric: tabular-nums;
   font-size: 15px;
@@ -1413,15 +1416,15 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
 }
 .speed-btn:active { transform: scale(0.96); }
 .speed-btn[aria-pressed="true"] {
-  background: #FFFBF4;
-  color: #3C2618;
-  border-color: #FFFBF4;
+  background: #FFFFFF;
+  color: #0F3D82;
+  border-color: #FFFFFF;
 }
 
 .player-note {
   margin: 0;
   font-size: 12px;
-  color: #F3C66B;
+  color: #BAE6FD;
   line-height: 1.45;
   word-break: keep-all;
 }
@@ -1435,7 +1438,7 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
   border-radius: 13px;
   border: 1.5px solid rgba(243, 198, 107, 0.6);
   background: rgba(243, 198, 107, 0.12);
-  color: #F6D28A;
+  color: #BAE6FD;
   font-family: inherit;
   font-size: 13.5px;
   font-weight: 700;
@@ -1576,7 +1579,7 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
   padding: 8px 14px;
   border-radius: 999px;
   background: var(--gold);
-  color: #2B1A04;
+  color: #0F3D82;
   font-size: 13.5px;
   font-weight: 800;
   box-shadow: 0 8px 18px -8px rgba(201, 138, 24, 0.75);
@@ -1859,7 +1862,7 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
   height: 23px;
   border-radius: 50%;
   background: var(--gold);
-  color: #2B1A04;
+  color: #0F3D82;
   display: inline-grid;
   place-items: center;
   font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif; font-variant-numeric: tabular-nums;
@@ -1966,11 +1969,11 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
 .passport-bar {
   height: 6px;
   border-radius: 999px;
-  background: rgba(52, 35, 20, 0.09);
+  background: rgba(15, 61, 130, 0.09);
   overflow: hidden;
 }
 @media (prefers-color-scheme: dark) {
-  .passport-bar { background: rgba(255, 251, 244, 0.12); }
+  .passport-bar { background: rgba(255, 255, 255, 0.12); }
 }
 .passport-bar i {
   display: block;
@@ -2014,7 +2017,7 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
 }
 .seal.complete {
   background: var(--gold);
-  color: #2B1A04;
+  color: #0F3D82;
 }
 
 .passport-stars {
@@ -2172,7 +2175,7 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
   border-radius: 999px;
   border: 0;
   background: var(--espresso);
-  color: #FFFBF4;
+  color: #FFFFFF;
   font-family: inherit;
   font-size: 12px;
   font-weight: 800;
@@ -2435,7 +2438,7 @@ body[data-mode="pro"] .pro-count { font-size: 32px; }
   border: 1px solid var(--line-strong);
   background: rgba(255, 255, 255, 0.95);
   color: var(--ink);
-  box-shadow: 0 10px 26px -14px rgba(20, 12, 6, 0.6);
+  box-shadow: 0 10px 26px -14px rgba(8, 22, 50, 0.6);
   display: grid;
   gap: 7px;
   backdrop-filter: blur(6px);
@@ -2477,7 +2480,7 @@ body[data-mode="pro"] .pro-count { font-size: 32px; }
   white-space: nowrap;
 }
 .nav-btn.primary { background: var(--forest); border-color: var(--forest); color: #FFFFFF; }
-.nav-btn.active { background: var(--gold); border-color: var(--gold); color: #2B1A04; }
+.nav-btn.active { background: var(--gold); border-color: var(--gold); color: #0F3D82; }
 .nav-hud .toggle-chip { min-height: 42px; padding: 6px 11px; font-size: 12.5px; }
 .nav-notice {
   margin: 0;
@@ -2602,7 +2605,7 @@ body[data-mode="pro"] .nav-pin-meta { font-size: 12.5px; }
 /* =========================================================================
    v6.0 공공·도로 블루 리뉴얼 · Pretendard Variable · 하단 5탭 내비게이션
    — 맑은 공공 블루(#1D56BC·#2563EB·#0EA5E9) + 아이스 화이트(#F5F8FD / #FFFFFF)
-     + 로슨트 시그니처 갈색 관광지 표지판(#5C3A21) 포인트.
+     + 모던 블루 도로표지판(#2563EB→#1D56BC→#0F3D82) 포인트.
    — 공공데이터 활용 민간 시범 서비스(정부·국토교통부의 공식 서비스가 아니며, 정부 상징 미사용).
    ========================================================================= */
 :root {
@@ -2617,11 +2620,11 @@ body[data-mode="pro"] .nav-pin-meta { font-size: 12.5px; }
   --line-strong: #C3D5EC;
   --espresso: #0F3D82;
   --espresso-deep: #0A2E63;
-  --sign-bg: #5C3A21;
-  --sign-bg-deep: #462B16;
-  --sign-border: #F7F2E8;
-  --sign-ink: #FFFBF4;
-  --sign-muted: #EADCC8;
+  --sign-bg: #1D56BC;
+  --sign-bg-deep: #0F3D82;
+  --sign-border: #EAF2FF;
+  --sign-ink: #FFFFFF;
+  --sign-muted: #D6E6FF;
   --forest: #1D56BC;
   --forest-ink: #1D56BC;
   --forest-tint: rgba(29, 86, 188, 0.08);
@@ -2629,6 +2632,8 @@ body[data-mode="pro"] .nav-pin-meta { font-size: 12.5px; }
   --blue-strong: #2563EB;
   --sky: #0EA5E9;
   --sky-tint: #EEF4FC;
+  --mint: #5EEAD4;
+  --mint: #5EEAD4;
   --gold: #C98A18;
   --gold-ink: #855806;
   --gold-line: rgba(201, 138, 24, 0.4);
@@ -2640,7 +2645,7 @@ body[data-mode="pro"] .nav-pin-meta { font-size: 12.5px; }
   --radius: 18px;
   --radius-sm: 13px;
   --shadow: 0 2px 10px rgba(15, 61, 130, 0.05), 0 10px 24px -20px rgba(15, 61, 130, 0.22);
-  --sign-shadow: 0 2px 4px rgba(52, 35, 20, 0.1), 0 18px 36px -20px rgba(52, 35, 20, 0.55);
+  --sign-shadow: 0 2px 4px rgba(15, 61, 130, 0.1), 0 18px 36px -20px rgba(15, 61, 130, 0.55);
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -2654,11 +2659,11 @@ body[data-mode="pro"] .nav-pin-meta { font-size: 12.5px; }
     --line-strong: #3A4E6E;
     --espresso: #1B3F76;
     --espresso-deep: #122C54;
-    --sign-bg: #5C3A21;
-    --sign-bg-deep: #3F2613;
-    --sign-border: #F2E9DC;
-    --sign-ink: #FFFBF4;
-    --sign-muted: #E5D4C1;
+    --sign-bg: #1D56BC;
+    --sign-bg-deep: #0F3D82;
+    --sign-border: #DCE9FF;
+    --sign-ink: #FFFFFF;
+    --sign-muted: #D6E6FF;
     --forest: #5B9BF0;
     --forest-ink: #8FC0FF;
     --forest-tint: rgba(91, 155, 240, 0.14);
@@ -2666,6 +2671,7 @@ body[data-mode="pro"] .nav-pin-meta { font-size: 12.5px; }
     --blue-strong: #60A5FA;
     --sky: #38BDF8;
     --sky-tint: rgba(56, 189, 248, 0.12);
+    --mint: #5EEAD4;
     --gold: #E0A93B;
     --gold-ink: #E9B44C;
     --gold-line: rgba(224, 169, 59, 0.4);
@@ -2720,8 +2726,8 @@ h1, h2, h3, .brand-text h1, .hero-title, .sign-title, .section-head h2, .panel-h
 .brand { gap: 9px; }
 .brand-mark {
   width: 36px; height: 36px; border-radius: 11px;
-  background: var(--sign-bg); color: #FFFBF4;
-  box-shadow: inset 0 0 0 1.5px rgba(247, 242, 232, 0.55), 0 6px 12px -8px rgba(52, 35, 20, 0.6);
+  background: linear-gradient(135deg, #1D56BC 0%, #0EA5E9 100%); color: #FFFFFF;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.45), 0 6px 12px -8px rgba(29, 86, 188, 0.55);
 }
 .brand-text h1 { font-size: 19px; line-height: 1.1; letter-spacing: -0.03em; }
 .brand-text p { margin-top: 2px; font-size: 10.5px; font-weight: 700; color: var(--ink-muted); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
@@ -2871,6 +2877,8 @@ body[data-mode="pro"] .tab-btn { min-height: 58px; }
 }
 .trial-note strong { color: var(--blue); font-weight: 800; }
 .trial-pill, .pub-head-badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.status-line .dot.live, .drive-pulse { background: var(--mint); }
+.pub-card[data-kind="farm"] .pub-badge { border-color: rgba(94, 234, 212, 0.65); }
 .install-line { border: 1px solid var(--line); background: var(--card); color: var(--ink-muted); box-shadow: var(--shadow); }
 .install-line-btn { background: var(--blue); }
 .quick-btn { background: var(--card); }
@@ -3075,7 +3083,7 @@ body[data-mode="pro"] .tab-btn { min-height: 58px; }
         <p class="nav-route-meta" id="navRouteMeta">출발지 선택: 내 위치(GPS) 또는 프리셋·검색 · 목적지 선택: 자동완성 검색·빠른 목적지 칩</p>
 
         <div class="nav-legend" id="navLegend" aria-hidden="true">
-          <span><i style="background:#3A2618"></i>실제 도로 경로</span>
+          <span><i style="background:#1D56BC"></i>실제 도로 경로</span>
           <span><i style="background:#1D56BC"></i>명소</span>
           <span><i style="background:#B5432A"></i>이달의 축제</span>
           <span><i style="background:#6B4A9C"></i>라이더 스팟</span>
@@ -8061,14 +8069,14 @@ function navRenderRouteOnMap() {
   const latlngs = route.coords.map(c => [c.lat, c.lng]);
   try {
     if (route.source === 'osrm') {
-      const casing = L.polyline(latlngs, { color: '#3A2618', weight: 10, opacity: 0.85, lineCap: 'round', lineJoin: 'round' });
+      const casing = L.polyline(latlngs, { color: '#FFFFFF', weight: 10, opacity: 0.95, lineCap: 'round', lineJoin: 'round' });
       if (casing && typeof casing.addTo === 'function') casing.addTo(m);
       navState.layers.route.push(casing);
       const core = L.polyline(latlngs, { color: '#1D56BC', weight: 6, opacity: 1, lineCap: 'round', lineJoin: 'round' });
       if (core && typeof core.addTo === 'function') core.addTo(m);
       navState.layers.route.push(core);
     } else {
-      const line = L.polyline(latlngs, { color: '#8A6A2F', weight: 5, opacity: 0.9, dashArray: '10 10' });
+      const line = L.polyline(latlngs, { color: '#64748B', weight: 5, opacity: 0.9, dashArray: '10 10' });
       if (line && typeof line.addTo === 'function') line.addTo(m);
       navState.layers.route.push(line);
     }

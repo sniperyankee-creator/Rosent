@@ -19,7 +19,8 @@ const SHELL = [
   './', './index.html', './manifest.json',
   './odii-data.js', './odii-audio.js', './festivals.js', './rider-spots.js', './rider-themes.js', './public-places.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon-180.png', './icons/og-image.png'
+  './icons/apple-touch-icon-180.png', './icons/og-image.png',
+  './icons/favicon.ico', './icons/favicon-32.png', './icons/favicon-16.png'
 ].concat(LOCAL_AUDIO_FILES.map(f => './' + f));
 
 self.addEventListener('install', event => {

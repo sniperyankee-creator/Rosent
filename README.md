@@ -11,7 +11,8 @@
 | 명소 데이터 | 전국 2,354곳 = 큐레이션 112곳 + 오디 공식 2,242곳 (`odii-data.js`) |
 | 공공데이터 통합 장소 (v6.0) | **557곳** (`public-places.js`, 261KB) = **박물관·미술관 300곳**(공공데이터포털 전국박물관미술관정보표준데이터 15017323) + **전통시장 200곳**(전국전통시장표준데이터 15012894) + **수확 체험농장 57곳**(전국농어촌체험휴양마을표준데이터 15013113에서 과일 수확 체험 마을만 추려 Google Maps 장소 조회로 좌표·영업 상태 확인). 6대 권역 모두 수록 · 기존 odii 중복 제거 · 전화번호·홈페이지 등 개인정보 없음 |
 | 화면 구조 (v6.0) | **하단 고정 5탭** — `내비`(#navSection 라이브 지도·OSRM 경로·HUD·표지판·지도 카드) / `탐색`(검색·6대 권역·전국 명소 + 박물관·미술관·전통시장·체험농장 통합 탐색) / `축제`(이달의 축제) / `라이더·안전`(블랙아이스 주의 구간·테마 코스·라이더 카페·식당) / `여권`(추천 학습 코스·한 줄 퀴즈·권역별 여행 여권·카톡 공유). 헤더는 `로슨트 · 길 위의 도슨트` + 가족·교육 / 라이더·전문가 모드 토글만 컴팩트하게 |
-| 디자인·타이포 (v6.0) | 맑은 **공공·도로 블루** 팔레트 — 배경 `#F5F8FD`(상단 `#EBF3FF → #F5F8FD` 그라데이션), 카드 `#FFFFFF` + `1px solid #E2EAF6` + 은은한 그림자, 주 강조 `#1D56BC`~`#2563EB`·보조 `#0EA5E9`, 블랙아이스 경고 카드 `#F0F9FF`/`#BAE6FD`/`#0369A1`. **로슨트 시그니처 갈색 관광지 표지판(`#5C3A21`)만 포인트 컬러**. 글꼴은 **Pretendard Variable** 공식 jsDelivr CDN(실패 시 Noto Sans KR·시스템 폰트 폴백), `letter-spacing -0.02em`·`line-height 1.55`, 제목 800/-0.03em, HUD 숫자 `tabular-nums` |
+| 디자인·타이포 (v6.0) | 맑은 **공공·도로 블루** 팔레트 — 배경 `#F5F8FD`(상단 `#EBF3FF → #F5F8FD` 그라데이션), 카드 `#FFFFFF` + `1px solid #E2EAF6` + 은은한 그림자, 주 강조 `#1D56BC`~`#2563EB`·보조 `#0EA5E9`·민트 포인트 `#5EEAD4`, 블랙아이스 경고 카드 `#F0F9FF`/`#BAE6FD`/`#0369A1`. 현재 안내 표지판·브랜드 마크는 **모던 블루 도로표지판**(`#2563EB → #1D56BC → #0F3D82` 그라데이션 + 흰색 글씨)로, 갈색은 전부 제거. 글꼴은 **Pretendard Variable** 공식 jsDelivr CDN(실패 시 Noto Sans KR·시스템 폰트 폴백), `letter-spacing -0.02em`·`line-height 1.55`, 제목 800/-0.03em, HUD 숫자 `tabular-nums` |
+| 앱 아이콘·파비콘 (v6.0) | `icons/` — **`#1D56BC → #0EA5E9` 그라데이션 + 흰색 나침반 바늘 + 민트빛 음파** 심볼의 현대적 내비 톤. `icon-192`·`icon-512`(둥근 모서리)·`icon-maskable-512`·`apple-touch-icon-180`(전체 채움)·`favicon.ico`·`favicon-32`·`favicon-16`·`og-image.png`(1200×630 블루 그라데이션). `manifest.json` `theme_color #1D56BC` / `background_color #F5F8FD` |
 | 정직한 표기 (v6.0) | **공공데이터 활용 민간 시범 서비스** — 정부·국토교통부의 공식 서비스가 아니며 정부 상징·로고(봉황 마크 등)를 사용하지 않습니다. 헤더 배지(`#trialPill`)·푸터(`#trialNote`)에 명시 |
 | 오디 성우 녹음 | **1,101곳** 실시간 스트리밍 (`odii-audio.js`, ktcdn.co.kr) |
 | 내장 AI 음성 | 로컬 MP3 12개 (`audio/*.mp3`) — 오디 음원과 겹치는 7곳은 폴백, 단독 5곳은 기본 해설 |
@@ -40,9 +41,9 @@ rider-spots.js        전국 6대 권역 라이더 카페·식당 40곳 (카페 
 rider-themes.js       라이더 테마 코스 10개(5대 호수 일주 5 · 대표 고갯길 5) + 겨울철 블랙아이스 주의 구간 16곳 (2026-12-24 기준 · 공개 공식 자료 출처 표기)
 public-places.js      전국 공공데이터 통합 장소 557곳 — 박물관·미술관 300 · 전통시장 200 · 체험농장 57 (2026-12-24 정리 · 공공데이터포털 표준데이터, 261KB)
 audio/*.mp3           내장 AI 음성 12개 (이응다리·세종호수공원·고복·합강·경복궁·불국사·성산일출봉·수원화성·오죽헌·신흥사·경기전·하회마을)
-manifest.json         PWA 매니페스트 (Standalone·한국어·갈색 표지판 테마 #4A3121)
+manifest.json         PWA 매니페스트 (Standalone·한국어·네이비 블루 테마 #1D56BC · 배경 #F5F8FD)
 sw.js                 서비스워커 (정적 쉘·로컬 오디오·public-places.js 캐시, 페이지는 네트워크 우선, 외부 CDN·지도 타일·OSRM·Leaflet CDN·Pretendard 폰트 CDN 통과 — 캐시 v6)
-icons/                192·512·maskable-512·apple-touch-180 PNG, og-image.png(1200×630)
+icons/                192·512·maskable-512·apple-touch-180·favicon-32·favicon-16·favicon.ico(블루 그라데이션 나침반), og-image.png(1200×630)
 ```
 
 ## 로컬에서 바로 열기
@@ -122,9 +123,9 @@ npx vercel --prod        # Framework Preset: Other, Output Directory: . (현재 
 `web/rocent-pwa-test/` 에 테스트 전용 하네스가 있습니다 (앱 폴더 밖, 배포 불필요).
 
 ```bash
-python3 web/rocent-pwa-test/run.py              # QuickJS/DOM 시나리오 318개 (기존 266 + S26 하단 5탭·공공 블루 팔레트·Pretendard·공공데이터 통합 탐색·TTS·내비 회랑)
-python3 web/rocent-pwa-test/test_http_and_sw.py # 로컬 HTTP·오디 CDN 표본·manifest/아이콘·sw.js 동작 230개 (public-places.js·웹폰트 CDN 통과 포함)
-python3 web/rocent-pwa-test/make_icons.py       # 아이콘·OG 이미지 재생성 (Pillow)
+python3 web/rocent-pwa-test/run.py              # QuickJS/DOM 시나리오 320개 (기존 266 + S26 하단 5탭·공공 블루 팔레트·Pretendard·공공데이터 통합 탐색·TTS·내비 회랑)
+python3 web/rocent-pwa-test/test_http_and_sw.py # 로컬 HTTP·오디 CDN 표본·manifest/아이콘·sw.js 동작 238개 (public-places.js·웹폰트 CDN 통과 포함)
+python3 web/rocent-pwa-test/make_icons.py       # 블루 나침반 아이콘·파비콘·OG 이미지 재생성 (Pillow)
 ```
 
 ## 공공데이터 출처 · 라이선스
