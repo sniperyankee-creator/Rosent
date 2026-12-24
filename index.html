@@ -1022,6 +1022,12 @@ body[data-drawer="open"] .menu-scrim { opacity: 1; pointer-events: auto; }
 body[data-mode="pro"] .sign-label, body[data-mode="pro"] .story-label { font-weight: 700; }
 body[data-mode="pro"] .panel, body[data-mode="pro"] .pro-card { border-color: var(--line-strong); }
 
+/* ---------- Dark map tiles (OSM tiles toned down for dark surface) ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.86) contrast(0.9) saturate(0.7); }
+}
+:root[data-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.86) contrast(0.9) saturate(0.7); }
+
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
