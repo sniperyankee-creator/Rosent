@@ -70,6 +70,13 @@
   --xmas-red: #B91C1C;
   --xmas-green: #166534;
   --xmas-gold: #C59B27;
+  /* v8.5 지도 날씨 레이어 포인트 (라이트: 아이스 블루 눈 · 차분한 블루 비 · 앰버 주의) */
+  --wx-snow: #3D7FC4;
+  --wx-snow-bg: rgba(61, 127, 196, 0.10);
+  --wx-rain: #2A5C9A;
+  --wx-rain-bg: rgba(42, 92, 154, 0.10);
+  --wx-warn: #B26A0C;
+  --wx-warn-bg: rgba(178, 106, 12, 0.12);
 
   /* legacy token aliases kept for JS-rendered labels */
   --paper: var(--bg);
@@ -125,6 +132,12 @@
     --xmas-red: #E06A62;
     --xmas-green: #4E9F6E;
     --xmas-gold: #D9B24A;
+    --wx-snow: #8DBEF5;
+    --wx-snow-bg: rgba(141, 190, 245, 0.14);
+    --wx-rain: #7FAEE8;
+    --wx-rain-bg: rgba(127, 174, 232, 0.14);
+    --wx-warn: #E4AE58;
+    --wx-warn-bg: rgba(228, 174, 88, 0.16);
     --paper: var(--bg);
     --card: var(--surface);
     --card-soft: var(--surface-2);
@@ -165,6 +178,12 @@
   --xmas-red: #E06A62;
   --xmas-green: #4E9F6E;
   --xmas-gold: #D9B24A;
+  --wx-snow: #8DBEF5;
+  --wx-snow-bg: rgba(141, 190, 245, 0.14);
+  --wx-rain: #7FAEE8;
+  --wx-rain-bg: rgba(127, 174, 232, 0.14);
+  --wx-warn: #E4AE58;
+  --wx-warn-bg: rgba(228, 174, 88, 0.16);
   --paper: var(--bg);
   --card: var(--surface);
   --card-soft: var(--surface-2);
@@ -625,6 +644,87 @@ body[data-tab="nav"] .wrap { padding-bottom: 0; }
 .map-locate-btn svg { width: 20px; height: 20px; }
 .map-locate-btn:active { background: var(--surface-2); }
 .map-locate-btn.is-locating { color: var(--accent); border-color: var(--accent-soft); }
+/* ---------- v8.5 전국 날씨 레이어 — 미니멀 알약 마커 · 주의 강조 · 토글/카드 ----------
+   ⌖ 버튼(#mapLocateBtn) 아래 40px 원형 토글(#mapWeatherBtn, 기본 ON) · 드로어 토글과 동기
+   마커 = 0×0 앵커(정확한 좌표의 3px 점) + 작은 알약(12px SVG 아이콘 + 정수 기온)
+   눈=아이스 블루 · 비=차분한 블루 · 강풍/영하 결빙 위험=작은 앰버 점 + 테두리. 그라데이션·애니메이션 0 */
+.map-weather-btn {
+  position: absolute; top: 60px; right: 12px; z-index: 1001;
+  width: 40px; height: 40px; border-radius: 999px;
+  display: grid; place-items: center;
+  border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 92%, transparent);
+  color: var(--ink-muted); box-shadow: var(--shadow); cursor: pointer;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.map-weather-btn svg { width: 20px; height: 20px; display: block; }
+.map-weather-btn:active { background: var(--surface-2); }
+.map-weather-btn.is-on { color: var(--accent); border-color: var(--accent-soft); }
+.wx-marker { background: transparent; border: 0; }
+.wx-anchor { position: relative; display: block; width: 0; height: 0; pointer-events: none; }
+.wx-dot {
+  position: absolute; left: -1.5px; top: -1.5px; width: 3px; height: 3px; border-radius: 999px;
+  background: var(--ink); opacity: 0.5; pointer-events: none;
+}
+.wx-pill {
+  position: absolute; left: var(--wx-dx, 0px); top: var(--wx-dy, 0px);
+  transform: translate(-50%, -50%);
+  display: inline-flex; align-items: center; gap: 3px;
+  height: 22px; padding: 0 6px 0 5px; border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  color: var(--ink); font: inherit; font-size: 11px; font-weight: 650; line-height: 1;
+  font-variant-numeric: tabular-nums; letter-spacing: -0.02em; white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 14px -8px rgba(0, 0, 0, 0.28);
+  cursor: pointer; pointer-events: auto;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.wx-pill svg { width: 12px; height: 12px; display: block; flex-shrink: 0; }
+.wx-pill .wx-t { font-variant-numeric: tabular-nums; }
+.wx-pill.wx-snow { color: var(--wx-snow); border-color: var(--wx-snow); background: color-mix(in srgb, var(--wx-snow-bg) 90%, var(--surface)); }
+.wx-pill.wx-rain { color: var(--wx-rain); border-color: var(--wx-rain); background: color-mix(in srgb, var(--wx-rain-bg) 90%, var(--surface)); }
+.wx-pill.wx-warn {
+  border-color: var(--wx-warn);
+  box-shadow: 0 0 0 1.5px var(--wx-warn-bg), 0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 16px -8px rgba(0, 0, 0, 0.3);
+}
+.wx-pill.wx-snow.wx-warn { border-color: var(--wx-warn); }
+.wx-pill.is-active { box-shadow: 0 0 0 2px var(--accent-soft), 0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 16px -8px rgba(0, 0, 0, 0.3); }
+.wx-warn-dot {
+  position: absolute; top: -2.5px; right: -1px; width: 6px; height: 6px; border-radius: 999px;
+  background: var(--wx-warn); border: 1.5px solid var(--surface);
+}
+.wx-card {
+  position: absolute; z-index: 1002; top: 12px; left: 56px;
+  width: min(236px, calc(100% - 128px));
+  padding: 11px 12px 10px; border-radius: 16px;
+  border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 94%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
+  color: var(--ink); box-shadow: var(--shadow-float);
+}
+.wx-card[hidden] { display: none; }
+.wx-card-close {
+  position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 999px;
+  border: 0; background: transparent; color: var(--ink-muted); font-size: 12px; line-height: 1;
+  display: grid; place-items: center; cursor: pointer;
+}
+.wx-card-head { display: flex; align-items: baseline; gap: 6px; padding-right: 22px; }
+.wx-card-name { font-size: 13px; font-weight: 700; letter-spacing: -0.02em; }
+.wx-card-temp { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+.wx-card-cond { display: flex; align-items: center; gap: 5px; margin-top: 2px; font-size: 12px; color: var(--ink-muted); }
+.wx-card-cond svg { width: 13px; height: 13px; display: block; }
+.wx-card-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 9px 0 0; }
+.wx-card-stats div { border-radius: 10px; background: var(--surface-2); padding: 6px 7px; }
+.wx-card-stats dt { font-size: 10.5px; color: var(--ink-muted); margin: 0; }
+.wx-card-stats dd { margin: 1px 0 0; font-size: 12px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.wx-card-flags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.wx-flag {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 999px;
+  font-size: 11px; font-weight: 600; border: 1px solid var(--line-strong); color: var(--ink); background: var(--surface-2);
+}
+.wx-flag-snow { color: var(--wx-snow); border-color: var(--wx-snow); background: var(--wx-snow-bg); }
+.wx-flag-rain { color: var(--wx-rain); border-color: var(--wx-rain); background: var(--wx-rain-bg); }
+.wx-flag-warn { color: var(--wx-warn); border-color: var(--wx-warn); background: var(--wx-warn-bg); }
+.wx-card-src { margin: 8px 0 0; font-size: 10.5px; line-height: 1.45; color: var(--ink-muted); }
+.wx-card-time { font-variant-numeric: tabular-nums; }
 /* ---------- v8.4 크리스마스 시즌 장식 (클라이언트 날짜 12.1~12.31 자동 ON · 1.1 자동 OFF) ----------
    과한 눈송이·이모지 도배 없이 탑바 워드마크 옆 15px 홀리 가지(잎 2 + 열매 3 + 작은 골드 반짝임) 하나만.
    light/dark 는 --xmas-red / --xmas-green / --xmas-gold 토큰으로 자동 대응. */
@@ -1371,6 +1471,13 @@ body[data-mode="pro"] .panel, body[data-mode="pro"] .pro-card { border-color: va
         <div class="nav-stage" id="navStage">
           <div class="nav-map" id="navMap" aria-label="실제 도로 경로 지도"></div>
           <button type="button" class="map-locate-btn" id="mapLocateBtn" aria-label="내 위치 표시" title="내 위치 표시"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <!-- v8.5 지도 날씨 레이어 토글 — ⌖ 버튼 바로 아래, 기본 ON(드로어 #navWeatherToggle 과 동기) -->
+          <button type="button" class="map-weather-btn is-on" id="mapWeatherBtn" aria-label="지도 날씨 레이어" aria-pressed="true" title="지도 날씨 레이어"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.2" cy="8.2" r="3"/><path d="M8.2 2.6v1.4M2.6 8.2h1.4M4.2 4.2l1 1M12.2 4.2l-1 1"/><path d="M8.6 19.4h9.1a3.4 3.4 0 0 0 .5-6.8 5 5 0 0 0-9.6-1.4 3.8 3.8 0 0 0 0 8.2z"/></svg></button>
+          <!-- v8.5 지역 날씨 상세 카드 — 마커 탭 시 표시(지역명·기온·상태·강수/적설·풍속 + 출처) -->
+          <div class="wx-card" id="weatherCard" role="dialog" aria-label="지역 날씨" hidden>
+            <button type="button" class="wx-card-close" id="weatherCardClose" aria-label="날씨 닫기">✕</button>
+            <div class="wx-card-body" id="weatherCardBody"></div>
+          </div>
           <div class="nav-map-fallback" id="navMapFallback" hidden>
             <p id="navMapFallbackText">지도(Leaflet)를 불러오는 중…</p>
           </div>
@@ -1888,6 +1995,7 @@ body[data-mode="pro"] .panel, body[data-mode="pro"] .pro-card { border-color: va
         <button type="button" class="toggle-chip menu-toggle" id="navFollowBtn" aria-pressed="true">내 위치 고정</button>
         <button type="button" class="toggle-chip menu-toggle" id="navRiderToggle" aria-pressed="false">라이더 스팟 포함</button>
         <button type="button" class="toggle-chip menu-toggle" id="navPublicToggle" aria-pressed="false">박물관·시장·농장 표시</button>
+        <button type="button" class="toggle-chip menu-toggle" id="navWeatherToggle" aria-pressed="true">지도 날씨 레이어</button>
       </div>
     </div>
 
@@ -7894,7 +8002,7 @@ function refreshTickerWeather() {
   if (tickerWeather.at && (now - tickerWeather.at) < TICKER_WEATHER_TTL_MS && tickerWeather.lat != null &&
       haversineMeters(tickerWeather.lat, tickerWeather.lng, o.lat, o.lng) < 5000) return;
   tickerWeather.loading = true;
-  const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + Number(o.lat).toFixed(4) + '&longitude=' + Number(o.lng).toFixed(4) + '&current=temperature_2m,weather_code,wind_speed_10m';
+  const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + Number(o.lat).toFixed(4) + '&longitude=' + Number(o.lng).toFixed(4) + '&current=temperature_2m,weather_code,wind_speed_10m&wind_speed_unit=ms';
   try {
     fetch(url).then(function (r) { return (r && r.ok) ? r.json() : null; }).then(function (d) {
       tickerWeather.loading = false;
@@ -7926,6 +8034,377 @@ function initLiveTicker() {
     });
   }
   renderLiveTicker();
+}
+
+/* ===== v8.5 전국 지역별 실시간 날씨 레이어 — Open-Meteo 배치 1회 호출 · 10분 캐시 =====
+   · 대표 12개 권역 거점을 한 번의 다중 좌표 GET(api.open-meteo.com)으로 받아 10분 캐시(localStorage + 메모리)
+   · 실패·오프라인·응답 이상 시 조용히 생략(오류 팝업·빈 배지·가짜 숫자 0)
+   · 지도에는 작은 알약형 마커(아이콘 + 정수 기온), 탭하면 지역명·기온·상태·강수/적설·풍속 + 출처 카드
+   · 눈/비/강풍/영하 결빙 위험은 실시간 수치 기준 강조 — 공식 기상청 특보를 표기하지 않음(별도 확인 안내만) */
+const WEATHER_TTL_MS = 10 * 60 * 1000;
+const WEATHER_CACHE_KEY = 'rocent_weather_map_v1';
+const WEATHER_TOGGLE_KEY = 'rocent_weather_layer';
+const WEATHER_MIN_ZOOM = 7;
+const WEATHER_SOURCE_NOTE = 'Open-Meteo 실시간 날씨 기준 · 공식 기상청 특보는 별도 확인';
+const WEATHER_REGIONS = [
+  { id: 'seoul', name: '서울', lat: 37.5665, lng: 126.9780 },
+  { id: 'incheon', name: '인천', lat: 37.4563, lng: 126.7052 },
+  { id: 'chuncheon', name: '춘천', lat: 37.8813, lng: 127.7300 },
+  { id: 'gangneung', name: '강릉', lat: 37.7519, lng: 128.8761 },
+  { id: 'cheongju', name: '청주', lat: 36.6425, lng: 127.4890 },
+  { id: 'sejong', name: '세종', lat: 36.4801, lng: 127.2890 },
+  { id: 'daejeon', name: '대전', lat: 36.3511, lng: 127.3845 },
+  { id: 'jeonju', name: '전주', lat: 35.8242, lng: 127.1480 },
+  { id: 'gwangju', name: '광주', lat: 35.1595, lng: 126.8526 },
+  { id: 'daegu', name: '대구', lat: 35.8714, lng: 128.6014 },
+  { id: 'busan', name: '부산', lat: 35.1796, lng: 129.0756 },
+  { id: 'jeju', name: '제주', lat: 33.4996, lng: 126.5312 }
+];
+/* 겹침 회피 배치 우선순위 — 주요 권역부터 자리를 잡고, 밀집 권역(수도권·충청)은 옆으로 비켜 놓는다 */
+const WEATHER_LAYOUT_ORDER = ['seoul', 'busan', 'daejeon', 'daegu', 'gwangju', 'gangneung', 'jeonju', 'chuncheon', 'jeju', 'cheongju', 'sejong', 'incheon'];
+const WEATHER_PILL_W = 52;
+const WEATHER_PILL_H = 22;
+const mapWeather = {
+  on: true,          // 지도 날씨 레이어 표시(기본 ON · localStorage 로 기억)
+  at: 0,             // 마지막 성공 호출 시각(ms)
+  current: {},       // id -> { temperature_2m, weather_code, precipitation, snowfall, wind_speed_10m, time }
+  loading: false,
+  markers: {},       // id -> Leaflet marker
+  offsets: {},       // id -> { dx, dy } | null(겹침으로 숨김)
+  cardId: null,      // 열린 상세 카드의 권역 id
+  bound: false,      // 지도 zoomend/moveend 연결 여부
+  relayoutTimer: 0
+};
+function weatherURL() {
+  const lat = WEATHER_REGIONS.map(function (r) { return r.lat.toFixed(4); }).join(',');
+  const lng = WEATHER_REGIONS.map(function (r) { return r.lng.toFixed(4); }).join(',');
+  return 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lng +
+    '&current=temperature_2m,weather_code,precipitation,snowfall,wind_speed_10m&wind_speed_unit=ms&timezone=Asia%2FSeoul';
+}
+function weatherHasData() { return Object.keys(mapWeather.current).length > 0; }
+function weatherReadCache() {
+  try {
+    const raw = localStorage.getItem(WEATHER_CACHE_KEY);
+    if (!raw) return null;
+    const c = JSON.parse(raw);
+    if (!c || !isFinite(Number(c.at)) || !c.current || typeof c.current !== 'object') return null;
+    return c;
+  } catch (e) { return null; }
+}
+function weatherWriteCache() {
+  try { localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ at: mapWeather.at, current: mapWeather.current })); } catch (e) {}
+}
+function weatherParsePayload(d) {
+  const list = Array.isArray(d) ? d : (d ? [d] : []);
+  if (!list.length) return null;
+  const out = {};
+  WEATHER_REGIONS.forEach(function (r, i) {
+    const item = list[i];
+    if (!item) return;
+    const c = item.current || item;
+    if (!c || c.temperature_2m == null || !isFinite(Number(c.temperature_2m))) return;
+    const num = function (v, fb) { return (v != null && isFinite(Number(v))) ? Number(v) : fb; };
+    out[r.id] = {
+      temperature_2m: Number(c.temperature_2m),
+      weather_code: num(c.weather_code, -1),
+      precipitation: num(c.precipitation, 0),
+      snowfall: num(c.snowfall, 0),
+      wind_speed_10m: num(c.wind_speed_10m, NaN),
+      time: (typeof c.time === 'string') ? c.time : ''
+    };
+  });
+  return Object.keys(out).length ? out : null;
+}
+function weatherFetch() {
+  if (mapWeather.loading || typeof fetch !== 'function') return;
+  mapWeather.loading = true;
+  const fail = function () {
+    mapWeather.loading = false;
+    mapWeather.current = {}; mapWeather.at = 0;
+    weatherClearMarkers(); weatherCloseCard();   // 실패는 조용히 생략(팝업·빈 배지 0)
+  };
+  try {
+    fetch(weatherURL())
+      .then(function (r) { return (r && r.ok) ? r.json() : null; })
+      .then(function (d) {
+        const cur = weatherParsePayload(d);
+        if (!cur) { fail(); return; }
+        mapWeather.loading = false;
+        mapWeather.at = Date.now();
+        mapWeather.current = cur;
+        weatherWriteCache();
+        if (mapWeather.on) weatherRender();
+      })
+      .catch(fail);
+  } catch (e) { fail(); }
+}
+function weatherRefresh() {
+  if (!mapWeather.on) return;
+  if (weatherHasData() && mapWeather.at && (Date.now() - mapWeather.at) < WEATHER_TTL_MS) { weatherRender(); return; }
+  weatherFetch();
+}
+function weatherAutoRefresh() {
+  if (!mapWeather.on) return;
+  try { if (document.visibilityState === 'hidden') return; } catch (e) {}
+  weatherRefresh();
+}
+function weatherTempText(t) {
+  const n = Math.round(Number(t));
+  if (!isFinite(n)) return '—';
+  return (n === 0 ? 0 : n) + '°';
+}
+function weatherInfo(w) {
+  const code = Number(w.weather_code);
+  const t = Number(w.temperature_2m);
+  const prec = Number(w.precipitation) || 0;
+  const snow = Number(w.snowfall) || 0;
+  const wind = Number(w.wind_speed_10m);
+  const snowCode = (code >= 71 && code <= 77) || code === 85 || code === 86;
+  const rainCode = (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || (code >= 95 && code <= 99);
+  const fogCode = code === 45 || code === 48;
+  let kind = 'clear';
+  if (code === 1 || code === 2) kind = 'partly';
+  else if (code === 3) kind = 'cloud';
+  else if (fogCode) kind = 'fog';
+  if (rainCode || prec > 0) kind = 'rain';
+  if (snow > 0 || snowCode) kind = 'snow';
+  const windWarn = isFinite(wind) && wind >= 10;   // 10 m/s = 36 km/h
+  if (windWarn && (kind === 'clear' || kind === 'partly' || kind === 'cloud')) kind = 'wind';
+  const wet = snow > 0 || prec > 0 || snowCode || rainCode || fogCode;
+  const iceWarn = isFinite(t) && t <= 0 && wet;    // 영하 + 강수/눈/습윤
+  return {
+    kind: kind, code: code, rawTemp: t, temp: isFinite(t) ? Math.round(t) : NaN,
+    prec: prec, snow: snow, wind: wind, windWarn: windWarn, iceWarn: iceWarn,
+    text: wmoText(code)
+  };
+}
+function weatherIconSvg(kind) {
+  const open = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">';
+  const cloud = '<path d="M7.5 18h9.2a3.4 3.4 0 0 0 .5-6.8 5 5 0 0 0-9.6-1.4A3.8 3.8 0 0 0 7.5 18z"/>';
+  const cloudUp = '<path d="M7.5 15.6h9.2a3.4 3.4 0 0 0 .5-6.8 5 5 0 0 0-9.6-1.4 3.8 3.8 0 0 0-.1 8.2z"/>';
+  if (kind === 'clear') return open + '<circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.2M12 19v2.2M2.8 12H5M19 12h2.2M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M18.5 5.5l-1.6 1.6M7.1 16.9l-1.6 1.6"/>' + '</svg>';
+  if (kind === 'partly') return open + '<circle cx="7.6" cy="7.6" r="2.6"/><path d="M7.6 2.6v1.3M2.6 7.6h1.3M4 4l.9.9M11.2 4l-.9.9"/>' + cloud + '</svg>';
+  if (kind === 'cloud') return open + cloud + '</svg>';
+  if (kind === 'rain') return open + cloudUp + '<path d="M8.8 18.4l-.8 2.2M12.4 18.4l-.8 2.2M16 18.4l-.8 2.2"/>' + '</svg>';
+  if (kind === 'snow') return open + cloudUp + '<path d="M9 20.6h.01M12.4 20.6h.01M15.8 20.6h.01" stroke-width="2.4"/>' + '</svg>';
+  if (kind === 'fog') return open + '<path d="M4.5 9.5h15M6.5 13h11M4.5 16.5h15"/>' + '</svg>';
+  if (kind === 'wind') return open + '<path d="M3.5 9.5h10.2a2.6 2.6 0 1 0-2.4-3.6"/><path d="M3.5 13.5h14.6a2.6 2.6 0 1 1-2.4 3.6"/><path d="M3.5 17.5h6.4"/>' + '</svg>';
+  return open + cloud + '</svg>';
+}
+function weatherPillHtml(r, info, off, active) {
+  const dx = off ? off.dx : 0, dy = off ? off.dy : 0;
+  const warn = !!(info.windWarn || info.iceWarn);
+  const tone = info.kind === 'snow' ? ' wx-snow' : (info.kind === 'rain' ? ' wx-rain' : '');
+  const tip = r.name + ' ' + weatherTempText(info.rawTemp) + ' · ' + info.text +
+    (info.windWarn ? ' · 강풍 주의' : '') + (info.iceWarn ? ' · 영하 결빙 위험' : '');
+  return '<span class="wx-anchor">' +
+    '<i class="wx-dot" aria-hidden="true"></i>' +
+    '<button type="button" class="wx-pill wx-kind-' + info.kind + tone + (warn ? ' wx-warn' : '') + (active ? ' is-active' : '') + '"' +
+    ' data-wx="' + r.id + '" style="--wx-dx:' + dx + 'px;--wx-dy:' + dy + 'px"' +
+    ' aria-label="' + escapeHtml(tip) + '">' +
+    weatherIconSvg(info.kind) + '<span class="wx-t">' + weatherTempText(info.rawTemp) + '</span>' +
+    (warn ? '<i class="wx-warn-dot" aria-hidden="true"></i>' : '') +
+    '</button></span>';
+}
+/* 겹침 회피 — 컨테이너 픽셀 좌표(pts)에 52×22 알약을 우선순위대로 배치. 겹치면 가장 가까운 빈 자리로 비켜 놓고,
+   화면 밖 권역이나 빈 자리가 없으면 null(숨김). 순수 함수라 지도 없이도 테스트한다. */
+function layoutWeatherPills(pts, boxW, boxH) {
+  const W = WEATHER_PILL_W, H = WEATHER_PILL_H, PAD = 2, EDGE = 1;
+  const cand = [[0, 0], [0, -24], [0, 24], [-54, 0], [54, 0], [-54, -24], [54, -24], [-54, 24], [54, 24],
+    [0, -48], [0, 48], [-54, -48], [54, -48], [-54, 48], [54, 48], [-108, 0], [108, 0], [-108, -24], [108, -24], [-108, 24], [108, 24]];
+  const placed = [];
+  const out = {};
+  const P = pts || {};
+  WEATHER_LAYOUT_ORDER.forEach(function (id) {
+    out[id] = null;
+    const p = P[id];
+    if (!p || !isFinite(p.x) || !isFinite(p.y)) return;
+    if (boxW > 0 && boxH > 0 && (p.x < 0 || p.y < 0 || p.x > boxW || p.y > boxH)) return;   // 화면 밖 권역 = 숨김
+    for (let i = 0; i < cand.length; i++) {
+      const cx = p.x + cand[i][0], cy = p.y + cand[i][1];
+      const l = cx - W / 2, r = cx + W / 2, t = cy - H / 2, b = cy + H / 2;
+      if (boxW > 0 && boxH > 0 && (l < EDGE || t < EDGE || r > boxW - EDGE || b > boxH - EDGE)) continue;
+      let hit = false;
+      for (let j = 0; j < placed.length; j++) {
+        const q = placed[j];
+        if (l < q[2] + PAD && r > q[0] - PAD && t < q[3] + PAD && b > q[1] - PAD) { hit = true; break; }
+      }
+      if (hit) continue;
+      placed.push([l, t, r, b]);
+      out[id] = { dx: cand[i][0], dy: cand[i][1] };
+      break;
+    }
+  });
+  return out;
+}
+function weatherFmtTime(iso) {
+  const m = /^\d{4}-(\d{2})-(\d{2})T(\d{2}:\d{2})/.exec(String(iso || ''));
+  return m ? (Number(m[1]) + '.' + Number(m[2]) + ' ' + m[3]) : '';
+}
+function weatherCardHtml(r, w) {
+  const info = weatherInfo(w);
+  const flags = [];
+  if (info.kind === 'snow') flags.push('<span class="wx-flag wx-flag-snow">눈</span>');
+  if (info.kind === 'rain') flags.push('<span class="wx-flag wx-flag-rain">비</span>');
+  if (info.windWarn) flags.push('<span class="wx-flag wx-flag-warn">강풍 주의 · ' + info.wind.toFixed(1) + ' m/s</span>');
+  if (info.iceWarn) flags.push('<span class="wx-flag wx-flag-warn">영하 결빙 위험 · ' + info.temp + '°C</span>');
+  const time = weatherFmtTime(w.time);
+  return '<div class="wx-card-head"><span class="wx-card-name">' + escapeHtml(r.name) + '</span>' +
+    '<span class="wx-card-temp">' + weatherTempText(info.rawTemp) + '</span></div>' +
+    '<div class="wx-card-cond">' + weatherIconSvg(info.kind) + '<span>' + escapeHtml(info.text) + '</span></div>' +
+    '<dl class="wx-card-stats">' +
+    '<div><dt>강수</dt><dd>' + info.prec.toFixed(1) + ' mm</dd></div>' +
+    '<div><dt>적설</dt><dd>' + info.snow.toFixed(1) + ' cm</dd></div>' +
+    '<div><dt>풍속</dt><dd>' + (isFinite(info.wind) ? info.wind.toFixed(1) + ' m/s' : '—') + '</dd></div>' +
+    '</dl>' +
+    (flags.length ? '<div class="wx-card-flags">' + flags.join('') + '</div>' : '') +
+    '<p class="wx-card-src">' + (time ? '<span class="wx-card-time">' + time + ' 기준</span> ' : '') + WEATHER_SOURCE_NOTE + '</p>';
+}
+function weatherMap() {
+  if (typeof navHasLeaflet !== 'function' || !navHasLeaflet()) return null;
+  try { return navEnsureMap(); } catch (e) { return null; }
+}
+function weatherMarkActive() {
+  Object.keys(mapWeather.markers).forEach(function (id) {
+    const mk = mapWeather.markers[id];
+    try {
+      const el = (mk && typeof mk.getElement === 'function') ? mk.getElement() : null;
+      const btn = (el && typeof el.querySelector === 'function') ? el.querySelector('.wx-pill') : null;
+      if (btn && btn.classList) btn.classList.toggle('is-active', id === mapWeather.cardId);
+    } catch (e) {}
+  });
+}
+function weatherOpenCard(id) {
+  const r = WEATHER_REGIONS.filter(function (x) { return x.id === id; })[0];
+  const w = r ? mapWeather.current[id] : null;
+  const card = document.getElementById('weatherCard');
+  const body = document.getElementById('weatherCardBody');
+  if (!r || !w || !card || !body) return;
+  body.innerHTML = weatherCardHtml(r, w);
+  card.hidden = false;
+  mapWeather.cardId = id;
+  weatherMarkActive();
+}
+function weatherCloseCard() {
+  const card = document.getElementById('weatherCard');
+  if (card) card.hidden = true;
+  if (mapWeather.cardId) { mapWeather.cardId = null; weatherMarkActive(); }
+}
+function weatherClearMarkers(map) {
+  const m = map || weatherMap();
+  Object.keys(mapWeather.markers).forEach(function (id) {
+    const mk = mapWeather.markers[id];
+    if (!mk) return;
+    try {
+      if (m && typeof m.removeLayer === 'function') m.removeLayer(mk);
+      else if (typeof mk.remove === 'function') mk.remove();
+    } catch (e) {}
+  });
+  mapWeather.markers = {};
+}
+/* 지도 줌·크기 기준으로 알약 자리(offsets) 계산. 줌 7 미만이면 false(너무 좁아 표시 안 함) */
+function weatherLayout(map) {
+  const z = (map && typeof map.getZoom === 'function') ? Number(map.getZoom()) : null;
+  if (z != null && isFinite(z) && z < WEATHER_MIN_ZOOM) return false;
+  let offs = null;
+  if (map && typeof map.latLngToContainerPoint === 'function') {
+    const size = (typeof map.getSize === 'function') ? map.getSize() : null;
+    const boxW = size && isFinite(size.x) ? size.x : 0;
+    const boxH = size && isFinite(size.y) ? size.y : 0;
+    const pts = {};
+    WEATHER_REGIONS.forEach(function (r) {
+      const p = map.latLngToContainerPoint([r.lat, r.lng]);
+      if (p && isFinite(p.x) && isFinite(p.y)) pts[r.id] = { x: p.x, y: p.y };
+    });
+    offs = layoutWeatherPills(pts, boxW, boxH);
+  }
+  WEATHER_REGIONS.forEach(function (r) {
+    mapWeather.offsets[r.id] = offs ? offs[r.id] : { dx: 0, dy: 0 };
+  });
+  return true;
+}
+function weatherRenderMarkers(map) {
+  if (!window.L || typeof window.L.marker !== 'function' || typeof window.L.divIcon !== 'function') return;
+  WEATHER_REGIONS.forEach(function (r) {
+    const w = mapWeather.current[r.id];
+    const off = mapWeather.offsets[r.id];
+    if (!w || !off) return;
+    let mk = null;
+    try {
+      const info = weatherInfo(w);
+      const icon = window.L.divIcon({
+        className: 'wx-marker',
+        html: weatherPillHtml(r, info, off, mapWeather.cardId === r.id),
+        iconSize: [0, 0], iconAnchor: [0, 0]
+      });
+      mk = window.L.marker([r.lat, r.lng], { icon: icon, title: r.name + ' 날씨', keyboard: false });
+      if (mk && typeof mk.addTo === 'function') mk.addTo(map);
+      if (mk && typeof mk.on === 'function') {
+        try { mk.on('click', function () { weatherOpenCard(r.id); }); } catch (e) {}
+      }
+    } catch (e) { mk = null; }
+    if (mk) mapWeather.markers[r.id] = mk;
+  });
+}
+function weatherBindMap() {
+  if (mapWeather.bound) return;
+  const map = weatherMap();
+  if (!map || typeof map.on !== 'function') return;
+  mapWeather.bound = true;
+  try {
+    map.on('zoomend', weatherOnMapMove);
+    map.on('moveend', weatherOnMapMove);
+  } catch (e) {}
+}
+function weatherOnMapMove() {
+  if (mapWeather.relayoutTimer) { try { clearTimeout(mapWeather.relayoutTimer); } catch (e) {} }
+  mapWeather.relayoutTimer = setTimeout(function () { mapWeather.relayoutTimer = 0; weatherRelayout(); }, 80);
+}
+function weatherRelayout() {
+  if (!mapWeather.on || !weatherHasData()) return;
+  const map = weatherMap();
+  if (!map) return;
+  weatherClearMarkers(map);
+  if (!weatherLayout(map)) return;
+  weatherRenderMarkers(map);
+}
+function weatherRender() {
+  const map = weatherMap();
+  if (!map || !weatherHasData()) return;
+  weatherBindMap();
+  weatherClearMarkers(map);
+  if (!weatherLayout(map)) return;
+  weatherRenderMarkers(map);
+  if (mapWeather.cardId) weatherOpenCard(mapWeather.cardId);
+}
+function weatherSyncUI() {
+  ['mapWeatherBtn', 'navWeatherToggle'].forEach(function (id) {
+    const b = document.getElementById(id);
+    if (b) b.setAttribute('aria-pressed', String(!!mapWeather.on));
+  });
+  const btn = document.getElementById('mapWeatherBtn');
+  if (btn && btn.classList) btn.classList.toggle('is-on', !!mapWeather.on);
+}
+function setWeatherLayerOn(on, persist) {
+  mapWeather.on = !!on;
+  if (persist !== false) { try { localStorage.setItem(WEATHER_TOGGLE_KEY, mapWeather.on ? '1' : '0'); } catch (e) {} }
+  weatherSyncUI();
+  if (mapWeather.on) { weatherBindMap(); weatherRefresh(); }
+  else { weatherClearMarkers(); weatherCloseCard(); }
+}
+function initWeatherLayer() {
+  try {
+    const saved = localStorage.getItem(WEATHER_TOGGLE_KEY);
+    if (saved === '0' || saved === 'off') mapWeather.on = false;
+  } catch (e) {}
+  const c = weatherReadCache();
+  if (c && c.at && (Date.now() - Number(c.at)) < WEATHER_TTL_MS) { mapWeather.at = Number(c.at); mapWeather.current = c.current || {}; }
+  weatherSyncUI();
+  if (mapWeather.on) { weatherBindMap(); weatherRefresh(); }
+  try {
+    if (typeof setInterval === 'function') setInterval(weatherAutoRefresh, WEATHER_TTL_MS);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && mapWeather.on) weatherRefresh(); });
+  } catch (e) {}
 }
 
 /* ---------- Wiring ---------- */
@@ -7976,6 +8455,25 @@ const sheetMuteEl = document.getElementById('sheetMuteBtn');
 if (sheetMuteEl) sheetMuteEl.addEventListener('click', toggleAudioMute);
 const mapLocateEl = document.getElementById('mapLocateBtn');
 if (mapLocateEl) mapLocateEl.addEventListener('click', () => locateUser({ pan: true, zoom: 12 }));
+/* v8.5 지도 날씨 레이어 — 토글 버튼(#mapWeatherBtn · 드로어 #navWeatherToggle) · 마커 탭 카드 · 닫기 */
+const mapWeatherBtnEl = document.getElementById('mapWeatherBtn');
+if (mapWeatherBtnEl) mapWeatherBtnEl.addEventListener('click', () => setWeatherLayerOn(!mapWeather.on));
+const navWeatherToggleEl = document.getElementById('navWeatherToggle');
+if (navWeatherToggleEl) navWeatherToggleEl.addEventListener('click', () => setWeatherLayerOn(!mapWeather.on));
+const weatherCardCloseEl = document.getElementById('weatherCardClose');
+if (weatherCardCloseEl) weatherCardCloseEl.addEventListener('click', ev => { if (ev && ev.stopPropagation) ev.stopPropagation(); weatherCloseCard(); });
+const navMapEl = document.getElementById('navMap');
+if (navMapEl) navMapEl.addEventListener('click', ev => {
+  let el = ev && ev.target;
+  while (el && el !== navMapEl) {
+    if (el.getAttribute) {
+      const wid = el.getAttribute('data-wx');
+      if (wid) { weatherOpenCard(wid); return; }
+    }
+    el = el.parentNode;
+  }
+  if (mapWeather.cardId) weatherCloseCard();   // 지도 빈 곳 탭 → 카드 닫기
+});
 updateMuteUI();
 const companionRadarEl = document.getElementById('companionRadar');
 if (companionRadarEl) companionRadarEl.addEventListener('click', toggleCompanionRadar);
@@ -7999,6 +8497,7 @@ document.addEventListener('keydown', e => {
   const ds = (document.body && document.body.dataset) || {};
   if (ds.drawer === 'open') setDrawerOpen(false);
   else if (ds.sheet === 'open') setSheetOpen(false);
+  else if (mapWeather.cardId) weatherCloseCard();
 });
 
 // v6.2 자동 음성 슬라이딩 스위치 — 탭 자체가 사용자 제스처: 같은 순간 오디오 잠금을 풀고 상태를 바꿔요
@@ -8231,6 +8730,8 @@ setTab(initialTab);
 initTheme();
 /* v8.4 크리스마스 시즌 장식 — 12월에만 ON, 1월 1일부터 별도 수정 없이 자동 OFF */
 initXmasSeason();
+/* v8.5 지도 날씨 레이어 — 기본 ON(저장값 우선) · 10분 캐시 있으면 즉시 표시, 없으면 조용히 호출 */
+initWeatherLayer();
 setDrawerOpen(false);
 setSheetOpen(false);
 /* v8.0: 첫 방문 2-모드 선택(미선택 시 1회) · 레이더 상태 라인 초기화 */
