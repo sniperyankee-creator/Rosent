@@ -1,8 +1,11 @@
 /* 로슨트 PWA 서비스워커
    - 정적 쉘(index.html · odii-data.js · odii-audio.js · festivals.js · rider-spots.js · rider-themes.js · manifest · 아이콘)과 내장 오디오(audio/*.mp3)를 캐싱
    - 외부 오디 CDN(ktcdn.co.kr) 스트리밍은 가로채지 않고 네트워크로 그대로 통과시킴
+   - v5: 실제 도로 내비의 외부 지도 타일(basemaps.cartocdn.com · tile.openstreetmap.org),
+     OSRM 경로 서버(router.project-osrm.org), Leaflet CDN(unpkg · jsdelivr · cdnjs)도 다른 출처라
+     가로채지 않음 → 항상 네트워크 우선/캐시 우회(타일 용량 폭주·오래된 경로 방지).
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v4';
+const CACHE = 'rocent-pwa-v5';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',
@@ -46,7 +49,8 @@ self.addEventListener('fetch', event => {
   let url;
   try { url = new URL(req.url); } catch (e) { return; }
 
-  // 외부 오디 CDN(성우 음원) 등 다른 출처 요청은 서비스워커가 건드리지 않고 네트워크로 통과
+  // 외부 출처 요청(오디 CDN · 지도 타일 CartoDB/OSM · OSRM 경로 API · Leaflet CDN)은
+  // 서비스워커가 가로채지 않고 네트워크로 그대로 통과(캐시 미저장 → 용량 폭주·오래된 경로 방지)
   if (url.origin !== self.location.origin) return;
 
   // 페이지 이동: 네트워크 우선 → 오프라인일 때 캐시 폴백

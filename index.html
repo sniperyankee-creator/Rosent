@@ -15,6 +15,8 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
+<!-- v6.0 실제 도로 내비: Leaflet 1.9.4 공식 CDN(unpkg) + 실패 시 jsdelivr·cdnjs 폴백, CartoDB Voyager 타일(실패 시 OSM 타일 폴백) -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';">
 <!-- 공유 미리보기(카카오톡·유튜브·SNS). GitHub Pages 공개 주소 기준 절대 URL -->
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sniperyankee-creator.github.io/Rosent/">
@@ -2297,6 +2299,300 @@ body[data-mode="pro"] .pro-card { min-height: 142px; border-width: 2px; }
 body[data-mode="pro"] .pro-card strong { font-size: 21px; }
 body[data-mode="pro"] .pro-count { font-size: 32px; }
 
+/* ---------- v6.0 실제 도로 내비게이션 (Leaflet + CartoDB Voyager / OSM + OSRM) ---------- */
+.nav-section { position: relative; }
+.nav-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 13px;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.nav-head { padding: 0; }
+.nav-head-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--gold-line);
+  background: var(--gold-tint);
+  color: var(--gold-ink);
+  font-family: Pretendard, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0;
+  vertical-align: middle;
+}
+.nav-search-grid { display: grid; gap: 8px; grid-template-columns: 1fr; }
+.nav-field { position: relative; display: grid; gap: 5px; min-width: 0; }
+.nav-field label { font-size: 12px; font-weight: 800; color: var(--ink-muted); letter-spacing: 0.01em; }
+.nav-input-row { display: flex; gap: 6px; min-width: 0; }
+.nav-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--card-soft);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+.nav-input::placeholder { color: var(--ink-muted); font-weight: 500; opacity: 0.85; }
+.nav-input:focus { outline: 2px solid var(--forest); outline-offset: 1px; }
+.nav-side-btn {
+  flex-shrink: 0;
+  min-height: 46px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--card-soft);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.nav-side-btn.primary { background: var(--forest); border-color: var(--forest); color: #FFFFFF; }
+.nav-swap-btn {
+  justify-self: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--card-soft);
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.nav-suggest {
+  position: absolute;
+  z-index: 1200;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 4px;
+  padding: 4px;
+  display: grid;
+  gap: 2px;
+  max-height: 270px;
+  overflow-y: auto;
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  border-radius: 13px;
+  box-shadow: var(--shadow);
+}
+.nav-suggest[hidden] { display: none; }
+.nav-suggest-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.nav-suggest-item:active { background: var(--card-soft); }
+.nav-suggest-item em { font-style: normal; font-size: 11px; font-weight: 700; color: var(--ink-muted); white-space: nowrap; }
+.nav-presets { display: flex; gap: 6px; overflow-x: auto; padding: 1px 1px 3px; margin: 0 -1px; min-width: 0; -webkit-overflow-scrolling: touch; }
+.nav-preset-chip[aria-pressed="true"] { background: var(--forest); border-color: var(--forest); color: #FFFFFF; }
+.nav-chip-label { font-size: 11.5px; font-weight: 800; color: var(--ink-muted); margin-right: 2px; align-self: center; white-space: nowrap; }
+.nav-stage {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  background: #E8E2D6;
+  min-height: 120px;
+}
+.nav-map { width: 100%; height: 440px; background: #E8E2D6; }
+.nav-map-fallback { padding: 26px 16px; text-align: center; font-size: 13px; line-height: 1.55; color: var(--ink-muted); }
+.nav-map-fallback[hidden] { display: none; }
+.nav-hud {
+  position: absolute;
+  z-index: 1000;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  padding: 8px 10px 9px;
+  border-radius: 15px;
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 252, 246, 0.94);
+  color: var(--ink);
+  box-shadow: 0 10px 26px -14px rgba(20, 12, 6, 0.6);
+  display: grid;
+  gap: 7px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.nav-hud-main { display: flex; flex-wrap: wrap; align-items: stretch; gap: 2px 0; }
+.nav-hud-item { display: flex; flex-direction: column; gap: 1px; padding: 0 10px; border-left: 1px solid var(--line); min-width: 0; }
+.nav-hud-item:first-child { border-left: 0; padding-left: 2px; }
+.nav-hud-k { font-size: 10.5px; font-weight: 800; color: var(--ink-muted); letter-spacing: 0.02em; white-space: nowrap; }
+.nav-hud-item strong { font-size: 16.5px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; white-space: nowrap; }
+.nav-hud-item strong.nav-hud-primary { color: #1E63D6; }
+.nav-progress {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(74, 49, 33, 0.14);
+  overflow: hidden;
+}
+.nav-progress-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1E63D6 0%, #1F5E48 100%);
+  transition: width 0.25s linear;
+}
+.nav-hud-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.nav-btn {
+  min-height: 42px;
+  padding: 7px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--card-soft);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.nav-btn.primary { background: var(--forest); border-color: var(--forest); color: #FFFFFF; }
+.nav-btn.active { background: var(--gold); border-color: var(--gold); color: #2B1A04; }
+.nav-hud .toggle-chip { min-height: 42px; padding: 6px 11px; font-size: 12.5px; }
+.nav-notice {
+  margin: 0;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: var(--forest-tint);
+  border: 1px solid rgba(31, 94, 72, 0.22);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+.nav-route-meta { margin: 0; font-size: 12.5px; font-weight: 700; color: var(--ink-muted); line-height: 1.5; word-break: keep-all; }
+.nav-pins-head { margin: 0; padding: 0 2px; font-size: 12px; font-weight: 800; color: var(--ink-muted); }
+.nav-pins { display: grid; gap: 6px; grid-template-columns: 1fr; min-width: 0; }
+.nav-pin-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  background: var(--card-soft);
+  color: var(--ink);
+  font-family: inherit;
+  cursor: pointer;
+  min-width: 0;
+}
+.nav-pin-item:active { transform: scale(0.99); }
+.nav-pin-badge {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #1E63D6;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 800;
+}
+.nav-kind-festival .nav-pin-badge { background: #B5432A; }
+.nav-kind-rider .nav-pin-badge { background: #6B4A9C; }
+.nav-kind-ice .nav-pin-badge { background: #0F5C8C; }
+.nav-kind-ice { border-color: var(--ice-line); background: var(--ice-tint); }
+.nav-pin-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.nav-pin-name { font-size: 13.5px; font-weight: 800; line-height: 1.3; }
+.nav-pin-meta { font-style: normal; font-size: 11.5px; font-weight: 600; color: var(--ink-muted); line-height: 1.35; }
+.nav-pins-empty { margin: 0; font-size: 12.5px; color: var(--ink-muted); }
+.nav-external { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-muted); line-height: 1.45; }
+.nav-ext-btn {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--card-soft);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+.nav-ext-btn.tmap { border-color: rgba(30, 99, 214, 0.45); color: #1E63D6; }
+.nav-ext-btn.naver { border-color: rgba(3, 199, 90, 0.55); color: #0B7A3E; }
+.nav-ext-btn.kakao { border-color: rgba(60, 30, 30, 0.3); color: #3A1D1D; }
+/* Leaflet divIcon 핀 */
+.nav-map-pin { background: transparent; border: 0; }
+.nav-map-pin span {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #FFFFFF;
+  color: #FFFFFF;
+  font-family: Pretendard, sans-serif;
+  font-size: 12.5px;
+  font-weight: 800;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.38);
+}
+.nav-pin-start span { background: #1F5E48; font-size: 14px; }
+.nav-pin-end span { background: #C98A18; font-size: 14px; }
+.nav-pin-place span { background: #1E63D6; }
+.nav-pin-festival span { background: #B5432A; }
+.nav-pin-rider span { background: #6B4A9C; }
+.nav-pin-ice span { background: #0F5C8C; font-size: 14px; }
+.nav-pin-me span { width: 22px; height: 22px; background: #111418; font-size: 11px; box-shadow: 0 0 0 6px rgba(30, 99, 214, 0.28), 0 2px 7px rgba(0, 0, 0, 0.4); }
+.nav-legend { display: flex; flex-wrap: wrap; gap: 5px 10px; font-size: 11.5px; font-weight: 700; color: var(--ink-muted); }
+.nav-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 999px; margin-right: 4px; vertical-align: -1px; }
+.leaflet-container { font-family: Pretendard, sans-serif; }
+@media (min-width: 760px) {
+  .nav-search-grid { grid-template-columns: 1fr auto 1fr; align-items: end; }
+  .nav-swap-btn { margin-bottom: 2px; }
+  .nav-map { height: 520px; }
+  .nav-pins { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nav-hud-main { gap: 0 2px; }
+}
+@media (prefers-color-scheme: dark) {
+  .nav-stage, .nav-map { background: #1C2228; }
+  .nav-hud { background: rgba(22, 27, 33, 0.94); border-color: var(--line-strong); }
+  .nav-legend i.nav-dot-route { background: #4C8DF6; }
+  .nav-ext-btn.naver { color: #5FE0A0; }
+  .nav-ext-btn.kakao { color: #F0D8D8; }
+}
+body[data-mode="pro"] .nav-input { min-height: 54px; font-size: 16px; }
+body[data-mode="pro"] .nav-btn { min-height: 50px; font-size: 15px; }
+body[data-mode="pro"] .nav-hud-item strong { font-size: 18px; }
+body[data-mode="pro"] .nav-pin-name { font-size: 15px; }
+body[data-mode="pro"] .nav-pin-meta { font-size: 12.5px; }
+
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
@@ -2419,6 +2715,90 @@ body[data-mode="pro"] .pro-count { font-size: 32px; }
     <div class="status-line">
       <span class="dot" id="statusDot"></span>
       <span id="statusText">대기 중 · 전국 표지판을 누르거나 [내 위치 추적]으로 가장 가까운 명소를 찾아보세요.</span>
+    </div>
+  </section>
+
+  <section class="section nav-section" id="navSection" aria-label="실제 도로 내비게이션">
+    <div class="section-head nav-head">
+      <h2>실제 도로 내비 <span class="nav-head-badge" id="navHeadBadge">Leaflet · OSRM 무료 오픈 지도</span></h2>
+      <span id="navUpdated">경로 탐색 OSRM 공개 서버</span>
+    </div>
+
+    <div class="nav-card">
+      <div class="nav-search-grid">
+        <div class="nav-field">
+          <label for="navOriginInput">출발지</label>
+          <div class="nav-input-row">
+            <input type="search" class="nav-input" id="navOriginInput" placeholder="내 위치(GPS) · 출발지 검색 또는 프리셋 선택" aria-label="출발지 검색" autocomplete="off" enterkeyhint="search">
+            <button type="button" class="nav-side-btn" id="navGpsBtn" aria-label="내 위치(GPS)를 출발지로 사용">내 위치(GPS)</button>
+          </div>
+          <div class="nav-suggest" id="navOriginSuggest" role="listbox" aria-label="출발지 검색 결과" hidden></div>
+        </div>
+        <button type="button" class="nav-swap-btn" id="navSwapBtn" aria-label="출발지와 목적지 바꾸기">⇅</button>
+        <div class="nav-field">
+          <label for="navDestInput">목적지</label>
+          <div class="nav-input-row">
+            <input type="search" class="nav-input" id="navDestInput" placeholder="목적지 검색 (명소 2,354 · 축제 · 라이더 · 테마 · 블랙아이스)" aria-label="목적지 검색" autocomplete="off" enterkeyhint="search">
+            <button type="button" class="nav-side-btn primary" id="navRouteBtn" aria-label="경로 찾기">경로 찾기</button>
+          </div>
+          <div class="nav-suggest" id="navDestSuggest" role="listbox" aria-label="목적지 검색 결과" hidden></div>
+        </div>
+      </div>
+
+      <div class="nav-presets" id="navPresets" role="group" aria-label="대표 출발지 프리셋"></div>
+      <div class="nav-presets" id="navQuickChips" role="group" aria-label="빠른 목적지 예시">
+        <span class="nav-chip-label">빠른 목적지</span>
+        <button type="button" class="chip nav-dest-chip" data-dest="강릉 경포대">강릉 경포대</button>
+        <button type="button" class="chip nav-dest-chip" data-dest="공주 동학사">공주 동학사</button>
+        <button type="button" class="chip nav-dest-chip" data-dest="경주 불국사">경주 불국사</button>
+        <button type="button" class="chip nav-dest-chip" data-dest="해운대 빛축제">해운대 빛축제</button>
+      </div>
+
+      <div class="nav-stage" id="navStage">
+        <div class="nav-map" id="navMap" aria-label="실제 도로 경로 지도"></div>
+        <div class="nav-map-fallback" id="navMapFallback" hidden>
+          <p id="navMapFallbackText">지도(Leaflet)를 불러오는 중…</p>
+        </div>
+        <div class="nav-hud" id="navHud" role="group" aria-label="내비게이션 HUD">
+          <div class="nav-hud-main">
+            <div class="nav-hud-item"><span class="nav-hud-k">총 거리</span><strong id="navTotalDist">—</strong></div>
+            <div class="nav-hud-item"><span class="nav-hud-k">예상 시간</span><strong id="navEta">—</strong></div>
+            <div class="nav-hud-item"><span class="nav-hud-k">남은 거리</span><strong id="navRemainDist" class="nav-hud-primary">—</strong></div>
+            <div class="nav-hud-item"><span class="nav-hud-k">남은 시간</span><strong id="navRemainTime">—</strong></div>
+            <div class="nav-hud-item"><span class="nav-hud-k">진행률</span><strong id="navProgressPct">0%</strong></div>
+          </div>
+          <div class="nav-progress" id="navProgress" role="progressbar" aria-label="경로 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="nav-progress-fill" id="navProgressBar"></i></div>
+          <div class="nav-hud-actions">
+            <button type="button" class="nav-btn primary" id="navStartBtn">안내 시작</button>
+            <button type="button" class="nav-btn" id="navSimBtn">모의 주행</button>
+            <button type="button" class="toggle-chip" id="navFollowBtn" aria-pressed="true">내 위치 고정</button>
+            <button type="button" class="toggle-chip" id="navRiderToggle" aria-pressed="false">라이더 스팟 포함</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="nav-notice" id="navNotice" role="status" aria-live="polite">출발지와 목적지를 고르면 무료 오픈 지도(OSRM 공개 경로 서버)에서 실제 도로 경로를 찾아 지도에 그리고, 경로 주변 명소·이달의 축제·블랙아이스 주의 구간을 안내해요.</p>
+      <p class="nav-route-meta" id="navRouteMeta">출발지 선택: 내 위치(GPS) 또는 프리셋·검색 · 목적지 선택: 자동완성 검색·빠른 목적지 칩</p>
+
+      <div class="nav-legend" id="navLegend" aria-hidden="true">
+        <span><i style="background:#3A2618"></i>실제 도로 경로</span>
+        <span><i style="background:#1E63D6"></i>명소</span>
+        <span><i style="background:#B5432A"></i>이달의 축제</span>
+        <span><i style="background:#6B4A9C"></i>라이더 스팟</span>
+        <span><i style="background:#0F5C8C"></i>블랙아이스 주의</span>
+      </div>
+
+      <p class="nav-pins-head" id="navPinsHead">경로 주변 안내 (도로 회랑 기준)</p>
+      <div class="nav-pins" id="navPins" aria-label="경로 주변 명소·축제·라이더·블랙아이스 목록"></div>
+
+      <div class="nav-external" id="navExternal">
+        <span>실시간 교통 혼잡·과속카메라·차선 안내는 미포함(무료 오픈 지도 기반) · 실시간 교통 확인이 필요하면</span>
+        <a class="nav-ext-btn tmap" id="navTmapLink" href="#" target="_blank" rel="noopener noreferrer">티맵</a>
+        <a class="nav-ext-btn naver" id="navNaverLink" href="#" target="_blank" rel="noopener noreferrer">네이버 지도</a>
+        <a class="nav-ext-btn kakao" id="navKakaoLink" href="#" target="_blank" rel="noopener noreferrer">카카오맵</a>
+      </div>
+
+      <p class="section-request-note">지도·경로: © OpenStreetMap contributors · © CARTO (CartoDB Voyager) 타일과 OSRM 공개 경로 서버를 쓰는 무료 오픈 지도 기반 내비게이션이에요 · 지도 타일이 안 보이면 OpenStreetMap 타일로 자동 전환 · 실시간 교통·과속카메라·차선 안내는 포함하지 않어요 · [안내 시작]은 내 위치(GPS)를 따라가고, [모의 주행]은 차에 타지 않고 실제 도로 경로를 빠르게 달려 보는 체험용이에요.</p>
     </div>
   </section>
 
@@ -2675,6 +3055,8 @@ body[data-mode="pro"] .pro-count { font-size: 32px; }
 <script src="festivals.js"></script>
 <script src="rider-spots.js"></script>
 <script src="rider-themes.js"></script>
+<!-- v6.0 실제 도로 내비: Leaflet 1.9.4 공식 CDN(unpkg). 실패 시 인라인 스크립트가 jsdelivr·cdnjs 로 폴백 로드 -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 const REGIONS = ['수도권', '강원', '세종·충청', '전라', '경상', '제주'];
 const REGION_SHORT = { '수도권': '수도', '강원': '강원', '세종·충청': '충청', '전라': '전라', '경상': '경상', '제주': '제주' };
@@ -5170,6 +5552,7 @@ function setMode(mode) {
   const lm = getLandmark(state.selectedId);
   document.getElementById('quizCard').hidden = !fam || !!lm.odii;
   updateProCards();
+  if (typeof navOnModeChange === 'function') navOnModeChange(mode);
 }
 
 function updateProCards() {
@@ -6282,6 +6665,1077 @@ function selectQuoteText() {
   } catch (e) {}
 }
 
+/* =========================================================================
+   v6.0 실제 도로 내비게이션 — Leaflet + CartoDB Voyager(폴백 OSM) + OSRM 공개 경로
+   · 무료 오픈 지도 기반이라 실시간 교통 혼잡·과속카메라·차선 안내는 미포함
+   · 외부 타일·OSRM·Leaflet CDN 요청은 sw.js 가 가로채지 않고 네트워크로 그대로 통과(캐시 미저장)
+   · Leaflet 을 못 불러오면 지도 그림만 생략하고 거리·시간·경로 주변 안내는 그대로 동작
+   ========================================================================= */
+const NAV_OSRM_BASE = 'https://router.project-osrm.org/route/v1/driving/';
+const NAV_OSRM_TIMEOUT_MS = 9000;
+const NAV_LEAFLET_FALLBACKS = [
+  'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js'
+];
+const NAV_TILE_CARTO = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+const NAV_TILE_OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const NAV_TILE_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>';
+const NAV_SEARCH_LIMIT = 8;
+const NAV_CORRIDOR_CAP = 16;
+const NAV_PLACE_CAP = 8;
+const NAV_ICE_CAP = 4;
+const NAV_FEST_CAP = 2;
+const NAV_RIDER_CAP = 3;
+const NAV_TRIGGER_RADIUS_M = 3000;
+const NAV_SIM_TICK_MS = 300;
+const NAV_SIM_DURATION_MS = 45000;
+
+/* 대표 출발지 프리셋 6곳 (좌표는 데이터 좌표·공개 지도 조회 기준) */
+const NAV_PRESETS = [
+  { id: 'preset_sejong', name: '세종시청', region: '세종·충청', addr: '세종특별자치시 한누리대로 2130', lat: 36.480115, lng: 127.288964, cat: '대표 출발지' },
+  { id: 'preset_seoul', name: '서울역', region: '수도권', addr: '서울특별시 중구 한강대로 405', lat: 37.553887, lng: 126.969881, cat: '대표 출발지' },
+  { id: 'preset_daejeon', name: '대전역', region: '세종·충청', addr: '대전광역시 동구 중앙로 215', lat: 36.331352, lng: 127.433365, cat: '대표 출발지' },
+  { id: 'preset_gangneung', name: '강릉 경포대', region: '강원', addr: '강원특별자치도 강릉시 경포로 365', lat: 37.795264, lng: 128.896601, cat: '대표 출발지' },
+  { id: 'preset_haeundae', name: '부산 해운대', region: '경상', addr: '부산광역시 해운대구 해운대해변로 264', lat: 35.158798, lng: 129.160208, cat: '대표 출발지' },
+  { id: 'preset_gwangju', name: '광주 송정역', region: '전라', addr: '광주광역시 광산구 광산로29번길 1', lat: 35.137707, lng: 126.790110, cat: '대표 출발지' }
+];
+NAV_PRESETS.forEach(p => {
+  p.navPreset = true;
+  p.story = '대표 출발지 프리셋 · ' + p.addr;
+  p.tip = '목적지로도 고를 수 있어요.';
+  p.mapsUrl = 'https://maps.google.com/?q=' + p.lat.toFixed(6) + ',' + p.lng.toFixed(6);
+});
+
+const navState = {
+  origin: null, dest: null, route: null, corridor: [],
+  progress: 0, pos: null, simDist: 0, loading: false,
+  active: false, watchId: null,
+  simulating: false, simTimer: null,
+  follow: true,
+  riderInclude: state.mode === 'pro', riderUserSet: false,
+  seq: 0,
+  map: null, tileLayer: null, tileUrl: '', tileErrors: 0,
+  layers: { route: [], start: null, end: null, pins: [], me: null },
+  leafletFallbackIdx: 0, leafletTries: 0,
+  simTotalTicks: Math.max(1, Math.round(NAV_SIM_DURATION_MS / NAV_SIM_TICK_MS))
+};
+
+/* ---------- 검색 인덱스: 명소 2,354 + 축제 12 + 라이더 40 + 테마 10 + 블랙아이스 16 + 프리셋 6 ---------- */
+let navIndexCache = null;
+function navKindLabel(kind) {
+  return kind === 'ice' ? '겨울 안전 · 블랙아이스'
+    : kind === 'festival' ? '이달의 축제'
+      : kind === 'rider' ? '라이더 카페·식당 (로컬 추천)'
+        : kind === 'theme' ? '라이더 테마 코스'
+          : kind === 'preset' ? '대표 출발지'
+            : kind === 'odii' ? '오디 공식 관광지' : '명소';
+}
+function navKindBadge(kind) {
+  return kind === 'ice' ? '❄' : kind === 'festival' ? '축' : kind === 'rider' ? '라' : '명';
+}
+function navSearchIndex() {
+  if (navIndexCache) return navIndexCache;
+  const idx = [];
+  const seen = new Set();
+  const push = (lm, kind) => {
+    if (!lm || seen.has(lm.id)) return;
+    const lat = Number(lm.lat), lng = Number(lm.lng);
+    if (!isFinite(lat) || !isFinite(lng) || !lat || !lng) return;
+    seen.add(lm.id);
+    idx.push({
+      lm: lm, kind: kind,
+      hay: (String(lm.name || '') + ' ' + String(lm.region || '') + ' ' + String(lm.addr || '') + ' ' + String(lm.theme || '') + ' ' + String(lm.cat || '')).toLowerCase()
+    });
+  };
+  NAV_PRESETS.forEach(p => push(p, 'preset'));
+  ALL_PLACES.forEach(p => push(p, p.odii ? 'odii' : 'place'));
+  FESTIVAL_RAW.forEach(f => push(festivalToPlace(f), 'festival'));
+  RIDER_PLACES.forEach(p => push(p, 'rider'));
+  THEME_PLACES.forEach(p => push(p, 'theme'));
+  ICE_PLACES.forEach(p => push(p, 'ice'));
+  navIndexCache = idx;
+  return idx;
+}
+function navSearchPlaces(q, limit) {
+  const query = String(q || '').trim();
+  const tokens = searchTokens(query);
+  if (!tokens.length) return [];
+  const ql = query.toLowerCase();
+  const idx = navSearchIndex();
+  const out = [];
+  for (let i = 0; i < idx.length; i++) {
+    const e = idx[i];
+    let ok = true;
+    for (let k = 0; k < tokens.length; k++) { if (e.hay.indexOf(tokens[k]) === -1) { ok = false; break; } }
+    if (!ok) continue;
+    const nm = String(e.lm.name || '').toLowerCase();
+    let score = 20;
+    if (nm === ql) score = 100;
+    else if (nm.indexOf(ql) === 0) score = 70;
+    else if (nm.indexOf(tokens[0]) === 0) score = 55;
+    else if (nm.indexOf(tokens[0]) !== -1) score = 40;
+    if (e.kind === 'preset') score += 18;
+    if (e.kind === 'festival') score += 6;
+    if (e.kind === 'ice') score += 4;
+    if (e.kind === 'place') score += 8;   // 편집 추천 명소(불국사·수원화성 등)를 오디 일반 목록보다 살짝 앞에
+    out.push({ lm: e.lm, kind: e.kind, score: score, nameLen: nm.length });
+  }
+  out.sort((a, b) => (b.score - a.score) || (a.nameLen - b.nameLen) || String(a.lm.name).localeCompare(String(b.lm.name)));
+  return out.slice(0, limit || NAV_SEARCH_LIMIT);
+}
+function navResolveQuery(q) {
+  const res = navSearchPlaces(q, 1);
+  return res.length ? res[0].lm : null;
+}
+
+/* ---------- 입력·선택 ---------- */
+function navInputVal(id) {
+  const el = document.getElementById(id);
+  return el ? String(el.value || '') : '';
+}
+function navSetInputVal(id, v) {
+  const el = document.getElementById(id);
+  if (el) el.value = v;
+}
+function navSetNotice(text) {
+  const el = document.getElementById('navNotice');
+  if (el) el.textContent = String(text || '');
+}
+function navSetOrigin(lm) {
+  if (!lm) return;
+  navState.origin = lm;
+  navSetInputVal('navOriginInput', lm.name);
+  navRenderPresetState();
+  navRenderRouteMeta();
+  navUpdateExternalLinks();
+}
+function navSetDest(lm) {
+  if (!lm) return;
+  navState.dest = lm;
+  navSetInputVal('navDestInput', lm.name);
+  navRenderRouteMeta();
+  navUpdateExternalLinks();
+}
+function navRenderPresetState() {
+  document.querySelectorAll('.nav-preset-chip').forEach(ch => {
+    const id = ch.getAttribute('data-nav-id');
+    ch.setAttribute('aria-pressed', String(!!(navState.origin && navState.origin.id === id)));
+  });
+}
+function navRenderSuggest(which, q) {
+  const box = document.getElementById(which === 'origin' ? 'navOriginSuggest' : 'navDestSuggest');
+  if (!box) return;
+  box.innerHTML = '';
+  const query = String(q || '').trim();
+  if (!query) { box.hidden = true; return; }
+  const res = navSearchPlaces(query, NAV_SEARCH_LIMIT);
+  if (!res.length) {
+    const empty = document.createElement('div');
+    empty.className = 'nav-suggest-item';
+    empty.textContent = '검색 결과가 없어요 · 장소명이나 지역 이름으로 검색해 보세요';
+    box.appendChild(empty);
+    box.hidden = false;
+    return;
+  }
+  res.forEach(r => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'nav-suggest-item';
+    btn.setAttribute('data-nav-id', r.lm.id);
+    btn.setAttribute('data-nav-kind', r.kind);
+    btn.setAttribute('role', 'option');
+    const nameEl = document.createElement('span');
+    nameEl.textContent = r.lm.name;
+    const em = document.createElement('em');
+    em.textContent = navKindLabel(r.kind) + ' · ' + (r.lm.region || '');
+    btn.appendChild(nameEl);
+    btn.appendChild(em);
+    btn.addEventListener('click', () => {
+      if (which === 'origin') {
+        navSetOrigin(r.lm);
+        box.hidden = true;
+        if (navState.dest) navPlanRoute();
+      } else {
+        navSetDest(r.lm);
+        box.hidden = true;
+        navStartPlanningFromCurrent();
+      }
+    });
+    box.appendChild(btn);
+  });
+  box.hidden = false;
+}
+function navStartPlanningFromCurrent() {
+  if (!navState.dest) { navSetNotice('목적지를 검색하거나 빠른 목적지 칩에서 골라 주세요.'); return; }
+  if (!navState.origin) { navRequestGpsOrigin(true); return; }
+  navPlanRoute();
+}
+
+/* ---------- 출발지 GPS ---------- */
+function navApplyGpsOrigin(lat, lng) {
+  const o = {
+    id: 'nav_gps', name: '내 위치(GPS)', gps: true, navPreset: false,
+    region: '현재 위치', cat: '현재 위치', addr: lat.toFixed(5) + ', ' + lng.toFixed(5),
+    lat: lat, lng: lng, story: '', tip: '',
+    mapsUrl: 'https://maps.google.com/?q=' + lat.toFixed(6) + ',' + lng.toFixed(6)
+  };
+  navSetOrigin(o);
+  navSetNotice('출발지를 내 위치(GPS)로 설정했어요.');
+}
+function navFallbackOrigin(thenPlan, why) {
+  const sejong = NAV_PRESETS[0];
+  navSetOrigin(sejong);
+  navSetNotice((why ? why + ' · ' : '') + '출발지를 기본 프리셋 세종시청으로 설정했어요. 다른 출발지도 고를 수 있어요.');
+  if (thenPlan) navPlanRoute();
+}
+function navRequestGpsOrigin(thenPlan) {
+  if (!navigator.geolocation) { navFallbackOrigin(thenPlan, '이 환경에서는 GPS를 쓸 수 없어'); return; }
+  let done = false;
+  const ok = pos => {
+    if (done) return; done = true;
+    if (!pos || !pos.coords) { navFallbackOrigin(thenPlan, 'GPS 위치를 읽지 못해'); return; }
+    navApplyGpsOrigin(pos.coords.latitude, pos.coords.longitude);
+    if (thenPlan) navPlanRoute();
+  };
+  const err = e => {
+    if (done) return; done = true;
+    navFallbackOrigin(thenPlan, 'GPS 위치를 가져오지 못해 (' + ((e && e.message) || '권한 거부') + ')');
+  };
+  try {
+    if (typeof navigator.geolocation.getCurrentPosition === 'function') {
+      navigator.geolocation.getCurrentPosition(ok, err, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
+    } else {
+      const wid = navigator.geolocation.watchPosition(function (pos) {
+        try { navigator.geolocation.clearWatch(wid); } catch (e) {}
+        ok(pos);
+      }, err, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
+    }
+  } catch (e) { err(e); }
+}
+
+/* ---------- OSRM 실제 도로 경로 ---------- */
+function navOsrmUrl(o, d) {
+  return NAV_OSRM_BASE + Number(o.lng).toFixed(6) + ',' + Number(o.lat).toFixed(6) + ';' + Number(d.lng).toFixed(6) + ',' + Number(d.lat).toFixed(6) + '?overview=full&geometries=geojson&steps=true';
+}
+function navFetchJson(url, timeoutMs) {
+  return new Promise(function (resolve, reject) {
+    if (typeof fetch !== 'function') { reject(new Error('no fetch')); return; }
+    let done = false;
+    const timer = setTimeout(function () { if (!done) { done = true; reject(new Error('timeout')); } }, timeoutMs);
+    let p;
+    try { p = fetch(url, { method: 'GET', mode: 'cors', cache: 'no-store' }); }
+    catch (e) { clearTimeout(timer); reject(e); return; }
+    Promise.resolve(p).then(function (res) {
+      if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : 'ERR'));
+      return res.json();
+    }).then(function (data) {
+      if (done) return;
+      done = true; clearTimeout(timer);
+      resolve(data);
+    }).catch(function (e) {
+      if (done) return;
+      done = true; clearTimeout(timer);
+      reject(e);
+    });
+  });
+}
+function navParseOsrmCoords(route) {
+  if (!route || !route.geometry || !Array.isArray(route.geometry.coordinates)) return null;
+  const out = [];
+  const raw = route.geometry.coordinates;
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw[i];
+    if (!c || c.length < 2) continue;
+    const lng = Number(c[0]), lat = Number(c[1]);
+    if (!isFinite(lat) || !isFinite(lng)) continue;
+    out.push({ lat: lat, lng: lng });
+  }
+  return out.length >= 2 ? out : null;
+}
+function navOnRouteButton() {
+  const oq = navInputVal('navOriginInput').trim();
+  const dq = navInputVal('navDestInput').trim();
+  let bad = false;
+  if (oq && oq !== '내 위치(GPS)' && (!navState.origin || navState.origin.name !== oq)) {
+    const o = navResolveQuery(oq);
+    if (o) navSetOrigin(o);
+    else { navSetNotice('출발지 "' + oq + '"를 찾지 못했어요. 검색 결과에서 골라 주세요.'); bad = true; }
+  }
+  if (dq && (!navState.dest || navState.dest.name !== dq)) {
+    const d = navResolveQuery(dq);
+    if (d) navSetDest(d);
+    else { navSetNotice('목적지 "' + dq + '"를 찾지 못했어요. 장소명이나 지역 이름으로 검색해 보세요.'); bad = true; }
+  }
+  if (bad) return;
+  if (!navState.dest) { navSetNotice('목적지를 검색하거나 빠른 목적지 칩에서 골라 주세요.'); return; }
+  if (!navState.origin) { navRequestGpsOrigin(true); return; }
+  navPlanRoute();
+}
+function navPlanRoute() {
+  const o = navState.origin, d = navState.dest;
+  if (!o || !d) { navSetNotice('출발지와 목적지를 먼저 골라 주세요.'); return; }
+  if (Math.abs(o.lat - d.lat) < 1e-6 && Math.abs(o.lng - d.lng) < 1e-6) {
+    navStopNav(false); navStopSim(true);
+    navState.route = null; navState.corridor = []; navState.progress = 0; navState.pos = null;
+    navSetNotice('출발지와 목적지가 같아요. 다른 목적지를 골라 주세요.');
+    navUpdateHud(); navRenderPins(); navRenderRouteMeta(); navUpdateExternalLinks();
+    return;
+  }
+  navStopNav(false);
+  navStopSim(true);
+  const seq = ++navState.seq;
+  navState.loading = true;
+  navState.route = null; navState.corridor = []; navState.progress = 0; navState.pos = null; navState.simDist = 0;
+  navClearRouteLayers();
+  navUpdateHud(); navRenderPins(); navRenderRouteMeta(); navUpdateExternalLinks();
+  navSetNotice('실제 도로 경로를 찾는 중… (' + o.name + ' → ' + d.name + ')');
+  if (!navHasLeaflet()) navLoadLeafletFallback(); else navEnsureMap();
+  const url = navOsrmUrl(o, d);
+  navState.lastOsrmUrl = url;
+  navFetchJson(url, NAV_OSRM_TIMEOUT_MS).then(function (data) {
+    if (seq !== navState.seq) return;
+    const r = data && data.routes && data.routes[0];
+    const coords = navParseOsrmCoords(r);
+    if (!coords) throw new Error('no route');
+    navState.loading = false;
+    navApplyRoute({
+      coords: coords,
+      distanceM: Number(r.distance) || 0,
+      durationS: Number(r.duration) || 0,
+      source: 'osrm',
+      steps: (r.legs && r.legs[0] && r.legs[0].steps) ? r.legs[0].steps.length : 0
+    });
+    navSetNotice('실제 도로 경로를 찾았어요 · OSRM 공개 경로 서버(무료 오픈 도로 데이터) · 실시간 교통·과속카메라·차선 안내는 미포함');
+  }).catch(function () {
+    if (seq !== navState.seq) return;
+    navState.loading = false;
+    const dist = haversineMeters(o.lat, o.lng, d.lat, d.lng);
+    const coords = [];
+    const N = 32;
+    for (let i = 0; i <= N; i++) {
+      const t = i / N;
+      coords.push({ lat: o.lat + (d.lat - o.lat) * t, lng: o.lng + (d.lng - o.lng) * t });
+    }
+    navApplyRoute({
+      coords: coords,
+      distanceM: dist,
+      durationS: dist / (70 * 1000 / 3600),
+      source: 'fallback',
+      steps: 0
+    });
+    navSetNotice('도로 경로 서버 응답이 지연돼 직선 참고 경로로 표시 중 · 실제 도로 거리와 다를 수 있어요 (예상 시간은 시속 70km 기준)');
+  });
+}
+function navApplyRoute(route) {
+  const coords = (route.coords || []).filter(c => c && isFinite(c.lat) && isFinite(c.lng));
+  if (coords.length < 2) { navSetNotice('경로 좌표를 읽지 못했어요. 다시 시도해 주세요.'); return; }
+  route.coords = coords;
+  const cum = [0];
+  for (let i = 1; i < coords.length; i++) {
+    cum.push(cum[i - 1] + haversineMeters(coords[i - 1].lat, coords[i - 1].lng, coords[i].lat, coords[i].lng));
+  }
+  route.cum = cum;
+  route.geomLen = cum[cum.length - 1];
+  if (!(route.distanceM > 0)) route.distanceM = route.geomLen;
+  if (!(route.durationS > 0)) route.durationS = route.distanceM / (70 * 1000 / 3600);
+  route.sample = navRouteSampler(route);
+  navState.route = route;
+  navState.progress = 0; navState.simDist = 0; navState.pos = null;
+  navState.corridor = navBuildCorridor(route, navRiderIncluded());
+  navUpdateHud();
+  navRenderPins();
+  navRenderRouteMeta();
+  navUpdateExternalLinks();
+  navRenderRouteOnMap();
+}
+
+/* ---------- 경로 회랑(corridor) 추출: 도로 회랑 폭 안의 명소·축제·라이더·블랙아이스 ---------- */
+function navRouteSampler(route) {
+  const coords = route.coords;
+  const step = Math.max(1, Math.floor(coords.length / 120));
+  const pts = [];
+  for (let i = 0; i < coords.length; i += step) pts.push(coords[i]);
+  const last = coords[coords.length - 1];
+  const lastPt = pts[pts.length - 1];
+  if (lastPt.lat !== last.lat || lastPt.lng !== last.lng) pts.push(last);
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) {
+    cum.push(cum[i - 1] + haversineMeters(pts[i - 1].lat, pts[i - 1].lng, pts[i].lat, pts[i].lng));
+  }
+  const total = cum[cum.length - 1] || 1;
+  const lat0 = pts[0].lat;
+  return { pts: pts, cum: cum, total: total, kx: Math.cos(lat0 * Math.PI / 180) * 111320, ky: 110540 };
+}
+function navProjectSample(sample, lat, lng) {
+  const pts = sample.pts, cum = sample.cum, kx = sample.kx, ky = sample.ky;
+  const px = lng * kx, py = lat * ky;
+  let bestD = Infinity, bestAlong = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const ax = pts[i - 1].lng * kx, ay = pts[i - 1].lat * ky;
+    const bx = pts[i].lng * kx, by = pts[i].lat * ky;
+    const dx = bx - ax, dy = by - ay;
+    const L2 = dx * dx + dy * dy;
+    let t = L2 > 0 ? ((px - ax) * dx + (py - ay) * dy) / L2 : 0;
+    if (t < 0) t = 0; else if (t > 1) t = 1;
+    const qx = ax + dx * t, qy = ay + dy * t;
+    const d = Math.sqrt((px - qx) * (px - qx) + (py - qy) * (py - qy));
+    if (d < bestD) {
+      bestD = d;
+      bestAlong = (cum[i - 1] + t * (cum[i] - cum[i - 1])) / sample.total;
+    }
+  }
+  return { distM: bestD, along: bestAlong };
+}
+function navPointAlong(route, t) {
+  const coords = route.coords, cum = route.cum, L = cum[cum.length - 1];
+  if (!coords.length) return { lat: 0, lng: 0 };
+  if (t <= 0 || !(L > 0)) return { lat: coords[0].lat, lng: coords[0].lng };
+  if (t >= 1) { const last = coords[coords.length - 1]; return { lat: last.lat, lng: last.lng }; }
+  const target = t * L;
+  let lo = 0, hi = cum.length - 1;
+  while (lo + 1 < hi) {
+    const mid = (lo + hi) >> 1;
+    if (cum[mid] <= target) lo = mid; else hi = mid;
+  }
+  const seg = (cum[hi] - cum[lo]) || 1;
+  const f = (target - cum[lo]) / seg;
+  return {
+    lat: coords[lo].lat + (coords[hi].lat - coords[lo].lat) * f,
+    lng: coords[lo].lng + (coords[hi].lng - coords[lo].lng) * f
+  };
+}
+function navRiderIncluded() {
+  return navState.riderUserSet ? !!navState.riderInclude : state.mode === 'pro';
+}
+function navBuildCorridor(route, riderInclude) {
+  const sample = route.sample || navRouteSampler(route);
+  const o = navState.origin, d = navState.dest;
+  if (!o || !d) return [];
+  const width = Math.max(12000, Math.min(32000, route.distanceM * 0.14));
+  const cands = [];
+  const seen = new Set();
+  const addCand = (lm, kind, prio, bonus) => {
+    if (!lm || seen.has(lm.id)) return;
+    seen.add(lm.id);
+    cands.push({ lm: lm, kind: kind, prio: prio, bonus: bonus || 0 });
+  };
+  getSeasonAlerts().forEach(ice => addCand(ice, 'ice', 0, 0));
+  getActiveFestivals().forEach(f => addCand(festivalToPlace(f), 'festival', 1, 2000));
+  if (riderInclude) RIDER_PLACES.forEach(r => addCand(r, 'rider', 4, 3000));
+  ALL_PLACES.forEach(lm => {
+    const hasAudio = !!audioSourceFor(lm);
+    addCand(lm, 'place', hasAudio ? 2 : 3, hasAudio ? 0 : 12000);
+  });
+  const proj = [];
+  for (let i = 0; i < cands.length; i++) {
+    const c = cands[i], lm = c.lm;
+    if (!lm || !isFinite(lm.lat) || !isFinite(lm.lng)) continue;
+    const p = navProjectSample(sample, lm.lat, lm.lng);
+    if (p.along < 0.03 || p.along > 0.97) continue;
+    if (p.distM > width) continue;
+    if (haversineMeters(lm.lat, lm.lng, o.lat, o.lng) < 2500) continue;
+    if (haversineMeters(lm.lat, lm.lng, d.lat, d.lng) < 2500) continue;
+    proj.push({
+      lm: lm, kind: c.kind, along: p.along, distM: p.distM,
+      score: p.distM + c.prio * 2500 + c.bonus
+    });
+  }
+  const picked = [];
+  const pickedIds = new Set();
+  const tryPick = (item, minGapM) => {
+    if (picked.length >= NAV_CORRIDOR_CAP) return false;
+    if (pickedIds.has(item.lm.id)) return false;
+    if (minGapM > 0 && item.kind === 'place') {
+      for (let i = 0; i < picked.length; i++) {
+        if (picked[i].kind === 'place' && Math.abs(picked[i].along - item.along) * route.distanceM < minGapM) return false;
+      }
+    }
+    picked.push(item); pickedIds.add(item.lm.id);
+    return true;
+  };
+  // 블랙아이스는 경로에 가장 가까운 곳부터 최대 4곳, 이달의 축제는 최대 2곳
+  proj.filter(x => x.kind === 'ice').sort((a, b) => a.distM - b.distM).slice(0, NAV_ICE_CAP).forEach(x => tryPick(x, 0));
+  proj.filter(x => x.kind === 'festival').sort((a, b) => a.score - b.score).slice(0, NAV_FEST_CAP).forEach(x => tryPick(x, 0));
+  const placeGap = Math.max(3000, route.distanceM * 0.035);
+  const placeList = proj.filter(x => x.kind === 'place').sort((a, b) => a.score - b.score);
+  const placeCap = riderInclude ? Math.max(1, NAV_PLACE_CAP - 1) : NAV_PLACE_CAP;
+  let placeCount = 0;
+  for (let i = 0; i < placeList.length && placeCount < placeCap; i++) {
+    if (tryPick(placeList[i], placeGap)) placeCount++;
+  }
+  if (riderInclude) {
+    const riderList = proj.filter(x => x.kind === 'rider').sort((a, b) => a.score - b.score);
+    let riderCount = 0;
+    for (let i = 0; i < riderList.length && riderCount < NAV_RIDER_CAP; i++) {
+      if (tryPick(riderList[i], placeGap / 2)) riderCount++;
+    }
+  }
+  picked.sort((a, b) => a.along - b.along);
+  return picked;
+}
+
+/* ---------- HUD ---------- */
+function navFmtKm(m) {
+  if (m == null || !isFinite(m)) return '—';
+  return (m / 1000).toFixed(1) + ' km';
+}
+function navFmtTime(sec) {
+  if (sec == null || !isFinite(sec)) return '—';
+  const totalMin = Math.max(1, Math.round(sec / 60));
+  const h = Math.floor(totalMin / 60), mm = totalMin % 60;
+  if (h >= 1) return h + '시간' + (mm ? ' ' + mm + '분' : '');
+  return totalMin + '분';
+}
+function navUpdateHud() {
+  const route = navState.route;
+  const totalEl = document.getElementById('navTotalDist');
+  const etaEl = document.getElementById('navEta');
+  const remainEl = document.getElementById('navRemainDist');
+  const remainTimeEl = document.getElementById('navRemainTime');
+  const pctEl = document.getElementById('navProgressPct');
+  const barEl = document.getElementById('navProgressBar');
+  const progEl = document.getElementById('navProgress');
+  if (!route) {
+    if (totalEl) totalEl.textContent = '—';
+    if (etaEl) etaEl.textContent = '—';
+    if (remainEl) remainEl.textContent = '—';
+    if (remainTimeEl) remainTimeEl.textContent = '—';
+    if (pctEl) pctEl.textContent = '0%';
+    if (barEl) barEl.style.width = '0%';
+    if (progEl) progEl.setAttribute('aria-valuenow', '0');
+    return;
+  }
+  const p = Math.max(0, Math.min(1, navState.progress || 0));
+  const remain = Math.max(0, route.distanceM * (1 - p));
+  const pct = Math.round(p * 100);
+  if (totalEl) totalEl.textContent = navFmtKm(route.distanceM);
+  if (etaEl) etaEl.textContent = navFmtTime(route.durationS);
+  if (remainEl) remainEl.textContent = navFmtKm(remain);
+  if (remainTimeEl) remainTimeEl.textContent = navFmtTime(route.durationS * (1 - p));
+  if (pctEl) pctEl.textContent = pct + '%';
+  if (barEl) barEl.style.width = pct + '%';
+  if (progEl) progEl.setAttribute('aria-valuenow', String(pct));
+}
+function navRenderRouteMeta() {
+  const el = document.getElementById('navRouteMeta');
+  if (!el) return;
+  const o = navState.origin, d = navState.dest, r = navState.route;
+  if (!o && !d) {
+    el.textContent = '출발지 선택: 내 위치(GPS) 또는 프리셋·검색 · 목적지 선택: 자동완성 검색·빠른 목적지 칩';
+    return;
+  }
+  const left = o ? o.name : '내 위치(GPS) (출발지 미설정)';
+  const right = d ? d.name : '목적지 미설정';
+  if (!r) { el.textContent = left + ' → ' + right + ' · [경로 찾기]를 누르면 실제 도로 경로를 찾아요'; return; }
+  const counts = { place: 0, festival: 0, rider: 0, ice: 0 };
+  for (let i = 0; i < navState.corridor.length; i++) {
+    const k = navState.corridor[i].kind;
+    if (counts[k] != null) counts[k]++;
+  }
+  el.textContent = left + ' → ' + right + ' · ' + (r.source === 'osrm' ? 'OSRM 실제 도로 경로' : '직선 참고 경로(폴백)') +
+    ' ' + navFmtKm(r.distanceM) + ' · 약 ' + navFmtTime(r.durationS) +
+    ' · 경로 주변 ' + navState.corridor.length + '곳 (명소 ' + counts.place + ' · 축제 ' + counts.festival + ' · 라이더 ' + counts.rider + ' · 블랙아이스 ' + counts.ice + ')';
+}
+function navRenderPins() {
+  const box = document.getElementById('navPins');
+  const head = document.getElementById('navPinsHead');
+  if (!box) return;
+  box.innerHTML = '';
+  const list = navState.corridor || [];
+  if (head) {
+    head.textContent = navState.route
+      ? '경로 주변 안내 ' + list.length + '곳 (도로 회랑 기준 · 누르면 표지판과 해설 재생)'
+      : '경로 주변 안내 (도로 회랑 기준) · 경로를 찾으면 여기에 표시돼요';
+  }
+  if (!navState.route) return;
+  if (!list.length) {
+    const empty = document.createElement('p');
+    empty.className = 'nav-pins-empty';
+    empty.textContent = '이 경로 주변에는 표시할 명소·축제·블랙아이스 구간이 없어요.';
+    box.appendChild(empty);
+    return;
+  }
+  list.forEach(item => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'nav-pin-item nav-kind-' + item.kind;
+    btn.setAttribute('data-nav-id', item.lm.id);
+    btn.setAttribute('data-nav-kind', item.kind);
+    btn.setAttribute('aria-label', navKindLabel(item.kind) + ' ' + item.lm.name + ' · 표지판과 해설 재생');
+    const badge = document.createElement('span');
+    badge.className = 'nav-pin-badge';
+    badge.textContent = navKindBadge(item.kind);
+    const txt = document.createElement('span');
+    txt.className = 'nav-pin-text';
+    const nm = document.createElement('strong');
+    nm.className = 'nav-pin-name';
+    nm.textContent = item.lm.name;
+    const meta = document.createElement('em');
+    meta.className = 'nav-pin-meta';
+    meta.textContent = navKindLabel(item.kind) + ' · ' + (item.lm.region || '') + ' · 경로에서 ' + fmtDist(item.distM) + ' 옆' + (item.lm.rider ? ' · 로컬 추천' : '');
+    txt.appendChild(nm); txt.appendChild(meta);
+    btn.appendChild(badge); btn.appendChild(txt);
+    btn.addEventListener('click', () => navOpenCorridorItem(item.lm.id));
+    box.appendChild(btn);
+  });
+}
+function navOpenCorridorItem(id) {
+  let item = null;
+  for (let i = 0; i < navState.corridor.length; i++) { if (navState.corridor[i].lm.id === id) { item = navState.corridor[i]; break; } }
+  if (!item) return;
+  updateActiveSign(item.lm, true);
+  setStatus('live', '내비 경로 주변 · ' + navKindLabel(item.kind) + ' · ' + item.lm.name);
+  navSetNotice('경로 주변 ' + navKindLabel(item.kind) + ' · ' + item.lm.name + ' — 표지판과 함께 해설을 재생해요.');
+  if (state.autoSpeak) speakLandmark(item.lm, { userInitiated: true });
+}
+function navUpdateExternalLinks() {
+  const d = navState.dest;
+  const t = document.getElementById('navTmapLink');
+  const n = document.getElementById('navNaverLink');
+  const k = document.getElementById('navKakaoLink');
+  if (!d) {
+    if (t) t.setAttribute('href', '#');
+    if (n) n.setAttribute('href', '#');
+    if (k) k.setAttribute('href', '#');
+    return;
+  }
+  const enc = encodeURIComponent;
+  if (t) t.setAttribute('href', 'https://tmap.life/route?rGoName=' + enc(d.name) + '&rGoX=' + Number(d.lng).toFixed(6) + '&rGoY=' + Number(d.lat).toFixed(6));
+  if (n) n.setAttribute('href', naverMapUrl(d));
+  if (k) k.setAttribute('href', 'https://map.kakao.com/link/to/' + enc(d.name) + ',' + Number(d.lat).toFixed(6) + ',' + Number(d.lng).toFixed(6));
+}
+
+/* ---------- Leaflet 지도 ---------- */
+function navHasLeaflet() {
+  return !!(window.L && typeof window.L.map === 'function');
+}
+function navLoadLeafletFallback() {
+  if (navHasLeaflet()) return;
+  if (navState.leafletFallbackIdx >= NAV_LEAFLET_FALLBACKS.length) { navShowMapFallback(); return; }
+  const url = NAV_LEAFLET_FALLBACKS[navState.leafletFallbackIdx++];
+  try {
+    const s = document.createElement('script');
+    s.async = true;
+    s.setAttribute('src', url);
+    let settled = false;
+    s.onload = function () {
+      settled = true;
+      navState.leafletSource = url;
+      if (navState.route) navRenderRouteOnMap();
+      navShowMapFallback();
+    };
+    s.onerror = function () { if (!settled) navLoadLeafletFallback(); };
+    const host = document.head || document.body;
+    if (host) host.appendChild(s); else { navShowMapFallback(); return; }
+    setTimeout(function () {
+      if (settled || navHasLeaflet()) return;
+      navLoadLeafletFallback();
+    }, 4500);
+  } catch (e) { navShowMapFallback(); }
+}
+function navShowMapFallback() {
+  const fb = document.getElementById('navMapFallback');
+  const tx = document.getElementById('navMapFallbackText');
+  if (!fb) return;
+  if (navHasLeaflet()) { fb.hidden = true; return; }
+  fb.hidden = false;
+  if (tx) tx.textContent = '지도 엔진(Leaflet)을 불러오지 못해 지도 그림은 표시되지 않지만, 실제 도로 거리·예상 시간·진행률과 경로 주변 안내는 아래 HUD와 목록에 그대로 표시됩니다.';
+}
+function navEnsureMap() {
+  if (navState.map) return navState.map;
+  if (!navHasLeaflet()) return null;
+  const el = document.getElementById('navMap');
+  if (!el) return null;
+  try {
+    const map = window.L.map(el, { zoomControl: true, scrollWheelZoom: false, attributionControl: true });
+    if (typeof map.setView === 'function') map.setView([36.4, 127.8], 7);
+    navState.map = map;
+    if (typeof map.on === 'function') map.on('tileerror', navOnTileError);
+    navAddTileLayer(NAV_TILE_CARTO);
+    return map;
+  } catch (e) { navState.map = null; return null; }
+}
+function navAddTileLayer(url) {
+  if (!navState.map || !navHasLeaflet() || typeof window.L.tileLayer !== 'function') return null;
+  let layer = null;
+  try {
+    const isCarto = url.indexOf('cartocdn') !== -1;
+    layer = window.L.tileLayer(url, {
+      maxZoom: 19,
+      subdomains: isCarto ? 'abcd' : 'abc',
+      attribution: NAV_TILE_ATTR
+    });
+    if (layer && typeof layer.addTo === 'function') layer.addTo(navState.map);
+  } catch (e) { layer = null; }
+  navState.tileLayer = layer;
+  navState.tileUrl = url;
+  navState.tileErrors = 0;
+  return layer;
+}
+function navOnTileError() {
+  if (navState.tileUrl !== NAV_TILE_CARTO) return;
+  navState.tileErrors = (navState.tileErrors || 0) + 1;
+  if (navState.tileErrors < 2) return;
+  try { if (navState.tileLayer && typeof navState.tileLayer.remove === 'function') navState.tileLayer.remove(); } catch (e) {}
+  navAddTileLayer(NAV_TILE_OSM);
+  navSetNotice('기본 지도 타일(CartoDB Voyager)을 불러오지 못해 OpenStreetMap 타일로 자동 전환했어요.');
+}
+function navRemoveLayer(layer) {
+  if (!layer) return;
+  try {
+    if (navState.map && typeof navState.map.removeLayer === 'function') navState.map.removeLayer(layer);
+    else if (typeof layer.remove === 'function') layer.remove();
+  } catch (e) {}
+}
+function navClearRouteLayers() {
+  const L = navState.layers;
+  (L.route || []).forEach(navRemoveLayer);
+  if (L.start) navRemoveLayer(L.start);
+  if (L.end) navRemoveLayer(L.end);
+  (L.pins || []).forEach(navRemoveLayer);
+  L.route = []; L.start = null; L.end = null; L.pins = [];
+}
+function navAddMarker(latlng, label, kind, title) {
+  if (!navState.map || !navHasLeaflet() || typeof window.L.marker !== 'function') return null;
+  const isMe = kind === 'me';
+  let icon = null;
+  if (typeof window.L.divIcon === 'function') {
+    icon = window.L.divIcon({
+      className: 'nav-map-pin nav-pin-' + kind,
+      html: '<span>' + label + '</span>',
+      iconSize: isMe ? [22, 22] : [30, 30],
+      iconAnchor: isMe ? [11, 11] : [15, 15],
+      popupAnchor: [0, -14]
+    });
+  }
+  let mk = null;
+  try {
+    mk = window.L.marker(latlng, icon ? { icon: icon, title: title || '' } : { title: title || '' });
+    if (mk && title && typeof mk.bindPopup === 'function') {
+      try { mk.bindPopup(escapeHtml(title)); } catch (e) {}
+    }
+    if (mk && typeof mk.addTo === 'function') mk.addTo(navState.map);
+  } catch (e) { mk = null; }
+  return mk;
+}
+function navRenderRouteOnMap() {
+  const route = navState.route;
+  if (!navHasLeaflet()) { navShowMapFallback(); return; }
+  const m = navEnsureMap();
+  if (!route || !m) return;
+  navClearRouteLayers();
+  const L = window.L;
+  const o = navState.origin, d = navState.dest;
+  const latlngs = route.coords.map(c => [c.lat, c.lng]);
+  try {
+    if (route.source === 'osrm') {
+      const casing = L.polyline(latlngs, { color: '#3A2618', weight: 10, opacity: 0.85, lineCap: 'round', lineJoin: 'round' });
+      if (casing && typeof casing.addTo === 'function') casing.addTo(m);
+      navState.layers.route.push(casing);
+      const core = L.polyline(latlngs, { color: '#1E63D6', weight: 6, opacity: 1, lineCap: 'round', lineJoin: 'round' });
+      if (core && typeof core.addTo === 'function') core.addTo(m);
+      navState.layers.route.push(core);
+    } else {
+      const line = L.polyline(latlngs, { color: '#8A6A2F', weight: 5, opacity: 0.9, dashArray: '10 10' });
+      if (line && typeof line.addTo === 'function') line.addTo(m);
+      navState.layers.route.push(line);
+    }
+    navState.layers.start = navAddMarker([o.lat, o.lng], 'S', 'start', '출발 · ' + o.name);
+    navState.layers.end = navAddMarker([d.lat, d.lng], 'E', 'end', '도착 · ' + d.name);
+    navState.layers.pins = [];
+    navState.corridor.forEach(it => {
+      const mk = navAddMarker([it.lm.lat, it.lm.lng], navKindBadge(it.kind), it.kind, it.lm.name + ' · ' + navKindLabel(it.kind));
+      if (mk) navState.layers.pins.push(mk);
+    });
+    if (navState.pos) navUpdateMeMarker(navState.pos.lat, navState.pos.lng);
+    try {
+      if (typeof L.latLngBounds === 'function' && typeof m.fitBounds === 'function') {
+        const bounds = L.latLngBounds(latlngs);
+        m.fitBounds(bounds, { padding: [28, 28] });
+      }
+    } catch (e) {
+      if (typeof m.setView === 'function') m.setView([(o.lat + d.lat) / 2, (o.lng + d.lng) / 2], 8);
+    }
+    if (typeof m.invalidateSize === 'function') {
+      setTimeout(function () { try { m.invalidateSize(); } catch (e) {} }, 220);
+    }
+  } catch (e) {}
+}
+function navUpdateMeMarker(lat, lng) {
+  if (!navState.map || !navHasLeaflet()) return;
+  const ll = [lat, lng];
+  if (navState.layers.me && typeof navState.layers.me.setLatLng === 'function') {
+    try { navState.layers.me.setLatLng(ll); } catch (e) {}
+  } else {
+    navState.layers.me = navAddMarker(ll, '●', 'me', '내 위치');
+  }
+  if (navState.follow && navState.map && typeof navState.map.panTo === 'function') {
+    try { navState.map.panTo(ll); } catch (e) {}
+  }
+}
+
+/* ---------- 내비게이션 동작: 안내 시작 · 모의 주행 · 반경 진입 자동 안내 ---------- */
+function navUpdateNavButtons() {
+  const sb = document.getElementById('navStartBtn');
+  if (sb) {
+    sb.textContent = navState.active ? '안내 종료' : '안내 시작';
+    sb.className = 'nav-btn ' + (navState.active ? 'active' : 'primary');
+  }
+  const mb = document.getElementById('navSimBtn');
+  if (mb) {
+    mb.textContent = navState.simulating ? '모의 주행 중지' : '모의 주행';
+    mb.className = 'nav-btn' + (navState.simulating ? ' active' : '');
+  }
+  const fb = document.getElementById('navFollowBtn');
+  if (fb) fb.setAttribute('aria-pressed', String(!!navState.follow));
+  const rb = document.getElementById('navRiderToggle');
+  if (rb) rb.setAttribute('aria-pressed', String(navRiderIncluded()));
+}
+function navStopNav(showNotice) {
+  if (navState.watchId != null && navigator.geolocation) {
+    try { navigator.geolocation.clearWatch(navState.watchId); } catch (e) {}
+  }
+  navState.watchId = null;
+  const was = navState.active;
+  navState.active = false;
+  navUpdateNavButtons();
+  if (was && showNotice !== false) navSetNotice('내비 안내를 종료했어요.');
+}
+function navStopSim(silent) {
+  if (navState.simTimer) { clearInterval(navState.simTimer); navState.simTimer = null; }
+  const was = navState.simulating;
+  navState.simulating = false;
+  navUpdateNavButtons();
+  if (was && silent !== true) navSetNotice('모의 주행을 멈췄어요.');
+}
+function navToggleStart() {
+  if (navState.active) { navStopNav(true); return; }
+  if (!navState.route) {
+    navSetNotice('먼저 출발지와 목적지를 골라 경로를 찾아 주세요. [모의 주행]으로 차에 타지 않고도 실제 도로 경로를 체험할 수 있어요.');
+    return;
+  }
+  if (navState.simulating) navStopSim(true);
+  unlockAudio();
+  if (!navigator.geolocation) {
+    navState.active = false; navUpdateNavButtons();
+    navSetNotice('이 환경에서는 GPS 위치를 쓸 수 없어요. [모의 주행]으로 내비처럼 체험해 보세요.');
+    return;
+  }
+  navState.active = true;
+  try {
+    navState.watchId = navigator.geolocation.watchPosition(
+      function (pos) { navHandlePosition(pos.coords.latitude, pos.coords.longitude, 'gps'); },
+      function (err) {
+        navStopNav(false);
+        navSetNotice('위치를 가져오지 못했어요 (' + ((err && err.message) || '권한 거부') + '). 위치 권한을 확인하거나 [모의 주행]으로 체험해 보세요.');
+      },
+      { enableHighAccuracy: true, maximumAge: 3000, timeout: 15000 }
+    );
+  } catch (e) { navState.watchId = null; }
+  navUpdateNavButtons();
+  navSetNotice('안내 시작 · 내 위치(GPS)를 따라가며 경로 주변 명소·블랙아이스 반경 ' + fmtRadius(NAV_TRIGGER_RADIUS_M) + ' 안에 들어오면 차임벨과 함께 자동으로 안내해요.');
+}
+function navToggleFollow() {
+  navState.follow = !navState.follow;
+  navUpdateNavButtons();
+  if (navState.follow && navState.map && navState.pos && typeof navState.map.panTo === 'function') {
+    try { navState.map.panTo([navState.pos.lat, navState.pos.lng]); } catch (e) {}
+  }
+}
+function navToggleRider() {
+  navState.riderUserSet = true;
+  navState.riderInclude = !navRiderIncluded();
+  navUpdateNavButtons();
+  if (navState.route) {
+    navState.corridor = navBuildCorridor(navState.route, navRiderIncluded());
+    navRenderPins();
+    navRenderRouteMeta();
+    navRenderRouteOnMap();
+  }
+}
+function navOnModeChange(mode) {
+  if (!navState.riderUserSet) navState.riderInclude = (mode === 'pro');
+  navUpdateNavButtons();
+  if (navState.route) {
+    navState.corridor = navBuildCorridor(navState.route, navRiderIncluded());
+    navRenderPins();
+    navRenderRouteMeta();
+    navRenderRouteOnMap();
+  }
+}
+function navHandlePosition(lat, lng, source) {
+  navState.pos = { lat: lat, lng: lng };
+  const route = navState.route;
+  if (!route) return;
+  const sample = route.sample || navRouteSampler(route);
+  const p = navProjectSample(sample, lat, lng);
+  const along = Math.max(0, Math.min(1, p.along));
+  if (source === 'sim') {
+    // 모의 주행은 경로를 따라가는 이동이므로 투영 결과와 시뮬레이션 진행률 중 더 진행된 쪽을 쓴다
+    navState.progress = Math.max(navState.progress, along);
+  } else {
+    navState.progress = along;
+  }
+  navState.posAlong = along;
+  navState.posRouteDist = p.distM;
+  navUpdateHud();
+  navUpdateMeMarker(lat, lng);
+  navCheckCorridorTriggers(lat, lng);
+}
+function navCheckCorridorTriggers(lat, lng) {
+  const list = navState.corridor;
+  if (!list || !list.length) return null;
+  let best = null, bestD = Infinity;
+  for (let i = 0; i < list.length; i++) {
+    const it = list[i];
+    if (!it || !it.lm) continue;
+    if (!canDrivePlay(it.lm.id)) continue;
+    if (state.speakingId === it.lm.id || state.pendingId === it.lm.id) continue;
+    const d = haversineMeters(lat, lng, it.lm.lat, it.lm.lng);
+    const radius = it.kind === 'ice' ? NAV_TRIGGER_RADIUS_M + 1000 : NAV_TRIGGER_RADIUS_M;
+    if (d <= radius && d < bestD) { bestD = d; best = it; }
+  }
+  if (!best) return null;
+  return navTriggerCorridor(best, bestD);
+}
+function navTriggerCorridor(item, distM) {
+  const lm = item && item.lm;
+  if (!lm) return false;
+  if (state.speakingId === lm.id || state.pendingId === lm.id) return false;
+  if (!canDrivePlay(lm.id)) return false;
+  const label = navKindLabel(item.kind);
+  if (isNarrationActive() || narrationQueue.length) {
+    // 대기열이 가득 차면 일반 명소는 다음 틱에 다시 시도하고, 안전 안내(블랙아이스)는 오래된 대기 항목을 밀어내고 우선 대기
+    if (narrationQueue.length >= NARRATION_QUEUE_MAX && item.kind !== 'ice') return false;
+    if (enqueueNarration(lm, distM)) {
+      markDrivePlayed(lm.id);
+      navSetNotice('내비 대기열 · ' + label + ' "' + lm.name + '" — 앞 해설이 끝나면 차임벨과 함께 이어서 안내해요 (대기 ' + narrationQueue.length + '건)');
+      return true;
+    }
+    return false;
+  }
+  markDrivePlayed(lm.id);
+  updateActiveSign(lm, true);
+  navSetNotice('내비 자동 안내 · ' + label + ' · ' + lm.name + ' 반경 진입 (' + fmtDist(distM) + ')' + (item.kind === 'ice' ? ' · 실제 노면 상태와 다를 수 있으니 속도를 줄이세요' : ''));
+  if (state.autoSpeak) speakLandmark(lm);
+  return true;
+}
+function navStartSim() {
+  if (navState.simulating) { navStopSim(false); return; }
+  const route = navState.route;
+  if (!route) {
+    navSetNotice('먼저 출발지와 목적지를 골라 경로를 찾아 주세요. [모의 주행]은 실제 도로 경로 좌표를 따라 빠르게 달려 보는 체험용이에요.');
+    return;
+  }
+  if (navState.active) navStopNav(false);
+  unlockAudio();
+  navState.simulating = true;
+  navState.simDist = 0;
+  navState.progress = 0;
+  navState.posAlong = 0;
+  const start = route.coords[0];
+  navState.pos = { lat: start.lat, lng: start.lng };
+  navUpdateHud();
+  navUpdateMeMarker(start.lat, start.lng);
+  navState.simTimer = setInterval(navSimTick, NAV_SIM_TICK_MS);
+  navUpdateNavButtons();
+  navSetNotice('모의 주행 시작 · 실제 도로 경로 좌표를 따라 이동하며 경로 주변 명소·블랙아이스 반경 ' + fmtRadius(NAV_TRIGGER_RADIUS_M) + ' 안에 들어오면 차임벨과 함께 자동으로 안내해요 (차에 타지 않고 체험용으로 빠르게 달려요)');
+}
+function navSimTick() {
+  const route = navState.route;
+  if (!route || !navState.simulating) { navStopSim(true); return; }
+  const stepM = route.distanceM / navState.simTotalTicks;
+  navState.simDist = Math.min(route.distanceM, navState.simDist + stepM);
+  const t = route.distanceM > 0 ? navState.simDist / route.distanceM : 1;
+  const pt = navPointAlong(route, t);
+  navState.progress = Math.max(navState.progress, t);
+  navHandlePosition(pt.lat, pt.lng, 'sim');
+  if (t >= 1) {
+    navState.progress = 1;
+    navUpdateHud();
+    navStopSim(true);
+    navSetNotice('모의 주행 완료 · ' + (navState.dest ? navState.dest.name : '목적지') + '에 도착했어요! 실제 안내는 [안내 시작]을 누르면 내 위치(GPS)를 따라가며 작동해요.');
+  }
+}
+
+/* ---------- 초기화 ---------- */
+function initNav() {
+  const presetBox = document.getElementById('navPresets');
+  if (presetBox) {
+    presetBox.innerHTML = '';
+    const lbl = document.createElement('span');
+    lbl.className = 'nav-chip-label';
+    lbl.textContent = '출발지 프리셋';
+    presetBox.appendChild(lbl);
+    NAV_PRESETS.forEach(p => {
+      const ch = document.createElement('button');
+      ch.type = 'button';
+      ch.className = 'chip nav-preset-chip';
+      ch.setAttribute('data-nav-id', p.id);
+      ch.setAttribute('aria-pressed', 'false');
+      ch.textContent = p.name;
+      ch.addEventListener('click', () => {
+        navSetOrigin(p);
+        if (navState.dest) navPlanRoute();
+      });
+      presetBox.appendChild(ch);
+    });
+  }
+  const oi = document.getElementById('navOriginInput');
+  if (oi) oi.addEventListener('input', () => navRenderSuggest('origin', oi.value));
+  const di = document.getElementById('navDestInput');
+  if (di) di.addEventListener('input', () => navRenderSuggest('dest', di.value));
+  const gb = document.getElementById('navGpsBtn');
+  if (gb) gb.addEventListener('click', () => navRequestGpsOrigin(!!navState.dest));
+  const rb = document.getElementById('navRouteBtn');
+  if (rb) rb.addEventListener('click', navOnRouteButton);
+  const swap = document.getElementById('navSwapBtn');
+  if (swap) swap.addEventListener('click', () => {
+    if (!navState.origin && !navState.dest) return;
+    const o = navState.origin; const d = navState.dest;
+    if (d) navSetOrigin(d); else navSetInputVal('navOriginInput', '');
+    if (o) navSetDest(o); else navSetInputVal('navDestInput', '');
+    navState.origin = d || null; navState.dest = o || null;
+    navRenderPresetState(); navRenderRouteMeta(); navUpdateExternalLinks();
+    if (navState.origin && navState.dest) navPlanRoute();
+  });
+  document.querySelectorAll('.nav-dest-chip').forEach(ch => {
+    ch.addEventListener('click', () => {
+      const label = ch.getAttribute('data-dest') || '';
+      const target = navResolveQuery(label);
+      if (!target) { navSetNotice('"' + label + '"에 맞는 목적지를 찾지 못했어요. 검색창에 장소명을 직접 입력해 보세요.'); return; }
+      navSetDest(target);
+      const box = document.getElementById('navDestSuggest'); if (box) box.hidden = true;
+      navSetNotice(label === target.name ? ('목적지를 ' + target.name + '(으)로 설정했어요.') : ('목적지 "' + label + '" → ' + target.name + ' (' + (target.region || '') + ')로 설정했어요.'));
+      navStartPlanningFromCurrent();
+    });
+  });
+  const sb = document.getElementById('navStartBtn');
+  if (sb) sb.addEventListener('click', navToggleStart);
+  const mb = document.getElementById('navSimBtn');
+  if (mb) mb.addEventListener('click', navStartSim);
+  const fb = document.getElementById('navFollowBtn');
+  if (fb) fb.addEventListener('click', navToggleFollow);
+  const rtb = document.getElementById('navRiderToggle');
+  if (rtb) rtb.addEventListener('click', navToggleRider);
+  if (oi) oi.addEventListener('keydown', e => { if (e && e.key === 'Enter') { e.preventDefault(); navRenderSuggest('origin', oi.value); } });
+  if (di) di.addEventListener('keydown', e => { if (e && e.key === 'Enter') { e.preventDefault(); if (navResolveQuery(di.value)) navOnRouteButton(); } });
+  navUpdateNavButtons();
+  navUpdateHud();
+  navRenderPins();
+  navRenderRouteMeta();
+  navUpdateExternalLinks();
+  navRenderPresetState();
+  // 이미 위치 권한이 허용된 사용자는 출발지를 내 위치(GPS)로 미리 채워 둔다
+  try {
+    if (navigator.permissions && typeof navigator.permissions.query === 'function') {
+      navigator.permissions.query({ name: 'geolocation' }).then(function (st) {
+        if (st && st.state === 'granted' && !navState.origin) navRequestGpsOrigin(false);
+      }).catch(function () {});
+    }
+  } catch (e) {}
+}
+
 /* ---------- Wiring ---------- */
 document.getElementById('gpsBtn').addEventListener('click', toggleGps);
 document.getElementById('simBtn').addEventListener('click', toggleSim);
@@ -6460,6 +7914,7 @@ renderFestivalStrip();
 renderRiderStrip();
 renderThemeStrip();
 renderIceStrip();
+initNav();
 updateActiveSign(getLandmark(state.selectedId), false);
 setDriveUI(false);
 
