@@ -22,8 +22,10 @@
      프리캐시 추가 · 미니 플레이어 음소거/처음부터 다시 듣기 · 지도 내 위치 파란 점 · 최하단 실시간 뉴스 티커 · 라이더 탭 1줄 요약 반영
    - v14: v8.3 새터농원 포함 인기 과수원·체험농장 24곳 public-places.js 추가(체험농장 57→81) · 화제의 명소(유튜브·인스타 고평점)
      hot-places.js 프리캐시 추가 · 화제의 명소 탐색 섹션 · S-커브 아이콘 미세 보정 반영(정적 쉘 파일 목록은 v13+hot-places.js)
+   - v15: v8.4 미니멀 크리스마스 시즌 장식(탑바 15px 홀리 SVG · 클라이언트 날짜 12.1~12.31 자동 ON/OFF · 라이트/다크 토큰) ·
+     하단 실시간 뉴스 티커 가독성 확대(28→36px · 14px) · 축제 기간 괄호 표기(해 넘김 연도 명시) 반영(정적 쉘 파일 목록은 v14와 동일, 캐시 이름만 상향)
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v14';
+const CACHE = 'rocent-pwa-v15';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',
