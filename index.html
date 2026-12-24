@@ -60,6 +60,10 @@
   반경 안 명소 진입 시 자동 전환·재생, sessionPlayed(id → timestamp, 10분 쿨다운)로
   주행 중 중복 방지, 해설이 끝나면 근처 미재생 명소를 이어서 자동 안내.
   [가상 주행 테스트]도 같은 언락 경로로 실제 소리를 자동 재생.
+  v6.2: 자동 재생 정밀 개선 — 모든 진입점(주행 시작·안내 시작·모의 주행·가상 주행·자동 음성 스위치)에서
+  숨은 무음 WAV + 메인 <audio> 프라임 + AudioContext + speechSynthesis 워밍을 같은 제스처 안에서 동기 실행.
+  브라우저 정책으로 재생이 막히면 화면에 원탭 복구 칩(소리가 차단됐어요 — 여기를 한 번 눌러 켜주세요)을 띄우고,
+  차단된 해설은 10분 쿨다운을 소모하지 않음. 자동 음성은 role="switch" 슬라이딩 토글로 교체.
 */
 
 :root {
@@ -410,6 +414,128 @@ body {
   background: var(--espresso);
   border-color: var(--espresso);
   color: var(--sign-ink);
+}
+
+/* v6.2 자동 음성 슬라이딩 토글 스위치 (role="switch") — ON: 로드 블루→민트 트랙 · OFF: 슬레이트 그레이 */
+.auto-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  padding: 4px 12px 4px 5px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+.auto-switch:active { transform: scale(0.985); }
+.auto-switch:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.auto-switch[aria-checked="true"] {
+  border-color: rgba(37, 99, 235, 0.4);
+  background: var(--sky-tint);
+}
+.auto-switch-track {
+  position: relative;
+  flex: 0 0 auto;
+  width: 48px;
+  height: 28px;
+  border-radius: 999px;
+  background: #CBD5E1;
+  box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.22);
+  transition: background 0.22s ease, box-shadow 0.22s ease;
+}
+.auto-switch[aria-checked="true"] .auto-switch-track {
+  background: linear-gradient(90deg, #0EA5E9 0%, #2563EB 58%, #1D56BC 100%);
+  box-shadow: inset 0 1px 2px rgba(15, 61, 130, 0.28), 0 0 0 3px rgba(14, 165, 233, 0.12);
+}
+.auto-switch-glyph {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px;
+  line-height: 1;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+.auto-switch-glyph-on { left: 6px; opacity: 1; }
+.auto-switch-glyph-off { right: 6px; opacity: 0; }
+.auto-switch[aria-checked="false"] .auto-switch-glyph-on { opacity: 0; }
+.auto-switch[aria-checked="false"] .auto-switch-glyph-off { opacity: 1; }
+.auto-switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+  transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.auto-switch[aria-checked="true"] .auto-switch-knob { transform: translateX(20px); }
+.auto-switch-label { white-space: nowrap; }
+.auto-switch-state {
+  min-width: 24px;
+  text-align: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background: #E2E8F0;
+  color: #475569;
+}
+.auto-switch[aria-checked="true"] .auto-switch-state {
+  background: linear-gradient(90deg, #2563EB 0%, #1D56BC 100%);
+  color: #FFFFFF;
+}
+
+/* v6.2 자동 재생 차단 시 원탭 복구 칩 — 화면 하단 탭 위에 떠서 한 번 눌러 켜기 */
+.audio-recovery-chip {
+  position: fixed;
+  left: 50%;
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 2100;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 20px);
+  padding: 12px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 20px;
+  background: linear-gradient(90deg, #0EA5E9 0%, #2563EB 55%, #1D56BC 100%);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  text-align: center;
+  word-break: keep-all;
+  white-space: normal;
+  box-shadow: 0 12px 30px -10px rgba(15, 61, 130, 0.55);
+  cursor: pointer;
+  animation: audioRecoveryIn 0.24s ease, audioRecoveryPulse 1.8s ease-in-out infinite 0.24s;
+  -webkit-tap-highlight-color: transparent;
+}
+.audio-recovery-chip[hidden] { display: none !important; }
+.audio-recovery-chip:active { transform: translateX(-50%) scale(0.98); }
+.audio-recovery-ico { font-size: 15px; line-height: 1; }
+@keyframes audioRecoveryIn {
+  from { opacity: 0; transform: translate(-50%, 10px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@keyframes audioRecoveryPulse {
+  0%, 100% { box-shadow: 0 12px 30px -10px rgba(15, 61, 130, 0.55), 0 0 0 0 rgba(14, 165, 233, 0.45); }
+  50% { box-shadow: 0 12px 30px -10px rgba(15, 61, 130, 0.55), 0 0 0 8px rgba(14, 165, 233, 0); }
 }
 
 .select-wrap { display: inline-flex; align-items: center; gap: 6px; }
@@ -3016,6 +3142,10 @@ body[data-mode="pro"] .tab-btn { min-height: 58px; }
   border-color: rgba(29, 86, 188, 0.32);
   color: var(--blue);
 }
+#viewNav > .controls .auto-switch { min-height: 36px; padding: 3px 10px 3px 4px; font-size: 12px; gap: 7px; }
+#viewNav > .controls .auto-switch-track { width: 44px; height: 26px; }
+#viewNav > .controls .auto-switch-knob { width: 20px; height: 20px; }
+#viewNav > .controls .auto-switch[aria-checked="true"] .auto-switch-knob { transform: translateX(18px); }
 #viewNav > .controls .status-line { font-size: 12px; }
 
 /* 3) 1 → 2 → 3 스텝 가이드 바 (#quickGuideSteps) — 내비 카드 바로 위 */
@@ -3272,9 +3402,14 @@ body[data-mode="pro"] .tab-btn { min-height: 58px; }
       </div>
 
       <div class="opts-row">
-        <button type="button" class="toggle-chip" id="autoSpeakBtn" aria-pressed="true">
-          <span>자동 해설</span>
-          <strong id="autoSpeakState">ON</strong>
+        <button type="button" class="auto-switch" id="autoSpeakBtn" role="switch" aria-checked="true" aria-pressed="true" aria-label="자동 음성">
+          <span class="auto-switch-track" aria-hidden="true">
+            <span class="auto-switch-glyph auto-switch-glyph-on">🔊</span>
+            <span class="auto-switch-glyph auto-switch-glyph-off">🔇</span>
+            <span class="auto-switch-knob"></span>
+          </span>
+          <span class="auto-switch-label" id="autoSpeakLabel">자동 음성 켜짐</span>
+          <strong class="auto-switch-state" id="autoSpeakState">ON</strong>
         </button>
         <div class="opts-right">
           <div class="select-wrap">
@@ -3680,6 +3815,12 @@ body[data-mode="pro"] .tab-btn { min-height: 58px; }
   </div>
 
   <p class="toast" id="copyToast" role="status" aria-live="polite" hidden>복사됐어요! 카톡에 붙여 넣어 보세요</p>
+
+  <!-- v6.2 자동 재생이 브라우저 정책으로 막혔을 때 화면에 떠서 한 번 눌러 바로 켜는 원탭 복구 칩 -->
+  <button type="button" class="audio-recovery-chip" id="audioRecoveryBtn" hidden>
+    <span class="audio-recovery-ico" aria-hidden="true">🔊</span>
+    <span>소리가 차단됐어요 — 여기를 한 번 눌러 켜주세요</span>
+  </button>
 
   <p class="foot-note">
       <span class="data-principle" id="dataPrinciple"><strong>로슨트 데이터 원칙</strong> · 공공기관 공식 4축(도로 안전 · 기상 특보 · 휴게소/졸음쉼터 · 역사/공식 축제) 중심 · 스팸·상업 광고 0% <em>기상 특보 · 휴게소/졸음쉼터 실시간 연계는 추후 순차 확대합니다.</em></span><br>
@@ -5826,8 +5967,12 @@ function handleAudioBlocked(lmId) {
   state.speakingId = lmId;
   audioState.blocked = true;
   audioState.started = false;
+  // v6.2: 차단된 해설은 '들은 것'이 아니므로 10분 쿨다운·세션 중복 가드를 되돌리고, 원탭 복구 칩을 띄운다
+  try { sessionPlayed.delete(lmId); } catch (e) {}
+  try { state.triggeredInSession.delete(lmId); } catch (e) {}
   setSpeakLabel('해설 듣기', false);
   updatePlayerProgress();
+  showAudioRecovery();
   const note = document.getElementById('ttsNote');
   if (note) {
     note.hidden = false;
@@ -5881,13 +6026,14 @@ function playAudioSource(lm, src, fallbackNote) {
   audioState.title = src.title || lm.name;
   audioState.seconds = Number(src.seconds) || 0;
   audioState.blocked = false;
+  if (audioEl.getAttribute('data-prime') === '1') audioEl.setAttribute('data-prime', '0');   // v6.2: 무음 프라임 표시 해제 → 실제 재생 이벤트 반영
 
   if (note) {
     if (fallbackNote) { note.hidden = false; note.textContent = fallbackNote; }
     else { note.hidden = true; note.textContent = ''; }
   }
 
-  if (audioEl.getAttribute('data-src') !== src.url) {
+  if (audioEl.getAttribute('data-src') !== src.url || audioEl.getAttribute('src') !== src.url) {
     audioEl.setAttribute('data-src', src.url);
     audioEl.setAttribute('src', src.url);
     try { if (typeof audioEl.load === 'function') audioEl.load(); } catch (e) {}
@@ -5907,6 +6053,7 @@ function playAudioSource(lm, src, fallbackNote) {
       audioState.started = true;
       markHeardIfFresh(audioState.lmId);
       clearLoadWatchdog();
+      hideAudioRecovery();
       updateAudioToggleUI();
     }).catch(err => {
       if (attempt !== playAttemptId) return;             // 오래된 시도의 거부는 무시
@@ -6056,28 +6203,36 @@ function markHeardIfFresh(id) {
 
 function bindAudioEvents() {
   if (!audioEl) return;
+  // v6.2: 오디오 언락 프라임(무음 WAV) 중에는 아래 재생 이벤트를 해설 상태에 반영하지 않음
+  const priming = () => audioEl.getAttribute('data-prime') === '1';
   audioEl.addEventListener('play', () => {
+    if (priming()) return;
     if (audioState.lmId) state.speakingId = audioState.lmId;
     audioState.blocked = false;
+    hideAudioRecovery();
     const note = document.getElementById('ttsNote');
     if (note && !audioState.fallbackNote) { note.hidden = true; note.textContent = ''; }
     if (audioState.mode !== 'tts') setSpeakLabel('일시정지', true);
     updatePlayerProgress();
   });
   audioEl.addEventListener('playing', () => {
+    if (priming()) return;
     if (audioState.mode === 'tts') return;
     audioState.started = true;
     clearLoadWatchdog();
+    hideAudioRecovery();
     markHeardIfFresh(audioState.lmId);   // 실제 재생이 시작된 시점에만 '들음' 도장
     updateAudioToggleUI();
   });
   audioEl.addEventListener('pause', () => {
+    if (priming()) return;
     if (!state.speakingId || state.speakingId !== audioState.lmId) return;
     if (audioEl.ended) return;
     setSpeakLabel('계속 듣기', false);
     updatePlayerProgress();
   });
   audioEl.addEventListener('ended', () => {
+    if (priming()) return;
     if (state.speakingId !== audioState.lmId) return;
     const endedId = audioState.lmId;
     state.speakingId = null;
@@ -6088,6 +6243,7 @@ function bindAudioEvents() {
     onNarrationEnded(endedId);
   });
   audioEl.addEventListener('timeupdate', () => {
+    if (priming()) return;
     if (audioState.mode !== 'tts' && !audioState.started && audioEl.currentTime > 0) {
       audioState.started = true;
       markHeardIfFresh(audioState.lmId);
@@ -6095,9 +6251,9 @@ function bindAudioEvents() {
     }
     if (!seekDragging) updatePlayerProgress();
   });
-  audioEl.addEventListener('loadedmetadata', () => updatePlayerProgress());
-  audioEl.addEventListener('durationchange', () => updatePlayerProgress());
-  audioEl.addEventListener('error', handleAudioError);
+  audioEl.addEventListener('loadedmetadata', () => { if (!priming()) updatePlayerProgress(); });
+  audioEl.addEventListener('durationchange', () => { if (!priming()) updatePlayerProgress(); });
+  audioEl.addEventListener('error', () => { if (!priming()) handleAudioError(); });
 }
 
 function finishTts(lmId) {
@@ -7022,9 +7178,14 @@ function markDrivePlayed(id) {
 function setAutoSpeak(on) {
   state.autoSpeak = !!on;
   const b = document.getElementById('autoSpeakBtn');
-  if (b) b.setAttribute('aria-pressed', String(state.autoSpeak));
+  if (b) {
+    b.setAttribute('aria-checked', String(state.autoSpeak));   // v6.2 슬라이딩 스위치 상태
+    b.setAttribute('aria-pressed', String(state.autoSpeak));   // 기존 호환
+  }
   const s = document.getElementById('autoSpeakState');
   if (s) s.textContent = state.autoSpeak ? 'ON' : 'OFF';
+  const lbl = document.getElementById('autoSpeakLabel');
+  if (lbl) lbl.textContent = state.autoSpeak ? '자동 음성 켜짐' : '자동 음성 꺼짐';
   if (typeof navUpdateGuide === 'function') navUpdateGuide();
 }
 
@@ -7043,9 +7204,46 @@ function setDriveUI(on) {
   if (bar) bar.setAttribute('data-driving', on ? 'true' : 'false');
 }
 
-/* 사용자 탭(제스처) 안에서 1회 실행: 숨은 무음 WAV + AudioContext로 <audio> 자동재생 잠금 해제 */
-function unlockAudio() {
-  if (driveUnlocked) return Promise.resolve(true);
+/* v6.2 자동 재생 차단 안내 — 화면 하단 원탭 복구 칩 */
+function showAudioRecovery() {
+  const chip = document.getElementById('audioRecoveryBtn');
+  if (chip) chip.hidden = false;
+}
+
+function hideAudioRecovery() {
+  const chip = document.getElementById('audioRecoveryBtn');
+  if (chip && !chip.hidden) chip.hidden = true;
+}
+
+/* v6.2 메인 <audio id="audioEl">을 같은 사용자 제스처 안에서 무음 WAV로 한 번 재생해 미리 연다.
+   (iOS Safari·일부 모바일 브라우저는 "그 엘리먼트"가 제스처 안에서 한 번 재생된 적이 있어야 이후 비동기 play()를 허용함)
+   - 재생 중이거나 사용자가 잠시 멈춘 해설은 끊지 않는다. 프라임 중에는 data-prime="1"로 이벤트 핸들러가 무시 */
+function primeMainAudio() {
+  if (!audioEl) return Promise.resolve(false);
+  if (!audioEl.paused) return Promise.resolve(true);                                                        // 이미 재생 중 → 언락된 상태
+  if (state.speakingId && audioState.started && !audioState.blocked && audioState.mode !== 'tts') return Promise.resolve(true);  // 일시정지 중인 해설 보존
+  let pr = null;
+  try {
+    audioEl.setAttribute('data-prime', '1');
+    audioEl.setAttribute('data-src', '');
+    audioEl.setAttribute('src', SILENT_WAV_URI);
+    if (typeof audioEl.load === 'function') { try { audioEl.load(); } catch (e) {} }
+    pr = audioEl.play();
+  } catch (e) { return Promise.resolve(false); }
+  if (pr && typeof pr.then === 'function') {
+    return pr.then(() => {
+      try { if (audioEl.getAttribute('src') === SILENT_WAV_URI) audioEl.pause(); } catch (e) {}
+      return true;
+    }, () => false);
+  }
+  return Promise.resolve(true);
+}
+
+/* 사용자 탭(제스처) 안에서 실행: 숨은 무음 WAV + 메인 <audio> 프라임 + AudioContext resume + speechSynthesis 상태 정리.
+   opts.keepMain = true 면 메인 <audio> 프라임을 건너뛴다(차단된 음원이 이미 올라가 있을 때).
+   실패하면 화면에 원탭 복구 칩을 띄운다. */
+function unlockAudio(opts) {
+  const o = opts || {};
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (AC) {
@@ -7064,27 +7262,60 @@ function unlockAudio() {
       if (rp && typeof rp.catch === 'function') rp.catch(() => {});
     }
   } catch (e) {}
-  const uel = document.getElementById('unlockAudioEl');
-  if (!uel) return Promise.resolve(false);
+  // speechSynthesis 프라임: 빈/무음 발화는 넣지 않고, 이전 잔여 큐만 정리하고 보이스 목록을 미리 읽어 안전 상태만 확인
+  try {
+    if ('speechSynthesis' in window) {
+      const ss = window.speechSynthesis;
+      if (ss.speaking || ss.pending) { try { ss.cancel(); } catch (e) {} }
+      if (typeof ss.getVoices === 'function') { try { ss.getVoices(); } catch (e) {} }
+    }
+  } catch (e) {}
+
+  const mainP = o.keepMain ? Promise.resolve(true) : primeMainAudio();
+
   let pr = null;
   let threw = false;
-  try {
-    if (uel.getAttribute('data-ready') !== '1') {
-      uel.setAttribute('src', SILENT_WAV_URI);
-      uel.setAttribute('data-ready', '1');
-      if (typeof uel.load === 'function') { try { uel.load(); } catch (e) {} }
-    }
-    try { uel.muted = false; uel.volume = 1; } catch (e) {}
-    pr = uel.play();
-  } catch (e) { threw = true; }
-  if (pr && typeof pr.then === 'function') {
-    return pr.then(
-      () => { driveUnlocked = true; return true; },
-      () => { return false; }
-    );
+  const uel = document.getElementById('unlockAudioEl');
+  if (uel) {
+    try {
+      if (uel.getAttribute('data-ready') !== '1') {
+        uel.setAttribute('src', SILENT_WAV_URI);
+        uel.setAttribute('data-ready', '1');
+        if (typeof uel.load === 'function') { try { uel.load(); } catch (e) {} }
+      }
+      try { uel.muted = false; uel.volume = 1; } catch (e) {}
+      pr = uel.play();
+    } catch (e) { threw = true; }
   }
-  if (!threw) { driveUnlocked = true; return Promise.resolve(true); }
-  return Promise.resolve(false);
+  const hiddenP = (pr && typeof pr.then === 'function')
+    ? pr.then(() => true, () => false)
+    : Promise.resolve(!threw && !!uel);
+
+  return Promise.all([hiddenP, mainP]).then(res => {
+    const ok = !!(res && (res[0] || res[1]));
+    if (ok) { driveUnlocked = true; if (!o.silent) hideAudioRecovery(); }
+    else { driveUnlocked = false; if (!o.silent) showAudioRecovery(); }
+    return ok;
+  });
+}
+
+/* v6.2 원탭 복구 칩 동작: 같은 제스처 안에서 재언락 후, 차단됐던 해설을 즉시 다시 재생 */
+function retryBlockedAudio() {
+  hideAudioRecovery();
+  const lmId = audioState.lmId || state.speakingId || state.selectedId;
+  const lm = getLandmark(lmId) || getLandmark(state.selectedId);
+  if (!lm) return;
+  try { unlockAudio({ keepMain: true }); } catch (e) {}
+  // 이미 이 명소 음원이 <audio>에 올라가 있으면 같은 제스처 안에서 동기 playAudioSource()로 바로 재생
+  if ((audioState.mode === 'odii' || audioState.mode === 'local') && audioState.url && audioState.lmId === lm.id) {
+    markDrivePlayed(lm.id);   // 실제 재생을 다시 시도하므로 10분 쿨다운을 복구(또 막히면 handleAudioBlocked가 다시 풀어 줌)
+    playAudioSource(lm, {
+      mode: audioState.mode, url: audioState.url, badge: audioState.badge,
+      title: audioState.title || lm.name, seconds: audioState.seconds
+    });
+    return;
+  }
+  speakLandmark(lm, { userInitiated: true });
 }
 
 function requestDriveWakeLock() {
@@ -7190,14 +7421,21 @@ function playDrivePlace(lm, dist) {
     }
     return;
   }
+  if (!state.autoSpeak) {
+    // v6.2: 자동 음성이 꺼져 있으면 쿨다운을 소모하지 않고 표지판·상태만 갱신(다시 켜면 바로 들을 수 있게)
+    updateActiveSign(lm, true);
+    setStatus('live', '주행 중 · 자동 음성이 꺼져 있어요. [' + lm.region + '] ' + lm.name + ' 반경 진입 (' + fmtDist(dist) + ')');
+    return;
+  }
   markDrivePlayed(lm.id);
   updateActiveSign(lm, true);
   setStatus('live', '주행 자동 안내 · [' + lm.region + '] ' + lm.name + ' 반경 진입 (' + fmtDist(dist) + ')');
-  if (state.autoSpeak) speakLandmark(lm);
+  speakLandmark(lm);
 }
 
 function evaluateDriveAtPosition() {
   if (!autoOn || state.simTimer) return;
+  if (audioState.blocked && state.speakingId) return;   // v6.2: 차단된 해설을 복구 칩으로 기다리는 중에는 새 자동 안내로 넘기지 않음
   if (state.userLat == null || state.userLng == null) return;
   const near = findNearestPlace(state.userLat, state.userLng);
   const nearest = near.place;
@@ -7293,7 +7531,7 @@ function startDrive() {
   if (unlockP && typeof unlockP.then === 'function') {
     unlockP.then(ok => {
       if (!autoOn) return;
-      if (!ok) setStatus('live', '주행 모드 · 소리 자동재생 권한을 받지 못했어요. [해설 듣기] 버튼을 한 번 누르면 소리가 재생돼요.');
+      if (!ok) setStatus('live', '주행 모드 · 소리가 차단됐어요 — 화면 아래 [소리가 차단됐어요 — 여기를 한 번 눌러 켜주세요]를 한 번 누르면 소리가 재생돼요.');
     });
   }
 }
@@ -7431,7 +7669,7 @@ function runSimStep() {
   }
   updateActiveSign(lm, true);
   setStatus('sim', '가상 주행 중 · [' + lm.region + '] "' + lm.name + '" 표지판 통과 감지!');
-  if (state.autoSpeak) speakLandmark(lm);
+  if (state.autoSpeak && !(audioState.blocked && state.speakingId)) speakLandmark(lm);
   queueSimSeasonAlert(lm);
 }
 
@@ -7464,7 +7702,7 @@ function toggleSim() {
   state.simTimer = setInterval(runSimStep, 12000);
   if (unlockP && typeof unlockP.then === 'function') {
     unlockP.then(ok => {
-      if (!ok && state.simTimer) setStatus('sim', '가상 주행 중 · 소리 자동재생 권한을 받지 못했어요. [해설 듣기] 버튼을 한 번 누르면 소리가 재생돼요.');
+      if (!ok && state.simTimer) setStatus('sim', '가상 주행 중 · 소리가 차단됐어요 — 화면 아래 [소리가 차단됐어요 — 여기를 한 번 눌러 켜주세요]를 한 번 누르면 소리가 재생돼요.');
     });
   }
 }
@@ -8536,12 +8774,12 @@ function navStopSim(silent) {
 }
 function navToggleStart() {
   if (navState.active) { navStopNav(true); return; }
+  unlockAudio();   // v6.2: 안내 시작 탭도 사용자 제스처 → 경로 확인 전에 오디오 잠금 해제
   if (!navState.route) {
     navSetNotice('먼저 출발지와 목적지를 골라 경로를 찾아 주세요. [모의 주행]으로 차에 타지 않고도 실제 도로 경로를 체험할 수 있어요.');
     return;
   }
   if (navState.simulating) navStopSim(true);
-  unlockAudio();
   if (!navigator.geolocation) {
     navState.active = false; navUpdateNavButtons();
     navSetNotice('이 환경에서는 GPS 위치를 쓸 수 없어요. [모의 주행]으로 내비처럼 체험해 보세요.');
@@ -8620,6 +8858,8 @@ function navHandlePosition(lat, lng, source) {
   navCheckCorridorTriggers(lat, lng);
 }
 function navCheckCorridorTriggers(lat, lng) {
+  if (!state.autoSpeak) return null;   // v6.2: 자동 음성이 꺼져 있으면 트리거하지 않고 10분 쿨다운도 소모하지 않음
+  if (audioState.blocked && state.speakingId) return null;   // v6.2: 차단된 해설을 복구 칩으로 기다리는 중에는 다음 명소로 넘기지 않음
   const list = navState.corridor;
   if (!list || !list.length) return null;
   let best = null, bestD = Infinity;
@@ -8674,6 +8914,8 @@ function navStartSim() {
   navState.pos = { lat: start.lat, lng: start.lng };
   navUpdateHud();
   navUpdateMeMarker(start.lat, start.lng);
+  // v6.2: 출발 지점 반경 안에 첫 명소가 있으면 타이머를 기다리지 않고 클릭(제스처) 안에서 즉시 재생
+  navCheckCorridorTriggers(start.lat, start.lng);
   navState.simTimer = setInterval(navSimTick, NAV_SIM_TICK_MS);
   navUpdateNavButtons();
   navSetNotice('모의 주행 시작 · 실제 도로 경로 좌표를 따라 이동하며 경로 주변 명소·블랙아이스 반경 ' + fmtRadius(NAV_TRIGGER_RADIUS_M) + ' 안에 들어오면 차임벨과 함께 자동으로 안내해요 (차에 타지 않고 체험용으로 빠르게 달려요)');
@@ -8785,6 +9027,7 @@ document.getElementById('driveEndBtn').addEventListener('click', () => endDrive(
 
 // 첫 화면 빠른 시작: 대표 명소(경복궁) 바로 듣기 · 한 줄 공유
 document.getElementById('quickListenBtn').addEventListener('click', () => {
+  unlockAudio();   // v6.2: 탭 제스처 안에서 메인 <audio>까지 미리 언락
   const lm = getLandmark('gbg');
   updateActiveSign(lm, true);
   speakLandmark(lm, { userInitiated: true });
@@ -8798,9 +9041,20 @@ document.getElementById('storyShareBtn').addEventListener('click', () => {
   sharePlace(getLandmark(state.selectedId));
 });
 
+// v6.2 자동 음성 슬라이딩 스위치 — 탭 자체가 사용자 제스처: 같은 순간 오디오 잠금을 풀고 상태를 바꿔요
 document.getElementById('autoSpeakBtn').addEventListener('click', () => {
+  unlockAudio();
   setAutoSpeak(!state.autoSpeak);
 });
+
+// v6.2 화면 아무 곳이나 첫 탭/키 입력이 들어오면 메인 <audio>와 AudioContext를 조용히 미리 열어 둠
+// (실패해도 복구 칩은 띄우지 않음 — 버튼 진입점에서 실패했을 때만 원탭 복구 칩 표시)
+try {
+  const warmUnlock = () => { if (!driveUnlocked) unlockAudio({ silent: true }); };
+  ['pointerdown', 'touchstart', 'keydown'].forEach(evt => {
+    try { document.addEventListener(evt, warmUnlock, { capture: true, passive: true }); } catch (e) {}
+  });
+} catch (e) {}
 
 document.getElementById('radiusSel').addEventListener('change', e => {
   state.radiusM = Number(e.target.value);
@@ -8818,6 +9072,7 @@ document.getElementById('rateSel').addEventListener('change', e => {
 });
 
 document.getElementById('speakBtn').addEventListener('click', () => {
+  unlockAudio();   // v6.2: 제스처 안에서 재생 권한 확보
   const lm = getLandmark(state.selectedId);
   if (state.speakingId === lm.id) {
     if (audioState.mode === 'tts') { stopSpeaking(); return; }
@@ -8826,14 +9081,18 @@ document.getElementById('speakBtn').addEventListener('click', () => {
   speakLandmark(lm, { userInitiated: true });
 });
 
+document.getElementById('audioRecoveryBtn').addEventListener('click', retryBlockedAudio);
+
 document.querySelectorAll('.speed-btn').forEach(btn => {
   btn.addEventListener('click', () => applyRate(btn.dataset.rate));
 });
 document.getElementById('audioToggle').addEventListener('click', onAudioToggleClick);
 bindSeekBar();
 bindAudioEvents();
+setAutoSpeak(state.autoSpeak);   // v6.2: 슬라이딩 스위치 초기 상태(aria-checked·라벨·ON/OFF 배지)를 마크업과 동기화
 
 document.getElementById('nextBtn').addEventListener('click', () => {
+  unlockAudio();   // v6.2
   const pool = getFiltered();
   const list = pool.length ? pool : ALL_PLACES;
   const idx = list.findIndex(l => l.id === state.selectedId);

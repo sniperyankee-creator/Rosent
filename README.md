@@ -12,6 +12,7 @@
 | 공공데이터 통합 장소 (v6.0) | **557곳** (`public-places.js`, 261KB) = **박물관·미술관 300곳**(공공데이터포털 전국박물관미술관정보표준데이터 15017323) + **전통시장 200곳**(전국전통시장표준데이터 15012894) + **수확 체험농장 57곳**(전국농어촌체험휴양마을표준데이터 15013113에서 과일 수확 체험 마을만 추려 Google Maps 장소 조회로 좌표·영업 상태 확인). 6대 권역 모두 수록 · 기존 odii 중복 제거 · 전화번호·홈페이지 등 개인정보 없음 |
 | 화면 구조 (v6.0) | **하단 고정 5탭** — `내비`(#navSection 라이브 지도·OSRM 경로·HUD·표지판·지도 카드) / `탐색`(검색·6대 권역·전국 명소 + 박물관·미술관·전통시장·체험농장 통합 탐색) / `축제`(이달의 축제) / `라이더·안전`(블랙아이스 주의 구간·테마 코스·라이더 카페·식당) / `여권`(추천 학습 코스·한 줄 퀴즈·권역별 여행 여권·카톡 공유). 헤더는 `로슨트 · 길 위의 도슨트` + 가족·교육 / 라이더·전문가 모드 토글만 컴팩트하게 |
 | 첫 사용자 동선 (v6.1) | 히어로 아래 빠른 시작·위치/가상 주행 버튼은 **아웃라인 보조 스타일**로 슬림화하고, 지금 눌러야 할 핵심 버튼 **딱 1개**만 **로드 블루 + 은은한 펄스 링**(`is-cta`)으로 강조. 내비 카드 바로 위 **`1 → 2 → 3` 스텝 가이드 바**(`#quickGuideSteps` — 목적지 선택 → 경로 찾기 → 안내 시작)가 상태에 따라 자동으로 이동하고, 주행/모의 주행 중에는 민트 상태 칩 **`안내 중 · 자동 해설 ON`**(`#quickGuideStatus`)으로 바뀜. 상단에는 한 줄 첫 방문 팁(`#firstVisitTip` — `처음이신가요? [강릉 경포대]를 눌러 보세요 → 경로·명소·결빙 구간이 한눈에 나와요`, 닫기 × → `localStorage` `rocent_first_tip_closed`) |
+| 자동 재생·스위치 (v6.2) | 모든 진입점(`#driveBtn` 주행 시작 · `#navStartBtn` 안내 시작 · `#navSimBtn` 모의 주행 · `#simBtn` 가상 주행 · 자동 음성 스위치)의 클릭 핸들러 안에서 **동기 오디오 언락**(`unlockAudio()` — 숨은 무음 WAV + **메인 `<audio id="audioEl">` 무음 프라임** + `AudioContext.resume()` + `speechSynthesis` 상태 정리)을 실행. 브라우저 정책으로 재생이 막히면(`NotAllowedError`) 화면 하단에 **원탭 복구 칩** `소리가 차단됐어요 — 여기를 한 번 눌러 켜주세요`(`#audioRecoveryBtn`)를 띄우고, 칩을 누르면 같은 제스처 안에서 차단됐던 해설을 바로 다시 재생. 차단된 해설은 **10분 쿨다운을 소모하지 않음**. 자동 음성은 **`role="switch"` + `aria-checked` 슬라이딩 토글**(`#autoSpeakBtn` — ON: `#0EA5E9·#2563EB→#1D56BC` 트랙 + 손잡이 오른쪽 + 🔊 / OFF: `#CBD5E1` 트랙 + 손잡이 왼쪽 + 🔇, 라벨 `자동 음성 켜짐`/`자동 음성 꺼짐`)로 교체(기존 `aria-pressed` 도 동기 유지) |
 | 디자인·타이포 (v6.0) | 맑은 **공공·도로 블루** 팔레트 — 배경 `#F5F8FD`(상단 `#EBF3FF → #F5F8FD` 그라데이션), 카드 `#FFFFFF` + `1px solid #E2EAF6` + 은은한 그림자, 주 강조 `#1D56BC`~`#2563EB`·보조 `#0EA5E9`·민트 포인트 `#5EEAD4`, 블랙아이스 경고 카드 `#F0F9FF`/`#BAE6FD`/`#0369A1`. 현재 안내 표지판·브랜드 마크는 **모던 블루 도로표지판**(`#2563EB → #1D56BC → #0F3D82` 그라데이션 + 흰색 글씨)로, 갈색은 전부 제거. 글꼴은 **Pretendard Variable** 공식 jsDelivr CDN(실패 시 Noto Sans KR·시스템 폰트 폴백), `letter-spacing -0.02em`·`line-height 1.55`, 제목 800/-0.03em, HUD 숫자 `tabular-nums` |
 | 앱 아이콘·파비콘 (v6.0) | `icons/` — **`#1D56BC → #0EA5E9` 그라데이션 + 흰색 나침반 바늘 + 민트빛 음파** 심볼의 현대적 내비 톤. `icon-192`·`icon-512`(둥근 모서리)·`icon-maskable-512`·`apple-touch-icon-180`(전체 채움)·`favicon.ico`·`favicon-32`·`favicon-16`·`og-image.png`(1200×630 블루 그라데이션). `manifest.json` `theme_color #1D56BC` / `background_color #F5F8FD` |
 | 정직한 표기 (v6.0) | **공공데이터 활용 민간 시범 서비스** — 정부·국토교통부의 공식 서비스가 아니며 정부 상징·로고(봉황 마크 등)를 사용하지 않습니다. 헤더 배지(`#trialPill`)·푸터(`#trialNote`)에 명시 |
@@ -43,7 +44,7 @@ rider-themes.js       라이더 테마 코스 10개(5대 호수 일주 5 · 대�
 public-places.js      전국 공공데이터 통합 장소 557곳 — 박물관·미술관 300 · 전통시장 200 · 체험농장 57 (2026-12-24 정리 · 공공데이터포털 표준데이터, 261KB)
 audio/*.mp3           내장 AI 음성 12개 (이응다리·세종호수공원·고복·합강·경복궁·불국사·성산일출봉·수원화성·오죽헌·신흥사·경기전·하회마을)
 manifest.json         PWA 매니페스트 (Standalone·한국어·네이비 블루 테마 #1D56BC · 배경 #F5F8FD)
-sw.js                 서비스워커 (정적 쉘·로컬 오디오·public-places.js 캐시, 페이지는 네트워크 우선, 외부 CDN·지도 타일·OSRM·Leaflet CDN·Pretendard 폰트 CDN 통과 — 캐시 v7)
+sw.js                 서비스워커 (정적 쉘·로컬 오디오·public-places.js 캐시, 페이지는 네트워크 우선, 외부 CDN·지도 타일·OSRM·Leaflet CDN·Pretendard 폰트 CDN 통과 — 캐시 v8)
 icons/                192·512·maskable-512·apple-touch-180·favicon-32·favicon-16·favicon.ico(블루 그라데이션 나침반), og-image.png(1200×630)
 ```
 
@@ -109,6 +110,7 @@ npx vercel --prod        # Framework Preset: Other, Output Directory: . (현재 
 - **내비 공공데이터 연동 (v6.0)**: 목적지 자동완성이 공공데이터 557곳을 포함합니다(총 검색 인덱스 2,995곳). `박물관·시장·농장 포함` 토글(기본 OFF)을 켜면 경로 주변 회랑 핀에 공공데이터(뱃지 문·시·농)도 함께 표시됩니다.
 - **하단 5탭 (v6.0)**: `내비`·`탐색`·`축제`·`라이더·안전`·`여권` 탭으로 한 화면씩 집중합니다. 탭 전환은 `body[data-tab]` CSS로 처리해 기존 모드(가족·교육 / 라이더·전문가)·기능 판정은 그대로 보존합니다. `라이더·안전` 탭으로 들어가면 라이더·전문가 모드로, `축제`·`여권` 탭으로 들어가면 가족·교육 모드로 자동 전환됩니다.
 - **첫 사용자 동선 (v6.1)**: `#quickGuideSteps`가 `navState`를 보고 자동으로 단계를 옮깁니다 — 목적지 미입력이면 `1 목적지 선택`(목적지 입력창·빠른 목적지 칩 은은한 하이라이트), 목적지 입력·경로 미탐색이면 `2 경로 찾기`(`#navRouteBtn` 펄스, 탐색 중에는 라벨 `경로 찾는 중…`), 경로 완료·주행 전이면 `3 안내 시작`(`#navStartBtn` 펄스 + `#navSimBtn` 보조 `is-alt`), 주행/모의 주행 중이면 민트 상태 칩 `안내 중 · 자동 해설 ON`(자동 해설을 끄면 `OFF`). `#firstVisitTip`은 한 줄 칩 배너이며 `[강릉 경포대]` 버튼으로 바로 목적지·경로를 시작하고, 닫기 ×는 `localStorage`(`rocent_first_tip_closed`)에 저장해 다시 표시하지 않습니다. 기존 DOM id(`driveBtn`·`gpsBtn`·`simBtn`·`navRouteBtn`·`navStartBtn`·`navSimBtn` 등)와 이벤트는 그대로입니다.
+- **자동 재생·슬라이딩 스위치 (v6.2)**: ① **모든 진입점 동기 언락** — `#driveBtn`·`#navStartBtn`·`#navSimBtn`·`#simBtn`·`#autoSpeakBtn`(자동 음성 스위치)·`#quickListenBtn`·`#speakBtn`·`#nextBtn` 클릭 핸들러 안에서 같은 제스처로 `unlockAudio()`를 호출합니다. 숨은 `#unlockAudioEl` 무음 WAV에 더해 **메인 `<audio id="audioEl">` 자체를 무음 WAV(data URI)로 한 번 재생해 미리 열어 두고**(`primeMainAudio()`, `data-prime` 표시로 프라임 중 이벤트는 상태에 반영하지 않음) 곧바로 `pause()`, `AudioContext`(차임벨 포함) `resume()`, `speechSynthesis`는 빈 발화를 넣지 않고 잔여 큐 정리 + 보이스 목록 워밍만 합니다. 재생 중이거나 일시정지한 해설은 건드리지 않습니다. ② **원탭 복구 칩** — `play()`가 `NotAllowedError`로 막히면 `handleAudioBlocked()`가 `#audioRecoveryBtn`(문구 `소리가 차단됐어요 — 여기를 한 번 눌러 켜주세요`)을 화면 하단에 띄우고, 탭하면 `retryBlockedAudio()`가 같은 제스처 안에서 이미 올라가 있는 음원을 바로 `playAudioSource()`로 재생합니다. 차단된 해설은 10분 쿨다운(`sessionPlayed`)과 세션 중복 가드에서 빼고, 차단을 푸는 동안에는 다음 명소 자동 안내로 넘기지 않습니다. ③ **트리거·쿨다운** — `모의 주행`은 클릭(제스처) 안에서 출발 지점 반경 3km 안 첫 명소를 즉시 확인하고(`navCheckCorridorTriggers`), 이어 300ms 틱으로 경로 주변 첫 명소를 자동 재생합니다. `가상 주행 테스트`는 클릭 즉시 첫 명소를 재생합니다. 자동 음성이 **꺼져 있으면 트리거하지 않고 10분 쿨다운도 소모하지 않아**, 다시 켜면 같은 명소를 바로 들을 수 있습니다. ④ **폴백** — 자동 재생 중에도 오디 CDN 오류·8초 로딩 타임아웃이면 ② 내장 AI 음성 → ③ 구어체 도슨트 TTS → ④ 텍스트 순으로 즉시 넘어갑니다. ⑤ **슬라이딩 스위치** — `#autoSpeakBtn`은 `role="switch"` + `aria-checked`(기존 `aria-pressed` 동기 유지)이며 트랙·손잡이·🔊/🔇 아이콘·라벨(`자동 음성 켜짐`/`자동 음성 꺼짐`)·ON/OFF 배지가 상태에 따라 전환됩니다.
 - **음성 안내 투명화**: 실제 MP3 1,106곳(오디 성우 녹음 1,101곳 + 내장 AI 음성 단독 5곳)은 MP3로, 나머지 1,248곳은 구어체 도슨트 TTS로 안내한다는 점을 화면·메타 문구에 그대로 표시합니다.
 - **첫 화면 빠른 시작 3버튼**: `주행 시작 · 자동 해설` / `대표 명소 듣기`(경복궁) / `공유`(카톡·링크).
 - **공유**: `navigator.share` 우선 → 안 되면 클립보드 복사(실패 시 문구 선택 안내) 폴백. 명소 카드의 `이 명소 소개 공유하기`도 같은 방식.
@@ -125,8 +127,8 @@ npx vercel --prod        # Framework Preset: Other, Output Directory: . (현재 
 `web/rocent-pwa-test/` 에 테스트 전용 하네스가 있습니다 (앱 폴더 밖, 배포 불필요).
 
 ```bash
-python3 web/rocent-pwa-test/run.py              # QuickJS/DOM 시나리오 340개 (기존 321 + S27 v6.1 첫 사용자 동선: 스텝 가이드 1→2→3 자동 전환·펄스 CTA·첫 방문 팁 닫기)
-python3 web/rocent-pwa-test/test_http_and_sw.py # 로컬 HTTP·오디 CDN 표본·manifest/아이콘·sw.js 동작 238개 (public-places.js·웹폰트 CDN 통과 포함)
+python3 web/rocent-pwa-test/run.py              # QuickJS/DOM 시나리오 371개 (v6.1 S27 + v6.2 S28 자동 재생 트리거·쿨다운·차단 복구 칩·ON/OFF 슬라이딩 스위치)
+python3 web/rocent-pwa-test/test_http_and_sw.py # 로컬 HTTP·오디 CDN 표본·manifest/아이콘·sw.js 동작 256개 (v6.2 스위치·복구 칩 정적 검사·캐시 v8 포함)
 python3 web/rocent-pwa-test/make_icons.py       # 블루 나침반 아이콘·파비콘·OG 이미지 재생성 (Pillow)
 ```
 

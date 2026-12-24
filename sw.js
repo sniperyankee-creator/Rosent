@@ -8,8 +8,10 @@
      (cdn.jsdelivr.net)도 다른 출처라 가로채지 않고 네트워크로 그대로 통과(폰트 실패 시 시스템 폰트 폴백).
    - v7: v6.1 첫 사용자 동선 다듬기(1→2→3 스텝 가이드 · 단일 CTA 펄스 · 첫 방문 팁) 반영,
      정적 쉘 파일 목록은 v6와 동일(index.html 갱신분을 즉시 내려받도록 캐시 이름만 상향).
+   - v8: v6.2 자동 재생·토글 개선(모든 진입점 오디오 언락 + 메인 <audio> 프라임 · 차단 시 원탭 복구 칩 ·
+     role="switch" 슬라이딩 자동 음성 토글) 반영, 정적 쉘 파일 목록은 v7과 동일(캐시 이름만 상향).
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v7';
+const CACHE = 'rocent-pwa-v8';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',
