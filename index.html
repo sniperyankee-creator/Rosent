@@ -1,0 +1,5354 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>로슨트 — 길위의 도슨트</title>
+<meta name="description" content="주행 중 지나치는 전국 2,354곳 명소의 이야기를 들려주는 길 위의 도슨트, 로슨트. 한국관광공사 오디 공식 성우 해설 스트리밍 + 내장 AI 음성 + 한 줄 역사 퀴즈 + 권역별 여행 여권.">
+<meta name="theme-color" content="#4A3121">
+<meta name="color-scheme" content="light dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="로슨트">
+<meta name="application-name" content="로슨트">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
+<!-- 공유 미리보기(카카오톡·유튜브·SNS). GitHub Pages 공개 주소 기준 절대 URL -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sniperyankee-creator.github.io/rocent-pwa/">
+<meta property="og:site_name" content="로슨트 — 길위의 도슨트">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="로슨트 — 길위의 도슨트">
+<meta property="og:description" content="주행 중 지나치는 전국 2,354곳 명소의 이야기를 차 안에서. 오디 공식 성우 해설 1,100곳+ 스트리밍 · 내장 AI 음성 12곳 · 한 줄 역사 퀴즈 · 권역별 여행 여권.">
+<meta property="og:image" content="https://sniperyankee-creator.github.io/rocent-pwa/icons/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="갈색 관광지 표지판 도안의 로슨트 — 길위의 도슨트">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="로슨트 — 길위의 도슨트">
+<meta name="twitter:description" content="전국 2,354곳 명소를 지날 때마다 들려주는 차 안의 역사 도슨트. 오디 성우 해설 + AI 음성 + 한 줄 퀴즈.">
+<meta name="twitter:image" content="https://sniperyankee-creator.github.io/rocent-pwa/icons/og-image.png">
+<style>
+/*
+  Design Exploration (own-look.md) — v5.2 자동재생 주행 모드
+  1. Museum docent field booklet (박물관 도슨트 소책자) — warm uncoated paper ground,
+     espresso ink, white plates, a gold foil stamp on the cover.
+  2. Korean brown tourist road sign (갈색 관광지 안내 표지판) — reflective cream border
+     on sign brown, distance in condensed numerals.
+  3. A child's travel passport — stitched pages, regional ink seals, star stamps.
+
+  Chosen: the docent's heritage field booklet, bound with a brown tourist signboard on its
+  cover. Ground: warm paper #F6F3EE (light) / night-drive slate #111418 (dark). White
+  plates sit on paper; espresso #4A3121 is the cover and primary ink, forest green
+  #1F5E48 is the wayfinding accent, gold #C98A18 is the stamp.
+  v5.0: 가족·교육(기본) / 라이더·전문가 2탭 모드, 추천 학습 코스 4개, 한 줄 역사 퀴즈,
+  권역별 여행 여권, 가족 추천 문구 복사. 큐레이션 112곳 + 오디 2,242곳 = 2,354곳.
+  v5.1: 실제 소리가 나는 음성 해설 플레이어 — ① 한국관광공사 오디 공식 성우 MP3
+  (odii-audio.js · 오디 관광지 1,070곳 + 큐레이션 57곳) → ② 세종 명소 내장 AI 음성 4곳
+  (audio/*.mp3) → ③ 기기 TTS. 일시정지/재개, 진행 바 시킹, 재생 속도(0.9×/1.0×/1.25×/1.5×),
+  음원 출처 배지(오디 성우 녹음 / AI 음성 샘플 / 기기 TTS).
+  v5.2: 핸즈프리 자동재생 주행 모드 — [주행 시작 (자동 음성 켜기)] 탭 한 번으로
+  숨은 무음 WAV·AudioContext 언락 + GPS watchPosition + 화면 꺼짐 방지 Wake Lock.
+  반경 안 명소 진입 시 자동 전환·재생, sessionPlayed(id → timestamp, 10분 쿨다운)로
+  주행 중 중복 방지, 해설이 끝나면 근처 미재생 명소를 이어서 자동 안내.
+  [가상 주행 테스트]도 같은 언락 경로로 실제 소리를 자동 재생.
+*/
+
+:root {
+  --paper: #F6F3EE;
+  --paper-glow: #FCFAF6;
+  --card: #FFFFFF;
+  --card-soft: #F1ECE4;
+  --ink: #231810;
+  --ink-muted: #6B5D52;
+  --line: #E3DBD0;
+  --line-strong: #CFC4B4;
+
+  --espresso: #4A3121;
+  --espresso-deep: #33221A;
+  --sign-bg: #4A3121;
+  --sign-bg-deep: #35221A;
+  --sign-border: #F7F2E8;
+  --sign-ink: #FFFBF4;
+  --sign-muted: #E6D8C7;
+
+  --forest: #1F5E48;
+  --forest-ink: #1F5E48;
+  --gold: #C98A18;
+  --gold-ink: #855806;
+  --gold-line: rgba(201, 138, 24, 0.45);
+  --gold-tint: rgba(201, 138, 24, 0.09);
+  --forest-tint: rgba(31, 94, 72, 0.08);
+
+  --radius: 20px;
+  --radius-sm: 14px;
+  --shadow: 0 1px 2px rgba(52, 35, 20, 0.05), 0 14px 34px -22px rgba(52, 35, 20, 0.38);
+  --sign-shadow: 0 2px 4px rgba(52, 35, 20, 0.1), 0 18px 36px -20px rgba(52, 35, 20, 0.6);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #111418;
+    --paper-glow: #171C21;
+    --card: #1A1F25;
+    --card-soft: #232A31;
+    --ink: #F4F1EC;
+    --ink-muted: #B9B0A6;
+    --line: #2E363F;
+    --line-strong: #3E4854;
+
+    --espresso: #5A3C28;
+    --espresso-deep: #3F2A1C;
+    --sign-bg: #5A3C28;
+    --sign-bg-deep: #3E291B;
+    --sign-border: #F2E9DC;
+    --sign-ink: #FFFBF4;
+    --sign-muted: #E5D4C1;
+
+    --forest: #2F8A68;
+    --forest-ink: #6ED3AB;
+    --gold: #E0A93B;
+    --gold-ink: #E9B44C;
+    --gold-line: rgba(224, 169, 59, 0.4);
+    --gold-tint: rgba(224, 169, 59, 0.1);
+    --forest-tint: rgba(110, 211, 171, 0.1);
+
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 40px -24px rgba(0, 0, 0, 0.85);
+    --sign-shadow: 0 2px 4px rgba(0, 0, 0, 0.45), 0 20px 40px -20px rgba(0, 0, 0, 0.9);
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+body {
+  background:
+    radial-gradient(900px 380px at 50% -120px, var(--paper-glow) 0%, transparent 72%),
+    var(--paper);
+  padding-bottom: calc(34px + env(safe-area-inset-bottom));
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wrap {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: calc(16px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 20px calc(14px + env(safe-area-inset-left));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+@media (min-width: 820px) {
+  .wrap {
+    padding: calc(26px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right)) 34px calc(24px + env(safe-area-inset-left));
+    gap: 18px;
+  }
+}
+
+/* ---------- Header ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.brand-mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: var(--espresso);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: #F3C66B;
+  box-shadow: inset 0 0 0 1.5px rgba(247, 242, 232, 0.5), 0 6px 14px -8px rgba(52, 35, 20, 0.7);
+}
+
+.brand-text h1 {
+  margin: 0;
+  font-family: Hahmlet, Pretendard, serif;
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+}
+
+.brand-text p {
+  margin: 3px 0 0;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.top-stats {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--ink-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-pill.gold {
+  color: var(--gold-ink);
+  border-color: var(--gold-line);
+  background: var(--gold-tint);
+}
+
+/* ---------- Hero copy (value proposition) ---------- */
+.hero-copy {
+  padding: 4px 2px 2px;
+  display: grid;
+  gap: 7px;
+}
+
+.hero-title {
+  margin: 0;
+  font-family: Hahmlet, Pretendard, serif;
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.34;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  word-break: keep-all;
+  text-wrap: balance;
+}
+
+.hero-lead {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--forest-ink);
+  word-break: keep-all;
+}
+
+.hero-sub {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--ink-muted);
+  word-break: keep-all;
+}
+
+@media (min-width: 820px) {
+  .hero-title { font-size: 29px; }
+  .hero-lead { font-size: 16px; }
+  .hero-copy { max-width: 720px; }
+  .mode-switch { max-width: 440px; }
+}
+
+/* ---------- Mode switch ---------- */
+.mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  background: var(--card-soft);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  padding: 4px;
+}
+
+.mode-tab {
+  min-height: 48px;
+  border-radius: 13px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.mode-tab[aria-selected="true"] {
+  background: var(--espresso);
+  color: var(--sign-ink);
+  box-shadow: 0 8px 16px -10px rgba(52, 35, 20, 0.8);
+}
+
+.mode-tab:active { transform: scale(0.985); }
+
+.pro-notice {
+  margin: -4px 0 0;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: var(--gold-tint);
+  border: 1px solid var(--gold-line);
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.55;
+  word-break: keep-all;
+}
+
+/* ---------- Controls ---------- */
+.controls {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 13px;
+  display: grid;
+  gap: 10px;
+}
+
+.ctrl-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.btn {
+  min-height: 48px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--card-soft);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: transform 0.08s ease;
+}
+
+.btn:active { transform: scale(0.97); }
+.btn.primary { background: var(--forest); border-color: var(--forest); color: #FFFFFF; }
+.btn.active-sim { background: var(--gold); border-color: var(--gold); color: #2B1A04; }
+.btn.warn { background: #A93226; border-color: #A93226; color: #FFFFFF; }
+
+.opts-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.opts-right { display: flex; gap: 8px; align-items: center; }
+
+.toggle-chip {
+  min-height: 42px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card-soft);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.toggle-chip[aria-pressed="true"] {
+  background: var(--espresso);
+  border-color: var(--espresso);
+  color: var(--sign-ink);
+}
+
+.select-wrap { display: inline-flex; align-items: center; gap: 6px; }
+
+.select-wrap label {
+  font-size: 12px;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+select {
+  min-height: 42px;
+  padding: 6px 10px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--card-soft);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.status-line {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  line-height: 1.45;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: #9A9288;
+  flex-shrink: 0;
+}
+.dot.live { background: #2E9E6B; }
+.dot.sim { background: var(--gold); }
+
+/* ---------- v5.2 자동재생 주행 모드 ---------- */
+.drive-bar { display: grid; gap: 8px; }
+.drive-bar:empty { display: none; }
+.drive-live {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.drive-badge {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #2E7D5F 0%, #1F5E48 100%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #F6FFF9;
+  font-size: 14px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 8px 18px -12px rgba(31, 94, 72, 0.95);
+  word-break: keep-all;
+}
+.drive-pulse {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #B8F5D6;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 0 rgba(184, 245, 214, 0.65);
+  animation: drivePulse 1.8s ease-out infinite;
+}
+@keyframes drivePulse {
+  0% { box-shadow: 0 0 0 0 rgba(184, 245, 214, 0.65); }
+  70% { box-shadow: 0 0 0 8px rgba(184, 245, 214, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(184, 245, 214, 0); }
+}
+.drive-end {
+  min-height: 46px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--card-soft);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.drive-end:active { transform: scale(0.97); }
+.drive-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-muted);
+  font-weight: 600;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+body[data-mode="pro"] .drive-badge { font-size: 15px; }
+body[data-mode="pro"] .drive-end { min-height: 52px; font-size: 15px; }
+
+/* ---------- Section head ---------- */
+.section {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 2px;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-family: Hahmlet, Pretendard, serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.section-head span {
+  font-size: 12px;
+  color: var(--ink-muted);
+  font-weight: 600;
+  text-align: right;
+}
+
+/* ---------- Today's learning courses ---------- */
+.course-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(168px, 1fr);
+  gap: 10px;
+  overflow-x: auto;
+  padding: 2px 2px 5px;
+  margin: 0 -2px;
+  min-width: 0;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+
+@media (min-width: 760px) {
+  .course-strip {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    overflow: visible;
+  }
+}
+
+.course-card {
+  scroll-snap-align: start;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  padding: 13px 14px 12px;
+  display: grid;
+  gap: 5px;
+  align-content: start;
+  cursor: pointer;
+  font-family: inherit;
+  min-height: 122px;
+  transition: transform 0.08s ease, border-color 0.15s ease;
+}
+.course-card:active { transform: scale(0.985); }
+
+.course-card-sub {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--forest-ink);
+  letter-spacing: 0.01em;
+}
+
+.course-card-title {
+  font-family: Hahmlet, Pretendard, serif;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+}
+
+.course-route {
+  display: flex;
+  align-items: center;
+  height: 8px;
+  margin: 3px 0 1px;
+}
+.course-route i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+  position: relative;
+}
+.course-route i + i { margin-left: 17px; }
+.course-route i + i::before {
+  content: "";
+  position: absolute;
+  right: 7px;
+  top: 2.75px;
+  width: 17px;
+  height: 1.5px;
+  background: var(--gold-line);
+}
+
+.course-card-meta {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.course-card[aria-pressed="true"] {
+  background: var(--espresso);
+  border-color: var(--espresso);
+  color: var(--sign-ink);
+}
+.course-card[aria-pressed="true"] .course-card-sub { color: #F3C66B; }
+.course-card[aria-pressed="true"] .course-card-meta { color: var(--sign-muted); }
+.course-card[aria-pressed="true"] .course-route i { background: #F3C66B; }
+.course-card[aria-pressed="true"] .course-route i + i::before { background: rgba(243, 198, 107, 0.5); }
+
+.course-banner {
+  border: 1px solid var(--gold-line);
+  background: var(--gold-tint);
+  border-radius: 16px;
+  padding: 13px 14px;
+  display: grid;
+  gap: 10px;
+}
+
+.course-banner-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.course-banner-head strong {
+  font-family: Hahmlet, Pretendard, serif;
+  font-size: 16.5px;
+  font-weight: 700;
+}
+.course-banner-head span {
+  margin-left: 8px;
+  font-size: 12px;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.course-exit {
+  min-height: 42px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.course-stops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.course-stop {
+  min-height: 44px;
+  padding: 5px 13px 5px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+
+.course-stop-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #2B1A04;
+  display: inline-grid;
+  place-items: center;
+  font-family: "Barlow Condensed", Pretendard, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.course-stop.active {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: #FFFFFF;
+}
+.course-stop.active .course-stop-num { background: #FFFFFF; color: #1F5E48; }
+
+.course-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+/* ---------- Pro collection (라이더·전문가) ---------- */
+.section-request {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.section-request:active { transform: scale(0.98); }
+
+.pro-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+
+.pro-card {
+  border: 1.5px solid var(--line-strong);
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--ink);
+  padding: 15px 14px;
+  min-height: 132px;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+.pro-card:active { transform: scale(0.985); }
+.pro-card strong {
+  font-family: Hahmlet, Pretendard, serif;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.pro-count {
+  font-family: "Barlow Condensed", Pretendard, sans-serif;
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--espresso);
+}
+@media (prefers-color-scheme: dark) { .pro-count { color: #F3C66B; } }
+.pro-card em {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--ink-muted);
+  font-weight: 600;
+  line-height: 1.45;
+}
+.pro-card[aria-pressed="true"] {
+  border-color: var(--espresso);
+  background: var(--gold-tint);
+  box-shadow: inset 0 0 0 1px var(--espresso);
+}
+
+/* ---------- Main grid ---------- */
+.main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.main-col { display: grid; gap: 14px; min-width: 0; align-content: start; }
+
+@media (min-width: 820px) {
+  .main-grid {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: 18px;
+    align-items: start;
+  }
+  .main-col { gap: 18px; }
+}
+
+/* ---------- Heritage signboard hero ---------- */
+.sign-outer {
+  background: linear-gradient(152deg, #5B3B27 0%, var(--sign-bg) 48%, var(--sign-bg-deep) 100%);
+  border-radius: 22px;
+  padding: 8px;
+  box-shadow: var(--sign-shadow);
+}
+
+.sign-inner {
+  border: 1.5px solid rgba(247, 242, 232, 0.55);
+  border-radius: 15px;
+  padding: 17px 17px 15px;
+  color: var(--sign-ink);
+  display: grid;
+  gap: 13px;
+  box-shadow: inset 0 0 0 4px rgba(247, 242, 232, 0.07);
+}
+
+.sign-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.sign-head > div { min-width: 0; }
+
+.sign-cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #F3C66B;
+}
+
+.sign-region-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 251, 244, 0.45);
+  color: var(--sign-ink);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sign-dist {
+  font-family: "Barlow Condensed", Pretendard, sans-serif;
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--sign-ink);
+  background: rgba(20, 12, 6, 0.35);
+  border: 1.5px solid rgba(255, 251, 244, 0.32);
+  border-radius: 11px;
+  padding: 7px 11px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.sign-title {
+  margin: 6px 0 2px;
+  font-family: Hahmlet, Pretendard, serif;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+}
+
+.sign-addr {
+  margin: 0;
+  font-size: 13px;
+  color: var(--sign-muted);
+  line-height: 1.4;
+}
+
+.story-box {
+  background: rgba(18, 10, 5, 0.28);
+  border: 1px solid rgba(255, 251, 244, 0.16);
+  border-radius: 13px;
+  padding: 13px 14px;
+}
+
+.story-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #F3C66B;
+  margin-bottom: 5px;
+  letter-spacing: 0.01em;
+}
+
+.story-text {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.64;
+  color: var(--sign-ink);
+  word-break: keep-all;
+}
+
+.story-tip {
+  margin: 9px 0 0;
+  padding-top: 9px;
+  border-top: 1px dashed rgba(255, 251, 244, 0.24);
+  font-size: 12.5px;
+  color: var(--sign-muted);
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.sign-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.sign-btn {
+  min-height: 52px;
+  border-radius: 13px;
+  border: 1.5px solid var(--sign-border);
+  background: #E2A531;
+  color: #2B1A04;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+}
+.sign-btn:active { transform: scale(0.97); }
+.sign-btn.ghost {
+  background: rgba(255, 251, 244, 0.1);
+  color: var(--sign-ink);
+  border-color: rgba(255, 251, 244, 0.5);
+  font-size: 14px;
+  font-weight: 700;
+}
+.sign-btn.speaking { background: #FFFBF4; color: #3C2618; }
+
+.tts-note {
+  margin: 0;
+  font-size: 12px;
+  color: #F3C66B;
+  line-height: 1.45;
+}
+
+/* ---------- v5.1 음성 해설 플레이어 ---------- */
+.player {
+  background: rgba(18, 10, 5, 0.34);
+  border: 1px solid rgba(255, 251, 244, 0.2);
+  border-radius: 13px;
+  padding: 12px 13px 11px;
+  display: grid;
+  gap: 9px;
+}
+
+.player-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.audio-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(243, 198, 107, 0.18);
+  border: 1px solid rgba(243, 198, 107, 0.62);
+  color: #F6D28A;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.audio-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #F3C66B;
+  box-shadow: 0 0 0 3px rgba(243, 198, 107, 0.22);
+}
+
+.player-title {
+  flex: 1 1 110px;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--sign-muted);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.player-seek-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.player-seek {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;
+  border-radius: 10px;
+}
+.player-seek::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 251, 244, 0.24);
+}
+.player-seek:focus-visible {
+  outline: 2px solid #F3C66B;
+  outline-offset: 2px;
+}
+.player-fill {
+  position: absolute;
+  left: 0;
+  width: 0%;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #F3C66B, #E2A531);
+  pointer-events: none;
+}
+.player-knob {
+  position: absolute;
+  left: 0%;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: #FFFBF4;
+  border: 2px solid #E2A531;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.player-time {
+  flex: 0 0 auto;
+  min-width: 82px;
+  text-align: right;
+  font-family: "Barlow Condensed", Pretendard, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--sign-ink);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.player-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.player-toggle {
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1.5px solid var(--sign-border);
+  background: #F3C66B;
+  color: #2B1A04;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.player-toggle:active { transform: scale(0.95); }
+.player-toggle.playing { background: #FFFBF4; }
+
+.speed-group {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.speed-btn {
+  min-height: 44px;
+  min-width: 50px;
+  padding: 0 8px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 251, 244, 0.34);
+  background: rgba(255, 251, 244, 0.06);
+  color: var(--sign-muted);
+  font-family: "Barlow Condensed", Pretendard, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+}
+.speed-btn:active { transform: scale(0.96); }
+.speed-btn[aria-pressed="true"] {
+  background: #FFFBF4;
+  color: #3C2618;
+  border-color: #FFFBF4;
+}
+
+.player-note {
+  margin: 0;
+  font-size: 12px;
+  color: #F3C66B;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.story-request {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 8px 14px;
+  border-radius: 13px;
+  border: 1.5px solid rgba(243, 198, 107, 0.6);
+  background: rgba(243, 198, 107, 0.12);
+  color: #F6D28A;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.story-request:active { transform: scale(0.98); }
+
+/* ---------- Quiz card ---------- */
+.quiz-card {
+  background: var(--card);
+  border: 1.5px dashed var(--gold-line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.quiz-toggle {
+  width: 100%;
+  min-height: 58px;
+  padding: 13px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+}
+
+.quiz-toggle .glyph { color: var(--gold-ink); }
+
+.quiz-toggle-label {
+  font-family: Hahmlet, Pretendard, serif;
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.quiz-toggle-state {
+  margin-left: auto;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--gold-ink);
+  white-space: nowrap;
+}
+
+.quiz-chev {
+  color: var(--gold-ink);
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+.quiz-toggle[aria-expanded="true"] .quiz-chev { transform: rotate(180deg); }
+
+.quiz-body {
+  padding: 0 16px 16px;
+  display: grid;
+  gap: 10px;
+  animation: quiz-open 0.18s ease;
+}
+
+.quiz-q {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--ink);
+  word-break: keep-all;
+}
+
+.quiz-options { display: grid; gap: 8px; }
+
+.quiz-opt {
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 13px;
+  border-radius: 13px;
+  border: 1.5px solid var(--line);
+  background: var(--card-soft);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  line-height: 1.4;
+}
+.quiz-opt:active { transform: scale(0.99); }
+.quiz-opt:disabled { cursor: default; opacity: 1; }
+
+.quiz-opt-idx {
+  font-family: "Barlow Condensed", Pretendard, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--gold-ink);
+  width: 14px;
+  flex-shrink: 0;
+}
+
+.quiz-opt.correct {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: #FFFFFF;
+}
+.quiz-opt.correct .quiz-opt-idx { color: #FFFFFF; }
+.quiz-opt.wrong {
+  border-color: #C0564A;
+  color: #9B382D;
+  background: rgba(192, 86, 74, 0.08);
+}
+@media (prefers-color-scheme: dark) {
+  .quiz-opt.wrong { color: #F08B7F; border-color: #B0554A; }
+}
+
+.quiz-feedback {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-muted);
+  word-break: keep-all;
+}
+.quiz-feedback:empty { display: none; }
+.quiz-feedback.correct { color: var(--forest-ink); font-weight: 700; }
+.quiz-feedback.wrong { color: #9B382D; font-weight: 600; }
+.quiz-feedback.done { color: var(--gold-ink); font-weight: 600; }
+@media (prefers-color-scheme: dark) {
+  .quiz-feedback.wrong { color: #F08B7F; }
+}
+
+.quiz-star {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #2B1A04;
+  font-size: 13.5px;
+  font-weight: 800;
+  box-shadow: 0 8px 18px -8px rgba(201, 138, 24, 0.75);
+}
+.quiz-star.pop { animation: star-pop 0.55s cubic-bezier(0.2, 1.5, 0.4, 1); }
+
+@keyframes star-pop {
+  0% { transform: scale(0.4) rotate(-14deg); opacity: 0; }
+  60% { transform: scale(1.14) rotate(3deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+@keyframes quiz-open {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Map ---------- */
+.map-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  display: grid;
+}
+
+.map-frame {
+  width: 100%;
+  height: 220px;
+  border: 0;
+  display: block;
+  background: var(--card-soft);
+}
+
+.map-foot {
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+.map-foot span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.map-foot a {
+  color: var(--forest-ink);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* 독립 웹앱(PWA): 외부 지도 서비스로 바로 열기 (지도 API 키 불필요) */
+.map-card { padding: 14px; gap: 12px; }
+.map-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+.map-pin {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: var(--forest-tint);
+  color: var(--forest-ink);
+  border: 1px solid var(--line);
+}
+.map-head-text { display: grid; gap: 2px; min-width: 0; }
+.map-label {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--ink);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.map-coords {
+  font-size: 12px;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+.map-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.map-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 46px;
+  padding: 8px 6px;
+  border-radius: 13px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--card-soft);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.12s ease;
+}
+.map-btn:active { transform: scale(0.97); }
+.map-btn .glyph { width: 15px; height: 15px; }
+.map-btn.naver { border-color: #03C75A; color: #0A8F44; background: rgba(3, 199, 90, 0.08); }
+.map-btn.kakao { border-color: #F5C400; color: #6B5600; background: rgba(245, 196, 0, 0.14); }
+.map-btn.google { border-color: #4285F4; color: #2A5DB0; background: rgba(66, 133, 244, 0.08); }
+@media (prefers-color-scheme: dark) {
+  .map-btn.naver { color: #5BE39A; }
+  .map-btn.kakao { color: #FFD95A; }
+  .map-btn.google { color: #8AB4F8; }
+}
+
+/* ---------- Panel & list ---------- */
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 15px 14px;
+  display: grid;
+  gap: 11px;
+  min-width: 0;
+  align-content: start;
+}
+
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.panel-head h2 {
+  margin: 0;
+  font-family: Hahmlet, Pretendard, serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.panel-head span {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  font-weight: 600;
+  text-align: right;
+}
+
+.panel-note {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  line-height: 1.55;
+  word-break: keep-all;
+}
+
+.search-box { position: relative; display: flex; align-items: center; }
+
+.search-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 9px 44px 9px 14px;
+  border-radius: 13px;
+  border: 1.5px solid var(--line);
+  background: var(--card-soft);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.search-input::-webkit-search-cancel-button { display: none; }
+.search-input::placeholder { color: var(--ink-muted); font-weight: 500; }
+.search-input:focus {
+  outline: 2px solid var(--forest);
+  outline-offset: 1px;
+  border-color: var(--forest);
+}
+
+.search-clear {
+  position: absolute;
+  right: 4px;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: 10px;
+}
+
+.filters {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 1px 1px 3px;
+  margin: 0 -1px;
+  min-width: 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+.chip {
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card-soft);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.chip.region-chip[aria-pressed="true"] {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: #FFFFFF;
+}
+.chip.cat-chip[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--card);
+}
+
+.list {
+  display: grid;
+  gap: 8px;
+  max-height: 470px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.item {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--line);
+  background: var(--card-soft);
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 11px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  font-family: inherit;
+  min-height: 60px;
+}
+.item:active { transform: scale(0.99); }
+.item.selected {
+  border: 2px solid var(--espresso);
+  background: var(--gold-tint);
+}
+
+.item-left { min-width: 0; display: grid; gap: 2px; }
+
+.item-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.item-title span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.item-stop {
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #2B1A04;
+  display: inline-grid;
+  place-items: center;
+  font-family: "Barlow Condensed", Pretendard, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.item-sub {
+  font-size: 12px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.item-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+
+.item-dist {
+  font-family: "Barlow Condensed", Pretendard, sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.heard-mark {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--forest-tint);
+  color: var(--forest-ink);
+}
+
+.more-btn {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 13px;
+  border: 1.5px dashed var(--line-strong);
+  background: var(--card);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 8px 12px;
+}
+.more-btn:active { transform: scale(0.99); }
+
+/* ---------- Passport ---------- */
+.passport-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (min-width: 640px) {
+  .passport-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.passport-card {
+  text-align: left;
+  font-family: inherit;
+  color: var(--ink);
+  background: var(--card-soft);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 13px;
+  display: grid;
+  gap: 9px;
+  cursor: pointer;
+  min-height: 112px;
+  align-content: space-between;
+}
+.passport-card:active { transform: scale(0.985); }
+.passport-card.complete {
+  border-color: var(--gold-line);
+  background: var(--gold-tint);
+}
+.passport-card[aria-current="true"] {
+  border-color: var(--espresso);
+  box-shadow: inset 0 0 0 1px var(--espresso);
+}
+
+.passport-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+.passport-top strong {
+  font-family: Hahmlet, Pretendard, serif;
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.passport-count {
+  font-family: "Barlow Condensed", Pretendard, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.passport-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(52, 35, 20, 0.09);
+  overflow: hidden;
+}
+@media (prefers-color-scheme: dark) {
+  .passport-bar { background: rgba(255, 251, 244, 0.12); }
+}
+.passport-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--forest);
+  transition: width 0.4s ease;
+}
+.passport-card.complete .passport-bar i { background: var(--gold); }
+
+.passport-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.seal {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--gold);
+  color: var(--gold-ink);
+  font-family: Hahmlet, Pretendard, serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  transform: rotate(-7deg);
+  background: var(--gold-tint);
+}
+.seal.empty {
+  border: 1.5px dashed var(--line-strong);
+  color: var(--ink-muted);
+  font-family: Pretendard, sans-serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  transform: none;
+  background: transparent;
+}
+.seal.complete {
+  background: var(--gold);
+  color: #2B1A04;
+}
+
+.passport-stars {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--gold-ink);
+  white-space: nowrap;
+}
+
+/* ---------- Share / recommend ---------- */
+.share-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px 16px;
+  display: grid;
+  gap: 9px;
+  justify-items: center;
+  text-align: center;
+}
+
+.share-title {
+  margin: 0;
+  font-family: Hahmlet, Pretendard, serif;
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.42;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+}
+
+.share-sub {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  line-height: 1.55;
+  word-break: keep-all;
+}
+
+.share-quote {
+  margin: 0;
+  width: 100%;
+  max-width: 460px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--card-soft);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.62;
+  text-align: left;
+  word-break: keep-all;
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-touch-callout: default;
+}
+
+.share-btn {
+  min-height: 54px;
+  width: 100%;
+  max-width: 380px;
+  padding: 12px 20px;
+  border-radius: 15px;
+  border: 0;
+  background: var(--forest);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+.share-btn:active { transform: scale(0.98); }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(78px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  max-width: calc(100vw - 32px);
+  background: var(--espresso);
+  color: var(--sign-ink);
+  padding: 12px 18px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 700;
+  box-shadow: var(--sign-shadow);
+  z-index: 60;
+  animation: toast-in 0.22s ease;
+  white-space: nowrap;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.foot-note {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  text-align: center;
+  line-height: 1.55;
+  padding: 2px 6px;
+  word-break: keep-all;
+}
+
+.glyph { width: 18px; height: 18px; flex-shrink: 0; }
+
+/* ---------- 독립 웹앱(PWA): 홈 화면에 추가 한 줄 안내 · 공공데이터 출처 ---------- */
+.install-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 3px 5px 3px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--gold-line);
+  background: var(--gold-tint);
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.install-line[hidden] { display: none !important; }
+.install-line-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.install-line-btn {
+  flex-shrink: 0;
+  min-height: 30px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--espresso);
+  color: #FFFBF4;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.install-line-close {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ---------- 첫 화면 빠른 시작: 주행 시작 · 대표 명소 듣기 · 공유 ---------- */
+.quick-bar {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 0.72fr;
+  gap: 7px;
+}
+.quick-bar[data-driving="true"] { grid-template-columns: 1fr 0.72fr; }
+.quick-bar[data-driving="true"] #driveBtn { display: none; }
+.quick-btn {
+  min-height: 54px;
+  padding: 10px 7px;
+  border-radius: 15px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--card-soft);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.08s ease;
+  word-break: keep-all;
+}
+.quick-btn:active { transform: scale(0.98); }
+.quick-btn.primary {
+  border-color: #174A38;
+  background: linear-gradient(135deg, #2A7A5C 0%, #1F5E48 100%);
+  color: #FFFFFF;
+  box-shadow: 0 10px 22px -14px rgba(31, 94, 72, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.quick-btn[hidden] { display: none !important; }
+.quick-btn .glyph { width: 17px; height: 17px; }
+@media (max-width: 430px) {
+  .quick-btn { font-size: 13px; padding: 10px 4px; gap: 4px; }
+  .quick-btn .glyph { width: 15px; height: 15px; }
+}
+@media (prefers-color-scheme: dark) {
+  .quick-btn.primary { border-color: #2F8A68; }
+}
+body[data-mode="pro"] .quick-btn { min-height: 60px; font-size: 15.5px; }
+
+.section-request-note {
+  margin: 0;
+  justify-self: start;
+  font-size: 12px;
+  color: var(--ink-muted);
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.source-note {
+  display: block;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+.source-note a { color: var(--forest-ink); font-weight: 700; text-decoration: none; }
+
+/* ---------- Pro mode: high contrast & larger targets ---------- */
+body[data-mode="pro"] {
+  --ink: #140D07;
+  --ink-muted: #4A3E33;
+  --line: #BDB2A2;
+  --line-strong: #9C8F7D;
+  --card-soft: #EDE6DA;
+  --forest: #154A37;
+  --forest-ink: #154A37;
+}
+@media (prefers-color-scheme: dark) {
+  body[data-mode="pro"] {
+    --paper: #0B0E12;
+    --card: #171C22;
+    --card-soft: #202830;
+    --ink: #FFFFFF;
+    --ink-muted: #DDD5CB;
+    --line: #4C5866;
+    --line-strong: #667485;
+    --forest: #35A07B;
+    --forest-ink: #7FE0BC;
+  }
+}
+
+body[data-mode="pro"] .btn { min-height: 58px; font-size: 16px; border-radius: 16px; }
+body[data-mode="pro"] .toggle-chip { min-height: 48px; font-size: 14px; }
+body[data-mode="pro"] select { min-height: 48px; font-size: 14.5px; }
+body[data-mode="pro"] .chip { min-height: 46px; font-size: 14px; padding: 8px 15px; }
+body[data-mode="pro"] .item { min-height: 70px; }
+body[data-mode="pro"] .item-title { font-size: 16.5px; }
+body[data-mode="pro"] .item-sub { font-size: 13px; }
+body[data-mode="pro"] .sign-title { font-size: 31px; }
+body[data-mode="pro"] .sign-btn { min-height: 58px; font-size: 16.5px; }
+body[data-mode="pro"] .sign-btn.ghost { font-size: 15px; }
+body[data-mode="pro"] .search-input { min-height: 54px; font-size: 16px; }
+body[data-mode="pro"] .more-btn { min-height: 54px; font-size: 15px; }
+body[data-mode="pro"] .status-line { font-size: 13.5px; }
+body[data-mode="pro"] .story-text { font-size: 16.5px; }
+body[data-mode="pro"] .mode-tab { min-height: 52px; font-size: 15.5px; }
+body[data-mode="pro"] .pro-card { min-height: 142px; border-width: 2px; }
+body[data-mode="pro"] .pro-card strong { font-size: 21px; }
+body[data-mode="pro"] .pro-count { font-size: 32px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body data-mode="family">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="glyph-map-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="glyph-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+    <symbol id="glyph-chevron-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="glyph-chevron-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="glyph-quiz" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.4 9.2a2.7 2.7 0 1 1 4.1 2.3c-.9.6-1.5 1.1-1.5 2.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="currentColor"/></symbol>
+    <symbol id="glyph-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 21V3"/>
+          <path d="M6 5.5h10l2.5 2.5L16 10.5H6z"/>
+          <path d="M18 13.5H8L5.5 16 8 18.5h10"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>로슨트</h1>
+        <p>길 위의 도슨트 · 웹앱(PWA) · 자동재생 주행 모드</p>
+      </div>
+    </div>
+    <div class="top-stats">
+      <div class="stat-pill" id="progressBadge">전국 0/2,354</div>
+      <div class="stat-pill gold" id="starBadge">★ 0</div>
+    </div>
+  </header>
+
+  <div class="install-line" id="installBanner" hidden role="region" aria-label="홈 화면에 추가 안내">
+    <span class="install-line-text" id="installHint">홈 화면에 추가하면 앱처럼 열려요</span>
+    <button type="button" class="install-line-btn" id="installBtn" hidden>추가</button>
+    <button type="button" class="install-line-close" id="installBannerClose" aria-label="안내 닫기">✕</button>
+  </div>
+
+  <div class="quick-bar" id="quickBar" role="group" aria-label="빠른 시작">
+    <button type="button" class="quick-btn primary" id="driveBtn">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+      <span id="driveBtnLabel">주행 시작 · 자동 해설</span>
+    </button>
+    <button type="button" class="quick-btn" id="quickListenBtn">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+      <span>대표 명소 듣기</span>
+    </button>
+    <button type="button" class="quick-btn" id="quickShareBtn">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-copy"></use></svg>
+      <span>공유</span>
+    </button>
+  </div>
+  <div class="drive-bar" id="driveBar" data-driving="false">
+    <div class="drive-live" id="driveLive" hidden>
+      <span class="drive-badge" id="driveBadge" role="status" aria-live="polite"><span class="drive-pulse" aria-hidden="true"></span><span id="driveBadgeText">주행 중 · 명소 접근 시 자동 재생</span></span>
+      <button type="button" class="drive-end" id="driveEndBtn" hidden>주행 종료</button>
+    </div>
+    <p class="drive-note" id="driveNote">누르면 자동 재생 권한·위치 추적이 켜지고, 반경 안 명소에 들어올 때 자동으로 해설해요. 화면 꺼짐도 막아줘요.</p>
+  </div>
+
+  <section class="hero-copy" aria-label="로슨트 소개">
+    <h2 class="hero-title" id="heroTitle">이번 주말 드라이브, 차 안에서 듣는 우리 역사 선생님</h2>
+    <p class="hero-lead" id="heroLead">이동하면서 역사 공부까지, 지나치는 곳마다 들려줘요</p>
+    <p class="hero-sub" id="heroSub">차 안에서 편하게 듣고 퀴즈로 익히는 전국 2,354곳 길 위의 도슨트</p>
+  </section>
+
+  <nav class="mode-switch" role="tablist" aria-label="이용 모드 선택">
+    <button type="button" class="mode-tab" id="modeFamily" role="tab" data-mode="family" aria-selected="true">가족·교육</button>
+    <button type="button" class="mode-tab" id="modePro" role="tab" data-mode="pro" aria-selected="false">라이더·전문가</button>
+  </nav>
+
+  <p class="pro-notice" id="proNotice" hidden>전문가용 확장 예정 · 지금은 라이더 성지 32곳과 맛집·카페 26곳을 먼저 담았어요. HUD 주행 모드와 주유·휴식 포인트는 이어서 추가됩니다.</p>
+
+  <section class="controls" aria-label="주행 및 해설 설정">
+    <div class="ctrl-row">
+      <button type="button" class="btn primary" id="gpsBtn">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>
+        <span id="gpsBtnLabel">내 위치 추적</span>
+      </button>
+      <button type="button" class="btn" id="simBtn">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+        <span id="simBtnLabel">가상 주행 테스트</span>
+      </button>
+    </div>
+
+    <div class="opts-row">
+      <button type="button" class="toggle-chip" id="autoSpeakBtn" aria-pressed="true">
+        <span>자동 해설</span>
+        <strong id="autoSpeakState">ON</strong>
+      </button>
+      <div class="opts-right">
+        <div class="select-wrap">
+          <label for="radiusSel">반경</label>
+          <select id="radiusSel">
+            <option value="500">500m</option>
+            <option value="1000" selected>1km</option>
+            <option value="2000">2km</option>
+            <option value="5000">5km</option>
+          </select>
+        </div>
+        <div class="select-wrap">
+          <label for="rateSel">속도</label>
+          <select id="rateSel">
+            <option value="0.9">0.9×</option>
+            <option value="1" selected>1.0×</option>
+            <option value="1.25">1.25×</option>
+            <option value="1.5">1.5×</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-line">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">대기 중 · 전국 표지판을 누르거나 [내 위치 추적]으로 가장 가까운 명소를 찾아보세요.</span>
+    </div>
+  </section>
+
+  <section class="section" id="courseSection" aria-label="오늘의 추천 학습 코스">
+    <div class="section-head">
+      <h2>오늘의 추천 학습 코스</h2>
+      <span>하나를 누르면 코스 순서대로 안내해요</span>
+    </div>
+    <div class="course-strip" id="courseStrip"></div>
+    <div class="course-banner" id="courseBanner" hidden>
+      <div class="course-banner-head">
+        <div><strong id="courseBannerTitle"></strong><span id="courseBannerSub"></span></div>
+        <button type="button" class="course-exit" id="courseExitBtn">코스 나가기</button>
+      </div>
+      <div class="course-stops" id="courseStops"></div>
+      <p class="course-hint">[가상 주행 테스트]를 누르면 이 코스의 명소를 순서대로 지나가며 안내해요.</p>
+    </div>
+    <p class="section-request-note">학습 코스와 명소는 계속 늘려 갈 예정이에요 · 오디 공식 관광지 2,242곳은 목록에서 바로 찾을 수 있어요.</p>
+  </section>
+
+  <section class="section" id="proPanel" hidden aria-label="라이더·전문가 컬렉션">
+    <div class="section-head">
+      <h2>라이더·전문가 컬렉션</h2>
+      <span>고대비·큰 버튼 모드로 표시 중</span>
+    </div>
+    <div class="pro-grid">
+      <button type="button" class="pro-card" id="proRider" data-cat="라이더 성지" aria-pressed="false">
+        <strong>라이더 성지</strong>
+        <span class="pro-count" id="proRiderCount">32곳</span>
+        <em>와인딩 고갯길 · 해안도로 · 인증샷 포인트</em>
+      </button>
+      <button type="button" class="pro-card" id="proFood" data-cat="맛집·카페" aria-pressed="false">
+        <strong>맛집·카페</strong>
+        <span class="pro-count" id="proFoodCount">26곳</span>
+        <em>지역 대표 맛집과 로컬 카페</em>
+      </button>
+    </div>
+    <p class="section-request-note">라이더 성지·맛집·카페는 검색과 권역 필터로도 둘러볼 수 있어요.</p>
+  </section>
+
+  <div class="main-grid" id="mainGrid">
+    <div class="main-col">
+      <section class="sign-outer" aria-label="현재 안내 표지판">
+        <div class="sign-inner">
+          <div class="sign-head">
+            <div>
+              <div class="sign-cat">
+                <span class="sign-region-pill" id="activeRegion">세종·충청</span>
+                <span id="activeCat">랜드마크</span>
+              </div>
+              <h2 class="sign-title" id="activeTitle">이응다리 (금강보행교)</h2>
+              <p class="sign-addr" id="activeAddr">세종특별자치시 세종동 735-484</p>
+            </div>
+            <div class="sign-dist" id="activeDist">미리보기</div>
+          </div>
+
+          <div class="story-box">
+            <div class="story-label" id="storyLabel">표지판 25초 해설</div>
+            <p class="story-text" id="activeStory"></p>
+            <p class="story-tip" id="activeTip"></p>
+          </div>
+
+          <div class="sign-actions">
+            <button type="button" class="sign-btn" id="speakBtn">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span id="speakBtnLabel">해설 듣기</span>
+            </button>
+            <button type="button" class="sign-btn ghost" id="nextBtn">
+              <span>다음 명소</span>
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+            </button>
+          </div>
+          <div class="player" id="playerCard" hidden aria-label="음성 해설 플레이어">
+            <div class="player-head">
+              <span class="audio-badge" id="audioSourceBadge">오디 성우 녹음</span>
+              <span class="player-title" id="playerTitle"></span>
+            </div>
+            <div class="player-seek-wrap" id="playerSeekWrap">
+              <div class="player-seek" id="audioSeek" role="slider" tabindex="0" aria-label="재생 위치 (좌우 방향키로 5초 이동)" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0:00 / 0:00">
+                <i class="player-fill" id="audioFill"></i>
+                <span class="player-knob" id="audioKnob"></span>
+              </div>
+              <span class="player-time" id="audioTime">0:00 / 0:00</span>
+            </div>
+            <div class="player-controls">
+              <button type="button" class="player-toggle" id="audioToggle" aria-label="재생">
+                <span id="audioToggleIcon" aria-hidden="true">▶</span>
+              </button>
+              <div class="speed-group" role="group" aria-label="재생 속도" id="playerSpeed">
+                <button type="button" class="speed-btn" data-rate="0.9" aria-pressed="false">0.9×</button>
+                <button type="button" class="speed-btn" data-rate="1" aria-pressed="true">1.0×</button>
+                <button type="button" class="speed-btn" data-rate="1.25" aria-pressed="false">1.25×</button>
+                <button type="button" class="speed-btn" data-rate="1.5" aria-pressed="false">1.5×</button>
+              </div>
+            </div>
+            <p class="player-note" id="playerNote" hidden></p>
+          </div>
+          <audio id="audioEl" preload="none"></audio>
+          <audio id="unlockAudioEl" preload="auto" playsinline aria-hidden="true" style="display:none"></audio>
+          <button type="button" class="story-request" id="storyShareBtn">이 명소 소개 공유하기</button>
+          <p class="tts-note" id="ttsNote" hidden></p>
+        </div>
+      </section>
+
+      <section class="quiz-card" id="quizCard" aria-label="오늘의 한 줄 퀴즈">
+        <button type="button" class="quiz-toggle" id="quizToggle" aria-expanded="false" aria-controls="quizBody">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-quiz"></use></svg>
+          <span class="quiz-toggle-label">오늘의 한 줄 퀴즈</span>
+          <span class="quiz-toggle-state" id="quizToggleState">탭해서 열기</span>
+          <svg class="glyph quiz-chev" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
+        </button>
+        <div class="quiz-body" id="quizBody" hidden>
+          <p class="quiz-q" id="quizQuestion"></p>
+          <div class="quiz-options" id="quizOptions"></div>
+          <p class="quiz-feedback" id="quizFeedback" role="status" aria-live="polite"></p>
+          <span class="quiz-star" id="quizStar" hidden>★ 별 스탬프 +1</span>
+        </div>
+      </section>
+
+      <section class="map-card" aria-label="선택한 명소 위치 · 외부 지도 열기">
+        <div class="map-head">
+          <span class="map-pin" aria-hidden="true">
+            <svg class="glyph" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          </span>
+          <div class="map-head-text">
+            <span class="map-label" id="mapLabel">세종·충청 · 이응다리 (금강보행교)</span>
+            <span class="map-coords" id="mapCoords">36.48355, 127.28603</span>
+          </div>
+        </div>
+        <div class="map-actions">
+          <a class="map-btn google" id="mapGoogle" href="https://www.google.com/maps/search/?api=1&amp;query=36.483546,127.286025" target="_blank" rel="noopener noreferrer">Google 지도</a>
+          <a class="map-btn naver" id="mapNaver" href="https://map.naver.com/p/search/%EC%9D%B4%EC%9D%91%EB%8B%A4%EB%A6%AC" target="_blank" rel="noopener noreferrer">네이버 지도</a>
+          <a class="map-btn kakao" id="mapKakao" href="https://map.kakao.com/link/map/36.483546,127.286025" target="_blank" rel="noopener noreferrer">카카오맵</a>
+        </div>
+      </section>
+    </div>
+
+    <aside class="panel" aria-label="전국 랜드마크 목록">
+      <div class="panel-head">
+        <h2 id="listHeading">전국 표지판 2,354곳</h2>
+        <span id="heardSummary">0곳 청취 완료</span>
+      </div>
+
+      <div class="search-box">
+        <input type="search" class="search-input" id="searchInput" placeholder="장소명·지역·테마 검색 (예: 불국사, 제주, 바우길)" aria-label="장소명·지역·테마 검색" autocomplete="off" enterkeyhint="search">
+        <button type="button" class="search-clear" id="searchClear" aria-label="검색어 지우기" hidden>✕</button>
+      </div>
+
+      <div class="filters" role="group" aria-label="권역 필터" id="regionFilters">
+        <button type="button" class="chip region-chip" data-region="전국" aria-pressed="true">전국</button>
+        <button type="button" class="chip region-chip" data-region="수도권" aria-pressed="false">수도권</button>
+        <button type="button" class="chip region-chip" data-region="강원" aria-pressed="false">강원</button>
+        <button type="button" class="chip region-chip" data-region="세종·충청" aria-pressed="false">세종·충청</button>
+        <button type="button" class="chip region-chip" data-region="전라" aria-pressed="false">전라</button>
+        <button type="button" class="chip region-chip" data-region="경상" aria-pressed="false">경상</button>
+        <button type="button" class="chip region-chip" data-region="제주" aria-pressed="false">제주</button>
+      </div>
+
+      <div class="filters" role="group" aria-label="분류 필터" id="catFilters">
+        <button type="button" class="chip cat-chip" data-cat="전체" aria-pressed="true">전체</button>
+        <button type="button" class="chip cat-chip" data-cat="라이더 성지" aria-pressed="false">라이더 성지</button>
+        <button type="button" class="chip cat-chip" data-cat="맛집·카페" aria-pressed="false">맛집·카페</button>
+        <button type="button" class="chip cat-chip" data-cat="랜드마크" aria-pressed="false">랜드마크</button>
+        <button type="button" class="chip cat-chip" data-cat="역사·문화" aria-pressed="false">역사·문화</button>
+        <button type="button" class="chip cat-chip" data-cat="자연·라이딩" aria-pressed="false">자연·라이딩</button>
+        <button type="button" class="chip cat-chip" data-cat="사찰" aria-pressed="false">사찰</button>
+        <button type="button" class="chip cat-chip" data-cat="오디 공식" aria-pressed="false">오디 공식</button>
+      </div>
+
+      <div class="list" id="landmarkList"></div>
+    </aside>
+  </div>
+
+  <section class="panel" id="passportSection" aria-label="권역별 여행 여권">
+    <div class="panel-head">
+      <h2>권역별 여행 여권</h2>
+      <span id="quizSummary">별 스탬프 0개 · 여권 도장 0/112</span>
+    </div>
+    <p class="panel-note">들은 명소와 퀴즈를 맞힌 명소에 도장이 찍혀요. 권역을 누르면 그 지역 표지판을 모아 볼 수 있어요.</p>
+    <div class="passport-grid" id="passportGrid"></div>
+  </section>
+
+  <section class="share-card" id="shareSection" aria-label="가족에게 추천하기">
+    <p class="share-title">아이와 이동할 때 좋았다면, 다른 가족에게도 알려 주세요</p>
+    <p class="share-sub">버튼을 누르면 추천 문구가 복사돼요. 버튼이 동작하지 않으면 아래 문구를 길게 눌러 복사할 수 있어요.</p>
+    <p class="share-quote" id="shareQuote"></p>
+    <button type="button" class="share-btn" id="shareCopyBtn">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-copy"></use></svg>
+      <span>가족에게 추천 문구 복사</span>
+    </button>
+  </section>
+
+  <p class="toast" id="copyToast" role="status" aria-live="polite" hidden>복사됐어요! 카톡에 붙여 넣어 보세요</p>
+
+  <p class="foot-note">
+    안내: 이 화면이 켜져 있을 때 GPS 감지 및 음성 해설이 동작합니다. [주행 시작 (자동 음성 켜기)]을 누르면 화면 꺼짐 방지와 자동 재생 권한을 함께 켜요.<br>
+    모든 좌표는 Google Maps·Kakao Map 검증 데이터 기준 · 웹앱(PWA) · 자동재생 주행 모드 (전국 <span id="footCount">2,354</span>곳 = 큐레이션 112 + 오디 공식 <span id="odiiCount">2,242</span>곳 · 오디 성우 녹음 <span id="audioCount">1,101</span>곳 스트리밍 + 내장 AI 음성 <span id="localAudioCount">12</span>곳)
+    <span class="source-note">본 서비스는 한국관광공사 '관광지 오디오 가이드(오디)' 공공데이터를 활용합니다. (CC-Zero)</span>
+  </p>
+</div>
+
+<script src="odii-data.js"></script>
+<script src="odii-audio.js"></script>
+<script>
+const REGIONS = ['수도권', '강원', '세종·충청', '전라', '경상', '제주'];
+const REGION_SHORT = { '수도권': '수도', '강원': '강원', '세종·충청': '충청', '전라': '전라', '경상': '경상', '제주': '제주' };
+
+const LANDMARKS = [
+  // === 수도권 (5) ===
+  {
+    id: 'gbg', region: '수도권', cat: '역사·문화',
+    name: '경복궁', addr: '서울 종로구 사직로 161',
+    lat: 37.579617, lng: 126.977041,
+    mapsUrl: 'https://maps.google.com/?cid=10029593693201569270&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '1395년 조선 태조 이성계가 한양으로 도읍을 옮기며 세운 조선의 법궁입니다. 이름 경복은 시경에서 따온 말로, 새 왕조가 큰 복을 누리며 번영하라는 뜻을 담았습니다.',
+    tip: '아이와 퀴즈: 경복궁은 매주 화요일 휴궁! 경회루가 그려진 만 원권 지폐 기억나죠?'
+  },
+  {
+    id: 'hwaseong', region: '수도권', cat: '역사·문화',
+    name: '수원화성', addr: '경기 수원시 장안구 영화동 320-2',
+    lat: 37.287120, lng: 127.011938,
+    mapsUrl: 'https://maps.google.com/?cid=1380041486798493249&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '정조대왕이 아버지 사도세자의 묘를 옮기며 다산 정약용의 거중기를 활용해 2년 9개월 만에 완공한 계획도시 성곽입니다. 동서양 축성술이 결합된 유네스코 세계유산이에요.',
+    tip: '거중기 덕분에 공사 기간을 크게 줄이고 백성에게 정당한 품삯을 지급했어요.'
+  },
+  {
+    id: 'jeondeungsa', region: '수도권', cat: '사찰',
+    name: '강화 전등사', addr: '인천 강화군 길상면 전등사로 37-41',
+    lat: 37.631793, lng: 126.484548,
+    mapsUrl: 'https://maps.google.com/?cid=11791845871050633773&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '고구려 소수림왕 때 창건된 우리나라에서 가장 오래된 사찰로 알려져 있습니다. 삼랑성 안에 자리해 몽골 항쟁과 병인양요의 격전지가 되기도 했으며, 대웅전 처마 밑 나부상 설화가 유명합니다.',
+    tip: '강화도 해안도로 라이딩·드라이브와 묶어 들르기 좋은 천년 사찰이에요.'
+  },
+  {
+    id: 'namhansanseong', region: '수도권', cat: '역사·문화',
+    name: '남한산성', addr: '경기 광주시 남한산성면 남한산성로 784-29',
+    lat: 37.478698, lng: 127.182200,
+    mapsUrl: 'https://maps.google.com/?cid=4973524936495231139&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '병자호란 당시 인조가 47일간 청군에 맞서 항전했던 조선의 임시 수도입니다. 험준한 산세를 따라 쌓은 12킬로미터 성곽은 축성 기술의 완성도를 인정받아 유네스코 세계유산에 올랐습니다.',
+    tip: '굽이진 와인딩 도로가 유명해 주말 바이크 라이더들이 자주 찾는 코스예요.'
+  },
+  {
+    id: 'songdo', region: '수도권', cat: '랜드마크',
+    name: '송도 센트럴파크', addr: '인천 연수구 컨벤시아대로 160',
+    lat: 37.392262, lng: 126.639689,
+    mapsUrl: 'https://maps.google.com/?cid=16093307205238936118&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '바다를 매립해 만든 송도국제도시 한가운데에 서해 바닷물을 끌어와 조성한 국내 최초의 해수공원입니다. 초고층 빌딩 숲 사이로 수상택시가 떠다니며, 한옥마을과 야경이 어우러집니다.',
+    tip: '저녁에 불빛이 켜지면 물에 비친 마천루 야경이 압권이에요.'
+  },
+
+  // === 강원권 (5) ===
+  {
+    id: 'ojukheon', region: '강원', cat: '역사·문화',
+    name: '강릉 오죽헌', addr: '강원 강릉시 율곡로3139번길 24',
+    lat: 37.779235, lng: 128.877523,
+    mapsUrl: 'https://maps.google.com/?cid=40011413540831017&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '집 주변에 줄기가 검은 대나무가 많아 오죽헌이라 불립니다. 5만 원권의 신사임당과 5천 원권의 율곡 이이가 함께 태어난 곳으로, 한 집안에서 화폐 인물 두 명이 나온 유일한 유적이에요.',
+    tip: '아이와 퀴즈: 지갑 속 5만 원권과 5천 원권 뒷면과 앞면을 같이 비교해 보세요!'
+  },
+  {
+    id: 'sinheungsa', region: '강원', cat: '사찰',
+    name: '설악산 신흥사', addr: '강원 속초시 설악산로 1137',
+    lat: 38.175843, lng: 128.484554,
+    mapsUrl: 'https://maps.google.com/?cid=14166462009936404875&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '신라 진덕여왕 때 자장율사가 창건한 설악산의 대표 사찰입니다. 입구의 거대한 청동 좌불인 통일대불은 남북 평화 통일을 염원하며 높이 14.6미터 규모로 세워졌습니다.',
+    tip: '설악산 케이블카로 향하는 길목에 있어 권금성과 함께 둘러보기 좋아요.'
+  },
+  {
+    id: 'naksansa', region: '강원', cat: '사찰',
+    name: '양양 낙산사', addr: '강원 양양군 강현면 낙산사로 100',
+    lat: 38.124616, lng: 128.628045,
+    mapsUrl: 'https://maps.google.com/?cid=14474098425200609668&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '신라 의상대사가 관음보살을 친견하고 세운 관동팔경의 명소입니다. 동해 절벽 위 의상대와 해수관음상이 어우러지며, 2005년 큰 산불 피해를 딛고 옛 모습으로 복원되었습니다.',
+    tip: '7번 국도 동해안 라이딩 코스 중 일출 명소로 손꼽히는 곳이에요.'
+  },
+  {
+    id: 'auraji', region: '강원', cat: '자연·라이딩',
+    name: '정선 아우라지', addr: '강원 정선군 여량면 아우라지길 69',
+    lat: 37.475683, lng: 128.724173,
+    mapsUrl: 'https://maps.google.com/?cid=15076504924761171572&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '구절리에서 흐르는 송천과 임계에서 내려오는 골지천 두 물줄기가 어우러져 하나가 되는 곳입니다. 정선아리랑의 발상지로, 옛날 한양으로 목재를 실어 나르던 뗏목꾼들의 애환이 서려 있습니다.',
+    tip: '강원 내륙 고갯길 투어 중 잠시 멈춰 쉬어가기 좋은 고요한 강변이에요.'
+  },
+  {
+    id: 'soyang', region: '강원', cat: '랜드마크',
+    name: '춘천 소양강스카이워크', addr: '강원 춘천시 영서로 2663',
+    lat: 37.893338, lng: 127.723413,
+    mapsUrl: 'https://maps.google.com/?cid=17066337169349155108&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '의암호 위로 174미터 길게 뻗은 투명 유리 전망시설입니다. 바로 옆에는 노래로 유명한 소양강처녀상이 자리하고 있으며, 발아래 강물이 그대로 내려다보여 아찔한 전망을 즐길 수 있습니다.',
+    tip: '매주 화요일 휴장 · 경춘국도 드라이브 끝자락에서 들르기 딱 좋아요.'
+  },
+
+  // === 세종·충청권 (16) ===
+  {
+    id: 'ieung', region: '세종·충청', cat: '랜드마크',
+    name: '이응다리 (금강보행교)', addr: '세종특별자치시 세종동 735-484',
+    lat: 36.483546, lng: 127.286025,
+    mapsUrl: 'https://maps.google.com/?cid=2972411993079883525&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '금강을 원형으로 잇는 국내 최장 보행 전용 교량입니다. 한글 자음 이응을 모티브로 삼았고, 다리 총연장 1,446미터는 세종대왕이 한글을 반포한 해인 1446년을 기념해 맞춘 숫자예요.',
+    tip: '아이와 퀴즈: 이응다리 길이가 왜 1,446m일까요? 훈민정음 반포 연도(1446년)!'
+  },
+  {
+    id: 'lake', region: '세종·충청', cat: '랜드마크',
+    name: '세종호수공원', addr: '세종특별자치시 다솜로 216',
+    lat: 36.499233, lng: 127.270375,
+    mapsUrl: 'https://maps.google.com/?cid=15245803954426328448&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '축구장 예순 개가 넘는 규모의 국내 최대 인공호수 공원입니다. 금강의 물을 끌어와 조성했으며, 물 위에 떠 있는 듯한 수상무대섬과 은빛 해변이 세종 신도심의 중심 풍경을 만듭니다.',
+    tip: '야간 조명과 수상무대섬 경관이 예뻐 해 질 무렵 드라이브 코스로 인기예요.'
+  },
+  {
+    id: 'arboretum', region: '세종·충청', cat: '랜드마크',
+    name: '국립세종수목원', addr: '세종특별자치시 수목원로 136',
+    lat: 36.497838, lng: 127.285490,
+    mapsUrl: 'https://maps.google.com/?cid=9881342224937235433&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '도심 한가운데 자리한 국내 최초의 도심형 수목원입니다. 붓꽃을 닮은 사계절전시온실과 전통 궁궐 정원을 옮겨 놓은 한국전통정원이 있어 사계절 내내 식물과 문화를 함께 볼 수 있습니다.',
+    tip: '매주 월요일 휴관 · 겨울에도 따뜻한 온실 관람이 가능해요.'
+  },
+  {
+    id: 'rooftop', region: '세종·충청', cat: '랜드마크',
+    name: '정부세종청사 옥상정원', addr: '세종특별자치시 도움6로 11',
+    lat: 36.505227, lng: 127.262964,
+    mapsUrl: 'https://maps.google.com/?cid=3384748334141235873&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '용처럼 길게 이어진 청사 건물 15동을 하나로 연결한 약 3.6킬로미터 길이의 옥상정원입니다. 단일 건축물 옥상정원으로는 세계 최대 규모로 기네스북에 등재돼 있습니다.',
+    tip: '전망대에서는 세종 신도심과 금강 물줄기가 한눈에 들어옵니다.'
+  },
+  {
+    id: 'kimjongseo', region: '세종·충청', cat: '역사·문화',
+    name: '절재 김종서 장군 묘', addr: '세종특별자치시 장군면 대교리 산 45',
+    lat: 36.521717, lng: 127.214056,
+    mapsUrl: 'https://maps.google.com/?cid=17477217738552453514&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '세종대왕 시절 여진족을 몰아내고 두만강 6진을 개척해 대호랑이로 불린 김종서 장군의 묘역입니다. 인근 면 이름인 장군면도 바로 김종서 장군에서 유래했습니다.',
+    tip: '장군면이라는 동네 이름이 김종서 장군에서 나왔다는 사실!'
+  },
+  {
+    id: 'hapgang', region: '세종·충청', cat: '자연·라이딩',
+    name: '합강정 (합강공원)', addr: '세종특별자치시 세종동 24-35',
+    lat: 36.515871, lng: 127.325526,
+    mapsUrl: 'https://maps.google.com/?cid=3839282189946700655&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '금강과 미호강 두 큰 물줄기가 만나는 지점에 세워진 정자입니다. 조선시대부터 나루와 뱃길이 발달한 교통의 요지였으며, 지금은 라이딩·캠핑 명소로 사랑받습니다.',
+    tip: '금강 종주길 휴식 포인트로 자주 들르는 탁 트인 강변이에요.'
+  },
+  {
+    id: 'yeongpyeongsa', region: '세종·충청', cat: '사찰',
+    name: '영평사', addr: '세종특별자치시 장군면 영평사길 124',
+    lat: 36.473351, lng: 127.227768,
+    mapsUrl: 'https://maps.google.com/?cid=15128848795643678314&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '장군산 자락에 안긴 사찰로 가을이면 온 산을 하얗게 덮는 구절초 축제로 이름난 곳입니다. 고요한 산사 풍경과 맑은 차 한 잔을 즐기기 좋습니다.',
+    tip: '10월 구절초 축제 기간에는 주말 진입 차량이 많아 이른 방문을 추천해요.'
+  },
+  {
+    id: 'gobok', region: '세종·충청', cat: '자연·라이딩',
+    name: '고복자연공원 (고복저수지)', addr: '세종특별자치시 연서면 도신고복로 586',
+    lat: 36.600358, lng: 127.227814,
+    mapsUrl: 'https://maps.google.com/?cid=4980788989759076967&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '넓은 저수지와 울창한 숲길이 어우러진 세종의 대표 휴식처입니다. 호수를 끼고 이어지는 굽이진 도로는 사계절 내내 드라이브와 바이크 투어 코스로 꼽힙니다.',
+    tip: '호수 주변 전망 카페와 수변 산책로가 잘 정비되어 있어요.'
+  },
+  {
+    id: 'market', region: '세종·충청', cat: '역사·문화',
+    name: '세종전통시장 (조치원)', addr: '세종특별자치시 조치원읍 조치원8길 42',
+    lat: 36.600405, lng: 127.299632,
+    mapsUrl: 'https://maps.google.com/?cid=11490917918821613986&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '경부선 철도 개통과 함께 성장한 250년 전통의 조치원 오일장을 잇는 시장입니다. 매월 4일과 9일이면 장이 크게 열리고, 파닭과 국수 같은 오래된 먹거리 골목으로 유명합니다.',
+    tip: '끝자리가 4·9일인 날 지나가면 북적이는 장날 분위기를 느낄 수 있어요.'
+  },
+  {
+    id: 'biamsa', region: '세종·충청', cat: '사찰',
+    name: '비암사', addr: '세종특별자치시 전의면 비암사길 137',
+    lat: 36.611181, lng: 127.191987,
+    mapsUrl: 'https://maps.google.com/?cid=13188212664326025879&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '백제 멸망 직후 백제 유민들이 남긴 국보 계유명전씨아미타불비상이 발견된 유서 깊은 사찰입니다. 경내 앞 800년 넘은 느티나무가 세월을 지키고 있습니다.',
+    tip: '국보 원본은 국립청주박물관에 전시 중이에요.'
+  },
+  {
+    id: 'beartree', region: '세종·충청', cat: '자연·라이딩',
+    name: '베어트리파크', addr: '세종특별자치시 전동면 신송로 217',
+    lat: 36.672182, lng: 127.208589,
+    mapsUrl: 'https://maps.google.com/?cid=9091219541896440550&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '수목원 이름 그대로 곰과 나무가 함께 어우러진 테마 공원입니다. 1,000여 종의 수목과 100여 마리의 반달곰·불곰을 볼 수 있어 가족 나들이로 인기가 높습니다.',
+    tip: '전동면 한적한 국도 구간이라 바이크 투어 경유지로도 좋아요.'
+  },
+  {
+    id: 'unjusanseong', region: '세종·충청', cat: '역사·문화',
+    name: '운주산성', addr: '세종특별자치시 전동면 청송리 산90',
+    lat: 36.681964, lng: 127.241550,
+    mapsUrl: 'https://maps.google.com/?cid=1562273279103361935&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '백제 부흥운동의 거점으로 알려진 삼국시대 산성으로, 능선을 따라 돌로 쌓은 성벽이 3킬로미터 넘게 이어집니다. 세종에서 천안·청주로 통하던 핵심 요충지였습니다.',
+    tip: '정상에 오르면 세종 북부와 충남권 능선이 탁 트이게 펼쳐집니다.'
+  },
+  {
+    id: 'gongsanseong', region: '세종·충청', cat: '역사·문화',
+    name: '공주 공산성', addr: '충남 공주시 웅진로 280',
+    lat: 36.464645, lng: 127.124912,
+    mapsUrl: 'https://maps.google.com/?cid=17354513302168799736&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '백제 웅진시대 64년 동안 도읍을 지킨 대표적인 산성입니다. 금강이 굽이도는 절벽 위에 쌓여 천연 방어선을 이루었으며, 유네스코 세계유산 백제역사유적지구 핵심 명소예요.',
+    tip: '세종에서 20분 거리! 성곽길 야경이 특히 아름다워요.'
+  },
+  {
+    id: 'nakhwaam', region: '세종·충청', cat: '역사·문화',
+    name: '부여 낙화암', addr: '충남 부여군 부여읍 쌍북리',
+    lat: 36.292059, lng: 126.911445,
+    mapsUrl: 'https://maps.google.com/?cid=12868209409458668243&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '백제 사비성이 함락될 때 수많은 궁녀들이 절개를 지키며 백마강으로 몸을 던져 꽃잎처럼 떨어졌다는 전설이 깃든 바위 절벽입니다. 부소산성 산책길 끝에 자리합니다.',
+    tip: '황포돛배를 타고 백마강 아래에서 올려다보는 풍경도 색달라요.'
+  },
+  {
+    id: 'sangdang', region: '세종·충청', cat: '역사·문화',
+    name: '청주 상당산성', addr: '충북 청주시 상당구 산성동 산28-2',
+    lat: 36.662003, lng: 127.541029,
+    mapsUrl: 'https://maps.google.com/?cid=6418304274812464174&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '백제 시대 토성으로 시작해 조선 숙종 때 석성으로 거듭난 중부 내륙의 거점 산성입니다. 둘레 약 4.2킬로미터의 성곽이 잘 보존되어 있으며 탁 트인 잔디 언덕이 장관이에요.',
+    tip: '대청댐~청주 드라이브·바이크 코스의 단골 휴식지입니다.'
+  },
+  {
+    id: 'dodam', region: '세종·충청', cat: '자연·라이딩',
+    name: '단양 도담삼봉', addr: '충북 단양군 매포읍 삼봉로 644-13',
+    lat: 37.000044, lng: 128.343970,
+    mapsUrl: 'https://maps.google.com/?cid=2353969704164026203&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '남한강 한가운데 우뚝 솟은 세 개의 석회암 봉우리로 단양팔경 제1경입니다. 조선 개국 공신 정도전이 자신의 호를 삼봉이라 지을 만큼 사랑했던 절경으로 전해집니다.',
+    tip: '가운데 장군봉과 양쪽 첩봉·처봉의 재미있는 설화도 유명해요.'
+  },
+
+  // === 전라권 (5) ===
+  {
+    id: 'gyeonggijeon', region: '전라', cat: '역사·문화',
+    name: '전주 경기전', addr: '전북 전주시 완산구 태조로 44',
+    lat: 35.815349, lng: 127.149794,
+    mapsUrl: 'https://maps.google.com/?cid=2275971247110376241&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '조선을 세운 태조 이성계의 어진을 모신 사당으로 전주한옥마을의 중심입니다. 임진왜란 때 전국의 실록이 불탈 때 이곳 전주사고의 조선왕조실록만 지켜내 후대에 전할 수 있었습니다.',
+    tip: '돌담길과 대나무 숲길이 예뻐 가족 산책 코스로 딱이에요.'
+  },
+  {
+    id: 'juknokwon', region: '전라', cat: '자연·라이딩',
+    name: '담양 죽녹원', addr: '전남 담양군 담양읍 죽녹원로 119',
+    lat: 35.326630, lng: 126.985387,
+    mapsUrl: 'https://maps.google.com/?cid=1813068197343613101&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '울창한 왕대나무 숲 사이로 8개의 산책로가 뻗어 있는 담양의 상징입니다. 대나무 잎이 바람에 스치는 소리와 함께 도심보다 훨씬 시원한 공기를 느낄 수 있는 힐링 숲길이에요.',
+    tip: '근처 메타세쿼이아 가로수길과 묶으면 최고의 남도 드라이브 코스!'
+  },
+  {
+    id: 'suncheon', region: '전라', cat: '자연·라이딩',
+    name: '순천만습지', addr: '전남 순천시 순천만길 513-25',
+    lat: 34.885679, lng: 127.509430,
+    mapsUrl: 'https://maps.google.com/?cid=12391471917536778272&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '끝없이 펼쳐진 갈대밭과 S자 물길이 어우러진 세계 5대 연안습지 중 하나입니다. 천연기념물 흑두루미가 겨울을 나는 생태의 보고로, 용산전망대의 일몰이 특히 장관입니다.',
+    tip: '가을 갈대철과 겨울 철새철에 풍경이 완전히 달라지는 곳이에요.'
+  },
+  {
+    id: 'odongdo', region: '전라', cat: '자연·라이딩',
+    name: '여수 오동도', addr: '전남 여수시 오동도',
+    lat: 34.744666, lng: 127.766498,
+    mapsUrl: 'https://maps.google.com/?cid=14139167834296966763&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '멀리서 보면 오동잎을 닮았다 하여 이름 붙은 섬으로, 섬 전체가 3천여 그루의 동백나무로 덮여 있습니다. 고려 말부터 이순신 장군 수군 훈련지와 관련된 역사도 전해집니다.',
+    tip: '방파제 길을 걸어도 좋고, 동백열차를 타고 들어가도 재미있어요.'
+  },
+  {
+    id: 'gunsan', region: '전라', cat: '역사·문화',
+    name: '군산근대역사박물관', addr: '전북 군산시 해망로 240',
+    lat: 35.990699, lng: 126.711965,
+    mapsUrl: 'https://maps.google.com/?cid=12914505666372694680&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '1899년 개항 이후 일제강점기 쌀 수탈의 아픔과 근대 항구도시 군산의 삶을 고스란히 담은 박물관입니다. 주변 옛 세관과 은행 건물이 그대로 남아 걸어 다니는 역사 교과서 같아요.',
+    tip: '매주 월요일 휴관 · 아이들 근현대사 체험 학습지로 손꼽힙니다.'
+  },
+
+  // === 경상권 (6) ===
+  {
+    id: 'cheomseongdae', region: '경상', cat: '역사·문화',
+    name: '경주 첨성대', addr: '경북 경주시 인왕동 839-1',
+    lat: 35.834731, lng: 129.219001,
+    mapsUrl: 'https://maps.google.com/?cid=2930106534155773058&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '신라 선덕여왕 때 세워진 동양에서 가장 오래된 천문대입니다. 360여 개의 돌을 쌓아 올려 1년의 날수를 상징했으며, 아래 12단과 위 12단은 12달과 24절기를 뜻하는 정교한 과학 유산이에요.',
+    tip: '해 질 녘 조명이 켜지면 대릉원·동궁과 월지까지 야경 코스로 최고예요.'
+  },
+  {
+    id: 'bulguksa', region: '경상', cat: '사찰',
+    name: '경주 불국사', addr: '경북 경주시 불국로 385',
+    lat: 35.789880, lng: 129.331891,
+    mapsUrl: 'https://maps.google.com/?cid=12437728283282331615&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '신라 경덕왕 때 김대성이 현생의 부모를 위해 지은 유네스코 세계유산 사찰입니다. 청운교와 백운교, 석가탑과 다보탑 등 신라 불교 건축과 석조 예술의 정점을 한자리에서 볼 수 있습니다.',
+    tip: '다보탑은 10원짜리 동전 앞면에 새겨진 바로 그 탑이에요!'
+  },
+  {
+    id: 'hahoe', region: '경상', cat: '역사·문화',
+    name: '안동 하회마을', addr: '경북 안동시 풍천면 전서로 186',
+    lat: 36.538913, lng: 128.518147,
+    mapsUrl: 'https://maps.google.com/?cid=17337987837093736098&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '낙동강이 S자로 마을을 휘감아 돌아 하회라 불리는 600년 전통의 씨족 마을입니다. 임진왜란을 이끈 서애 류성룡의 고향이며, 하회탈과 별신굿탈놀이로 유명한 유네스코 세계유산이에요.',
+    tip: '강 건너 부용대에서 마을 전체가 태극 모양으로 감긴 모습을 볼 수 있어요.'
+  },
+  {
+    id: 'gamcheon', region: '경상', cat: '랜드마크',
+    name: '부산 감천문화마을', addr: '부산 사하구 감내2로 203',
+    lat: 35.097393, lng: 129.010592,
+    mapsUrl: 'https://maps.google.com/?cid=10916164570297726627&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '한국전쟁 피난민들이 산비탈에 계단식으로 집을 지어 살아온 터전에 예술가와 주민들이 벽화와 색을 입혀 재탄생한 마을입니다. 지금은 한국의 마추픽추라 불리는 대표 문화 명소가 되었어요.',
+    tip: '골목이 좁고 가팔라 인근 공영주차장에 차를 대고 걸어 오르는 게 편해요.'
+  },
+  {
+    id: 'dongpirang', region: '경상', cat: '랜드마크',
+    name: '통영 동피랑 벽화마을', addr: '경남 통영시 동피랑1길 6-18',
+    lat: 34.845641, lng: 128.427614,
+    mapsUrl: 'https://maps.google.com/?cid=12527798295356014389&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '동쪽 벼랑이라는 뜻의 언덕 마을로, 재개발로 사라질 위기에서 전국 작가들의 벽화 공모전으로 되살아났습니다. 정상에 오르면 강구안 항구와 통영 바다가 시원하게 내려다보입니다.',
+    tip: '이순신 장군의 통제영이 있던 동포루 터와 바로 이어져 있어요.'
+  },
+  {
+    id: 'haeinsa', region: '경상', cat: '사찰',
+    name: '합천 해인사', addr: '경남 합천군 가야면 해인사길 122',
+    lat: 35.801178, lng: 128.098098,
+    mapsUrl: 'https://maps.google.com/?cid=4857657250181841884&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '가야산 자락에 자리한 우리나라 3대 사찰 중 하나로, 고려시대 몽골 침입을 불력으로 물리치려 만든 8만여 장의 팔만대장경을 보관하고 있습니다. 장경판전은 자연 환기의 걸작으로 꼽힙니다.',
+    tip: '전기 장치 없이도 700년 넘게 목판을 지켜온 과학적 건축물이에요.'
+  },
+
+  // === 제주권 (5) ===
+  {
+    id: 'seongsan', region: '제주', cat: '자연·라이딩',
+    name: '성산일출봉', addr: '제주 서귀포시 성산읍 성산리 78',
+    lat: 33.458056, lng: 126.942500,
+    mapsUrl: 'https://maps.google.com/?cid=6147749964369081931&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '약 5천 년 전 얕은 바다 속에서 화산 폭발로 솟아오른 수성화산체입니다. 거대한 성처럼 깎아지른 분화구 위로 떠오르는 일출은 영주십경 중 제1경으로 꼽히는 유네스코 세계자연유산이에요.',
+    tip: '왕복 40~50분이면 정상에서 탁 트인 분화구를 볼 수 있어요.'
+  },
+  {
+    id: 'manjanggul', region: '제주', cat: '자연·라이딩',
+    name: '만장굴', addr: '제주 제주시 구좌읍 만장굴길 182',
+    lat: 33.528197, lng: 126.771762,
+    mapsUrl: 'https://maps.google.com/?cid=13503669580201694630&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '약 10만~30만 년 전 거문오름에서 흘러나온 용암이 식어 만들어진 세계적 규모의 용암동굴입니다. 총연장 7.4킬로미터에 이르며, 동굴 안에는 세계 최대 규모의 용암석주도 자리합니다.',
+    tip: '방문 전 낙석 안전 점검 등에 따른 개방 여부를 꼭 확인하세요.'
+  },
+  {
+    id: 'yongduam', region: '제주', cat: '랜드마크',
+    name: '용두암', addr: '제주 제주시 용담2동 용두암길 15',
+    lat: 33.515758, lng: 126.511635,
+    mapsUrl: 'https://maps.google.com/?cid=3478115728679926704&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '제주공항 가까운 해안도로에서 만나는 화산암 기암괴석으로, 용이 승천하려다 바위가 되었다는 전설이 깃들어 있습니다. 파도가 높게 칠수록 용이 포효하는 듯한 장면을 연출합니다.',
+    tip: '제주 해안 라이딩의 출발점 혹은 마지막 코스로 들르기 좋아요.'
+  },
+  {
+    id: 'seopjikoji', region: '제주', cat: '자연·라이딩',
+    name: '섭지코지', addr: '제주 서귀포시 성산읍 섭지코지로 262',
+    lat: 33.424209, lng: 126.931111,
+    mapsUrl: 'https://maps.google.com/?cid=4476584140145825521&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '제주 방언으로 좁은 땅을 뜻하는 섭지와 바다로 튀어나온 곶을 뜻하는 코지가 합쳐진 이름입니다. 붉은 화산송이 오름과 하얀 등대, 성산일출봉이 한눈에 펼쳐지는 해안 절경이에요.',
+    tip: '조선시대 봉수대 흔적도 남아 있어 역사와 풍경을 같이 볼 수 있어요.'
+  },
+  {
+    id: 'sanbangsan', region: '제주', cat: '자연·라이딩',
+    name: '산방산', addr: '제주 서귀포시 안덕면 사계리 산16',
+    lat: 33.241068, lng: 126.313447,
+    mapsUrl: 'https://maps.google.com/?cid=10092834753704727239&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '한라산 백록담이 솟아 있던 자리를 뽑아 던져 생겼다는 전설을 품은 거대한 종 모양 용암돔입니다. 중턱의 산방굴사에서는 천장에서 떨어지는 물방울이 산방산의 눈물로 불립니다.',
+    tip: '봄이면 산자락 아래 유채꽃밭과 어우러진 드라이브 풍경이 환상적이에요.'
+  },
+
+  // === v2.5 라이더 성지 (8) ===
+  {
+    id: 'bugak', region: '수도권', cat: '라이더 성지',
+    name: '북악스카이웨이 팔각정', addr: '서울 종로구 북악산로 267',
+    lat: 37.601553, lng: 126.980665,
+    mapsUrl: 'https://maps.google.com/?cid=15607650825631870850&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '북악산 능선을 따라 이어지는 서울 대표 와인딩 코스의 정상입니다. 1968년 김신조 사건 이후 군사 보호구역으로 묶였다가 2007년 시민에게 개방되었으며, 도심과 남산타워 야경이 한눈에 펼쳐집니다.',
+    tip: '밤바이크·드라이브 성지! 오르막 코너가 급하니 저속 안전 주행을 권장해요.'
+  },
+  {
+    id: 'dumulmeori', region: '수도권', cat: '라이더 성지',
+    name: '양평 두물머리', addr: '경기 양평군 양서면 두물머리길',
+    lat: 37.534737, lng: 127.317891,
+    mapsUrl: 'https://maps.google.com/?cid=168652212840258587&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '금강산에서 내려온 북한강과 태백산에서 흐른 남한강 두 물줄기가 만나는 곳입니다. 새벽 물안개와 400년 넘은 느티나무가 어우러져 자전거 국토종주와 양평 바이크 투어의 상징이 되었어요.',
+    tip: '자전거·라이더 필수 인증샷 포인트이자 연핫도그가 유명한 휴식처예요.'
+  },
+  {
+    id: 'hangyeryeong', region: '강원', cat: '라이더 성지',
+    name: '한계령휴게소', addr: '강원 양양군 서면 설악로 1',
+    lat: 38.097283, lng: 128.406484,
+    mapsUrl: 'https://maps.google.com/?cid=15513091761439116777&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '해발 920미터 설악산 능선을 가로지르는 44번 국도의 정상 휴게소입니다. 동해와 내륙을 잇는 가장 웅장한 산악 고갯길로, 라이더라면 꼭 한 번 달려보고 싶은 대표 투어 코스예요.',
+    tip: '가을 단풍철엔 차량이 많고 겨울엔 결빙 구간이 있으니 기온을 꼭 확인하세요.'
+  },
+  {
+    id: 'daecheongdam', region: '세종·충청', cat: '라이더 성지',
+    name: '대청댐 전망대 (현암정)', addr: '충북 청주시 상당구 문의면 대청호반로 206',
+    lat: 36.479038, lng: 127.485058,
+    mapsUrl: 'https://maps.google.com/?cid=5411267737633013770&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '금강을 막아 만든 대청호를 한눈에 내려다보는 정자 전망대입니다. 댐과 호수를 따라 구불구불 이어지는 대청호반로는 중부권 라이더들이 사계절 내내 가장 많이 찾는 대표 와인딩·커피 투어 코스예요.',
+    tip: '주말이면 세종·대전·청주 라이더들이 현암정 휴게소로 모여듭니다.'
+  },
+  {
+    id: 'maltijae', region: '세종·충청', cat: '라이더 성지',
+    name: '보은 말티재 전망대', addr: '충북 보은군 속리산면 속리산로 596',
+    lat: 36.499063, lng: 127.789253,
+    mapsUrl: 'https://maps.google.com/?cid=8804059586409534134&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '속리산으로 넘는 열두 굽이 고갯길로, 조선 세조가 가마 대신 말을 타고 넘었다 하여 말티재라 불립니다. 전망대에 오르면 마치 용이 기어가는 듯한 S자 도로 전체가 한눈에 들어옵니다.',
+    tip: '대한민국 대표 헤어핀 고개! 사진 찍기 좋고 속리산 법주사로 바로 이어져요.'
+  },
+  {
+    id: 'mungyeong', region: '경상', cat: '라이더 성지',
+    name: '문경새재도립공원', addr: '경북 문경시 문경읍 새재로 932',
+    lat: 36.759037, lng: 128.072976,
+    mapsUrl: 'https://maps.google.com/?cid=3792073561538910430&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '새도 날아서 넘기 힘든 고개라는 뜻을 지닌 조선시대 영남대로의 핵심 관문입니다. 과거를 보러 한양으로 향하던 선비들이 걸었던 세 개의 관문과 옛길이 고스란히 남아 있습니다.',
+    tip: '새재 자전거길과 국토종주 라이더들이 반드시 지나가는 명소예요.'
+  },
+  {
+    id: 'namhae', region: '경상', cat: '라이더 성지',
+    name: '남해 독일마을', addr: '경남 남해군 삼동면 물건리 1154',
+    lat: 34.799717, lng: 128.038638,
+    mapsUrl: 'https://maps.google.com/?cid=5472461219142557063&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '1960년대 독일로 떠나 외화를 벌었던 파독 광부와 간호사들이 은퇴 후 돌아와 정착하며 만든 마을입니다. 붉은 지붕의 유럽식 주택과 남해 바다가 어우러진 이국적인 해안 풍경을 선사해요.',
+    tip: '남해 해안도로 라이딩과 수제 맥주·소시지 휴식을 같이 즐기기 좋아요.'
+  },
+  {
+    id: 'seonunsa', region: '전라', cat: '라이더 성지',
+    name: '고창 선운사', addr: '전북 고창군 아산면 도솔길 250',
+    lat: 35.496939, lng: 126.578225,
+    mapsUrl: 'https://maps.google.com/?cid=17368136173674535202&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '백제 위덕왕 때 창건된 천년 고찰로 봄 동백꽃과 가을 꽃무릇으로 전국에서 손꼽히는 사찰입니다. 서해안 국도와 이어지는 고요한 숲길이 아름다워 라이더와 가족 나들이객 모두 즐겨 찾습니다.',
+    tip: '9월 말 꽃무릇 개화기에는 붉은 물결이 장관을 이뤄요.'
+  },
+
+  // === v2.5 맛집·카페 (로컬 제휴 모델 시범 4곳) ===
+  {
+    id: 'sungsimdang', region: '세종·충청', cat: '맛집·카페', partner: true,
+    name: '성심당 본점', addr: '대전 중구 대종로480번길 15',
+    lat: 36.327683, lng: 127.427342,
+    mapsUrl: 'https://maps.google.com/?cid=7631684752168804042&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '1956년 대전역 앞 작은 찐빵집으로 출발해 전국을 대표하는 빵집이 된 성심당 본점입니다. 튀김소보로와 부추빵이 대표 메뉴이며, 남긴 빵을 지역사회에 나누는 착한 철학으로도 유명합니다.',
+    tip: '[로컬 파트너 예시] 대전 통과 중 15분 내 접근 가능 · 주차 대기 유의'
+  },
+  {
+    id: 'leesungdang', region: '전라', cat: '맛집·카페', partner: true,
+    name: '이성당 본점', addr: '전북 군산시 중앙로 177',
+    lat: 35.987203, lng: 126.711269,
+    mapsUrl: 'https://maps.google.com/?cid=3901942423002954982&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '1945년 문을 연 우리나라에서 가장 오래된 빵집으로, 근대역사박물관과 바로 이어지는 군산 구도심의 명물입니다. 얇은 피에 팥이 꽉 찬 단팥빵과 야채빵이 대표 메뉴예요.',
+    tip: '[로컬 파트너 예시] 군산 근대역사 거리 도보 5분 · 오전 방문 추천'
+  },
+  {
+    id: 'terarosa', region: '강원', cat: '맛집·카페', partner: true,
+    name: '테라로사 커피공장 강릉', addr: '강원 강릉시 구정면 현천길 7',
+    lat: 37.696164, lng: 128.892388,
+    mapsUrl: 'https://maps.google.com/?cid=9255268293330226702&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '한국 스페셜티 커피 문화를 이끈 강릉의 대표 로스터리 본점입니다. 붉은 벽돌 건물과 넓은 정원 속에서 핸드드립 커피와 베이커리를 함께 즐길 수 있어 동해안 투어의 필수 경유지가 되었어요.',
+    tip: '[로컬 파트너 예시] 넓은 주차장 완비 · 바이크·가족 드라이브 휴식 추천'
+  },
+  {
+    id: 'osulloc', region: '제주', cat: '맛집·카페', partner: true,
+    name: '오설록 티뮤지엄', addr: '제주 서귀포시 안덕면 신화역사로 15',
+    lat: 33.305938, lng: 126.289436,
+    mapsUrl: 'https://maps.google.com/?cid=13305624007371115217&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '끝없이 펼쳐진 서광차밭을 배경으로 한 국내 최초의 차 박물관입니다. 한국 전통 차의 역사를 살펴보고, 신선한 제주 말차 아이스크림과 녹차 디저트를 함께 맛볼 수 있어요.',
+    tip: '[로컬 파트너 예시] 산방산·협재 코스 중간 휴식 포인트 · 무료 관람'
+  },
+
+  // === v3.0 신규 라이더 성지 ===
+  {
+    id: 'yumyeongsan', region: '수도권', cat: '라이더 성지',
+    name: '유명산 자연휴양림', addr: '경기 가평군 설악면 유명산길 79-53',
+    lat: 37.592676, lng: 127.491141,
+    mapsUrl: 'https://maps.google.com/?cid=2502377419687888700&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '해발 862미터 유명산 자락에 조성된 국립 자연휴양림입니다. 울창한 잣나무 숲과 계곡을 따라 이어지는 도로가 완만하게 굽어, 수도권 라이더들이 산악 라이딩 입문 코스로 가장 많이 찾는 곳이에요.',
+    tip: '계곡 물소리를 들으며 쉬기 좋은 코스 · 주말 오전에는 입산 차량이 많아 서행하세요.'
+  },
+  {
+    id: 'jungmisan', region: '수도권', cat: '라이더 성지',
+    name: '중미산 천문대', addr: '경기 양평군 옥천면 중미산로 1268',
+    lat: 37.581730, lng: 127.459332,
+    mapsUrl: 'https://maps.google.com/?cid=1477279033002755017&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '해발 660미터 중미산 능선에 자리한 천문대로, 낮에는 양평과 남한강 일대가 내려다보이고 밤에는 별을 보며 쉬어갈 수 있습니다. 88번 국도를 따라 구불구불 이어지는 오르막이 수도권 야간 라이딩의 대표 코스로 꼽혀요.',
+    tip: '야간 주행 시 안개와 야생동물 주의 · 정상 부근 정원에서 커피 한 잔 휴식.'
+  },
+  {
+    id: 'petitefrance', region: '수도권', cat: '라이더 성지',
+    name: '쁘띠프랑스', addr: '경기 가평군 청평면 호반로 1063',
+    lat: 37.714894, lng: 127.490323,
+    mapsUrl: 'https://maps.google.com/?cid=3139602297838731930&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '청평호반 위에 프랑스 알자스 지방의 마을을 그대로 옮겨 놓은 문화마을입니다. 동화 같은 건물 사이로 이어지는 가파른 언덕길과 호수 전망이 입체적인 라이딩을 원하는 수도권 라이더들에게 인기 있어요.',
+    tip: '입장료 있음 · 청평호반 도로와 묶어 오르내림이 있는 코스로 즐기기 좋아요.'
+  },
+  {
+    id: 'dongmak', region: '수도권', cat: '라이더 성지',
+    name: '강화 동막해변', addr: '인천 강화군 화도면 동막리 7-3',
+    lat: 37.592576, lng: 126.458187,
+    mapsUrl: 'https://maps.google.com/?cid=17951650145289145837&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '강화도 남단에 펼쳐진 백사장과 갯벌이 어우러진 해변입니다. 끝없이 곧게 뻗은 해안도로가 있어 자전거 국토종주 라이더와 오토바이 라이더들이 해 질 무렵 가장 많이 찾는 강화도 대표 코스예요.',
+    tip: '썰물 때 갯벌 체험 가능 · 해안도로 일몰 시간대 주행을 추천해요.'
+  },
+  {
+    id: 'gungpyeong', region: '수도권', cat: '라이더 성지',
+    name: '화성 궁평항', addr: '경기 화성시 서신면 궁평리 713',
+    lat: 37.115529, lng: 126.677345,
+    mapsUrl: 'https://maps.google.com/?cid=16852919014819582500&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '서해 갯벌과 어선이 어우러진 화성의 대표 어항입니다. 방파제 옆으로 이어지는 해안도로와 궁평리 갯벌의 낙조가 아름다워 수도권 서해안 라이딩의 기점이자 종착지로 사랑받아요.',
+    tip: '주말 낙조 시간대 주차장 혼잡 · 수산시장에서 조개구이와 회로 마무리하기 좋아요.'
+  },
+  {
+    id: 'heyri', region: '수도권', cat: '라이더 성지',
+    name: '파주 헤이리 예술마을', addr: '경기 파주시 탄현면 헤이리마을길 70-21',
+    lat: 37.788832, lng: 126.698721,
+    mapsUrl: 'https://maps.google.com/?cid=15182412025385023372&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '40여 곳의 건축가와 작가, 음악인들이 모여 설계한 예술인 마을입니다. 골목마다 개성 있는 건축과 갤러리, 북카페가 자리해 임진강과 통일로를 달리는 수도권 북서쪽 라이더들의 단골 휴식지예요.',
+    tip: '주말엔 도보 관람 추천 · 통일로와 임진각 방향과 묶어 달리기 좋아요.'
+  },
+  {
+    id: 'daegwallyeong', region: '강원', cat: '라이더 성지',
+    name: '대관령마을휴게소', addr: '강원특별자치도 평창군 대관령면 경강로 5721',
+    lat: 37.684985, lng: 128.754175,
+    mapsUrl: 'https://maps.google.com/?cid=3269142562128672847&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '영동고속도로와 456번 국도가 만나는 대관령 정상부의 휴게소입니다. 해발 850미터 안팎의 고원 능선에서 강릉 방향으로 이어지는 급경사 내리막은 라이더들이 영동권 투어에서 손꼽는 구간이에요.',
+    tip: '겨울철 결빙과 안개가 잦은 구간 · 정상 부근 과속 단속에 유의하세요.'
+  },
+  {
+    id: 'misiryeong', region: '강원', cat: '라이더 성지',
+    name: '미시령옛길', addr: '강원특별자치도 고성군 토성면 미시령옛길',
+    lat: 38.210200, lng: 128.475599,
+    mapsUrl: 'https://maps.google.com/?cid=4235760049171698942&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '미시령터널이 뚫리기 전 설악산과 고성·속초를 잇던 46번 국도의 고갯길입니다. 해발 800미터 안팎의 헤어핀 굽이가 이어져 오늘은 바이크 라이더와 자전거 오르막 마니아들의 도전 코스로 남아 있어요.',
+    tip: '터널 개통 후 옛길은 차량이 적어 주말 라이딩 명소 · 안개가 잦으니 하산 시 서행하세요.'
+  },
+  {
+    id: 'daepohang', region: '강원', cat: '라이더 성지',
+    name: '속초 대포항', addr: '강원특별자치도 속초시 대포동',
+    lat: 38.173686, lng: 128.607071,
+    mapsUrl: 'https://maps.google.com/?cid=7404394239021738629&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '설악산에서 흘러나온 물이 동해와 만나는 속초의 항구입니다. 방파제 위 등대와 바다를 배경으로 한 해안도로가 이어져, 영동고속도로를 타고 내려온 라이더들의 해안 투어 출발점이 되어요.',
+    tip: '아침 활어 경매 시간대 활력 넘치는 항구 풍경 · 해안도로 일출·일몰 코스로 좋아요.'
+  },
+  {
+    id: 'samcheok', region: '강원', cat: '라이더 성지',
+    name: '삼척 새천년해안도로', addr: '강원특별자치도 삼척시 정하동 산 3-15',
+    lat: 37.444019, lng: 129.191013,
+    mapsUrl: 'https://maps.google.com/?cid=13966616781300988717&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '삼척항에서 임원항까지 동해안 절벽과 바다를 따라 이어지는 해안도로입니다. 뚝방길과 갯바위가 바로 옆으로 지나가는 짜릿한 드라이브 코스로, 바이크 라이더들의 동해안 투어 필수 경유지예요.',
+    tip: '일부 구간 낙석과 너울 주의 · 해안 절벽 전망 포인트에서 인증샷을 남겨 보세요.'
+  },
+  {
+    id: 'manhangjae', region: '강원', cat: '라이더 성지',
+    name: '태백 만항재', addr: '강원특별자치도 정선군 고한읍 고한리 산 216-37',
+    lat: 37.148333, lng: 128.898889,
+    mapsUrl: 'https://maps.google.com/?cid=4128366062157210337&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '해발 1,330미터로 우리나라에서 차량으로 오를 수 있는 가장 높은 고갯길입니다. 하늘과 맞닿은 능선을 따라 414번 지방도가 이어져, 라이더라면 한 번쯤 넘어봐야 할 국내 최고 고도 도로로 꼽혀요.',
+    tip: '해발 1,000미터가 넘는 구간이라 여름에도 기온이 크게 떨어지고 안개가 잦으니 방한 준비를 꼭 챙기세요.'
+  },
+  {
+    id: 'hanbando', region: '강원', cat: '라이더 성지',
+    name: '영월 한반도지형', addr: '강원특별자치도 영월군 한반도면 옹정리 산 180-2',
+    lat: 37.219658, lng: 128.347236,
+    mapsUrl: 'https://maps.google.com/?cid=1631487095498310440&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '남한강이 산을 휘감아 돌며 만든 지형이 한반도를 닮았다 해 이름 붙은 곳입니다. 31번 국도 동강 줄기를 따라 이어지는 굽이굽이 강변 도로가 라이더들의 동강 코스로 사랑받아요.',
+    tip: '전망대까지 10여 분 산책 · 동강래프팅과 청령포를 묶어 하루 코스로 좋아요.'
+  },
+  {
+    id: 'independence', region: '세종·충청', cat: '라이더 성지',
+    name: '천안 독립기념관', addr: '충남 천안시 동남구 목천읍 독립기념관로 1',
+    lat: 36.783714, lng: 127.223338,
+    mapsUrl: 'https://maps.google.com/?cid=18000888139776416684&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '3·1운동의 정신을 기리며 세운 겨레의 역사 교육장으로, 7개 전시관과 겨레의 탑이 우뚝 서 있습니다. 넓게 뻗은 차도와 완만한 오르막이 이어져 수도권과 충청 라이더들의 중부권 경유지로 자주 들르는 곳이에요.',
+    tip: '매주 월요일 휴관 · 21번 국도와 묶어 천안·청주 투어 중간 휴식지로 추천해요.'
+  },
+  {
+    id: 'cheongpung', region: '세종·충청', cat: '라이더 성지',
+    name: '제천 청풍문화유산단지', addr: '충북 제천시 청풍면 청풍호로 2048',
+    lat: 37.004412, lng: 128.172009,
+    mapsUrl: 'https://maps.google.com/?cid=14622476754260137582&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '청풍호 자락에 옛 청풍부의 문화재를 모아 놓은 야외 박물관입니다. 한옥과 석조물이 호수를 배경으로 어우러지고, 호반을 따라 이어지는 82번 국도가 충청과 강원을 잇는 라이딩 명소예요.',
+    tip: '청풍호반 케이블카와 묶어 관람 · 호반 도로 일몰 감상 포인트가 많아요.'
+  },
+  {
+    id: 'kkotji', region: '세종·충청', cat: '라이더 성지',
+    name: '안면도 꽃지해수욕장', addr: '충남 태안군 안면읍 승언리 339-285',
+    lat: 36.496932, lng: 126.335200,
+    mapsUrl: 'https://maps.google.com/?cid=1796549802770470951&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '안면도 서쪽 해안에 펼쳐진 넓은 백사장과 할미·할아비 바위가 상징인 해변입니다. 서해 바다로 떨어지는 낙조가 아름다워 백사장 뒤 도로를 따라 달리는 드라이브·라이딩 코스로 인기 있어요.',
+    tip: '일몰 명소로 유명해 해 질 무렵 가장 붐벼요 · 안면도 송림 사이 도로는 서행을 추천해요.'
+  },
+  {
+    id: 'daecheon', region: '세종·충청', cat: '라이더 성지',
+    name: '보령 대천해수욕장', addr: '충남 보령시 머드로 123',
+    lat: 36.305597, lng: 126.516049,
+    mapsUrl: 'https://maps.google.com/?cid=9514752049025339179&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '머드축제로 세계에 알려진 서해안 대표 해수욕장입니다. 길게 펼쳐진 해변이 끝나는 지점의 무창포 바닷길과 이어져, 여름철 보령 해안도로를 달리는 라이더들의 쉼터가 되어요.',
+    tip: '여름철 머드축제 기간엔 교통 통제와 혼잡 · 해안 도로 드라이브와 함께 즐기기 좋아요.'
+  },
+  {
+    id: 'chaeseokgang', region: '전라', cat: '라이더 성지',
+    name: '부안 채석강', addr: '전북특별자치도 부안군 변산면 격포리 301-1',
+    lat: 35.624822, lng: 126.466052,
+    mapsUrl: 'https://maps.google.com/?cid=12696808443719987109&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '약 1억 년 전 바다에 퇴적된 암층이 융기와 침식으로 깎여 나가 수만 권의 책을 쌓아 놓은 듯한 절벽을 이룬 곳입니다. 격포항에서 변산반도 해안을 따라 이어지는 30번 국도의 시작점이에요.',
+    tip: '썰물 시간에 맞춰 방문해야 절벽 아래 산책로를 걸을 수 있어요.'
+  },
+  {
+    id: 'baeksu', region: '전라', cat: '라이더 성지',
+    name: '영광 백수해안도로', addr: '전남 영광군 백수읍 대신리 산 234-11',
+    lat: 35.336350, lng: 126.384530,
+    mapsUrl: 'https://maps.google.com/?cid=1016350457084214921&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '칠산대교에서 영광 백수읍까지 서해 절벽과 갯벌을 따라 16킬로미터 이어지는 해안도로입니다. 해 질 녘 노을이 바다와 도로를 붉게 물들여 국내 최고의 드라이브 코스로 손꼽혀요.',
+    tip: '노을 시간대 차량 정체가 잦아요 · 중간 전망 포인트에서 사진 남기기 좋아요.'
+  },
+  {
+    id: 'jindo', region: '전라', cat: '라이더 성지',
+    name: '진도 신비의 바닷길', addr: '전남 진도군 고군면 신비의바닷길',
+    lat: 34.432061, lng: 126.352311,
+    mapsUrl: 'https://maps.google.com/?cid=5248293623428454263&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '진도 회동과 모도를 잇는 약 2.8킬로미터의 바닷길이 간조 때 하루 두 차례 물 위로 드러나는 곳입니다. 조수 간만의 차로 열린 길을 직접 걸어볼 수 있어 진도 여행의 상징이 되었어요.',
+    tip: '물이 빠지는 시간은 날마다 달라요 · 방문 전 간조 시각을 꼭 확인하세요.'
+  },
+  {
+    id: 'windhill', region: '경상', cat: '라이더 성지',
+    name: '거제 바람의 언덕', addr: '경남 거제시 남부면 갈곶리 산 14-47',
+    lat: 34.744678, lng: 128.663143,
+    mapsUrl: 'https://maps.google.com/?cid=12623841726789544586&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '한려해상 바다를 한눈에 내려다보는 해안 언덕으로, 풍차와 목책길이 이어져 거제의 대표 인증샷 명소가 되었습니다. 해금강과 도장포를 잇는 해안도로가 이어져 거제 남부 해안 투어의 핵심 코스예요.',
+    tip: '해안도로가 좁고 구불구불 · 주말엔 방문객이 많아 서행이 필수예요.'
+  },
+  {
+    id: 'homigot', region: '경상', cat: '라이더 성지',
+    name: '포항 호미곶 해맞이광장', addr: '경북 포항시 남구 호미곶면 해맞이로150번길 20',
+    lat: 36.076763, lng: 129.567859,
+    mapsUrl: 'https://maps.google.com/?cid=15101489087414313625&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '우리나라 땅의 동쪽 끝에서 한 해의 첫 해를 맞이하는 곳으로, 바다 위에 세워진 거대한 상생의 손 조형물이 상징입니다. 929번 지방도를 따라 포항 구룡포까지 이어지는 해안도로가 라이더들의 동해안 일출 코스로 사랑받아요.',
+    tip: '일출 시각에 맞춰 새벽 주행 시 안개 주의 · 구룡포 과메기 거리와 묶은 코스를 추천해요.'
+  },
+  {
+    id: 'jukbyeon', region: '경상', cat: '라이더 성지',
+    name: '울진 죽변항', addr: '경북 울진군 죽변면 죽변리',
+    lat: 37.054810, lng: 129.423971,
+    mapsUrl: 'https://maps.google.com/?cid=4734394195793492282&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '동해안 7번 국도가 꺾이는 울진의 대표 항구로, 죽변등대와 붉은 등대가 나란히 서 있어 죽변항의 상징이 되었습니다. 동해 바다를 옆에 두고 달리는 국도 드라이브의 대표 정류장이에요.',
+    tip: '등대공원 산책 20분 · 동해안 7번 국도 투어 중간 휴식지로 좋아요.'
+  },
+  {
+    id: 'jusanji', region: '경상', cat: '라이더 성지',
+    name: '청송 주산지', addr: '경북 청송군 주왕산면 주산지리 73',
+    lat: 36.362646, lng: 129.189488,
+    mapsUrl: 'https://maps.google.com/?cid=4331443823885161220&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '조선 영조 때 물을 막아 만든 저수지로, 300년 넘은 버드나무가 물 위에 비치는 풍경이 빼어납니다. 주왕산 자락을 따라 이어지는 914번 지방도가 경상권 라이더들의 내륙 산악 코스로 인기 있어요.',
+    tip: '4~5월 아침 물안개가 장관 · 가을 단풍철엔 차량이 많아요.'
+  },
+  {
+    id: 'highland1100', region: '제주', cat: '라이더 성지',
+    name: '제주 1100고지 휴게소', addr: '제주특별자치도 서귀포시 1100로 1555',
+    lat: 33.357796, lng: 126.462495,
+    mapsUrl: 'https://maps.google.com/?cid=15690292386685803290&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '한라산 영실 입구와 서귀포를 잇는 1139번 도로의 해발 1,100미터 고갯길에 자리한 휴게소입니다. 구절초와 억새가 가득한 고원을 달리는 이 길은 제주에서 자전거와 오토바이 라이더들이 가장 좋아하는 산악 코스예요.',
+    tip: '기온이 시내보다 10도가량 낮고 안개와 결빙이 잦아요 · 사계절 방한과 감속 주의!'
+  },
+
+  // === v3.0 신규 맛집·카페 ===
+  {
+    id: 'caferino', region: '수도권', cat: '맛집·카페', partner: true,
+    name: '카페리노 (양평)', addr: '경기 양평군 양서면 양수로152번길 32-1',
+    lat: 37.546669, lng: 127.317231,
+    mapsUrl: 'https://maps.google.com/?cid=13461773439307622024&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '북한강이 내려다보이는 양서면 언덕에 자리한 대형 베이커리 카페입니다. 빵과 커피를 함께 즐기며 강을 바라볼 수 있어 두물머리와 함께 양평 라이딩의 단골 휴식지로 꼽혀요.',
+    tip: '[로컬 파트너 예시] 두물머리에서 5분 거리 · 넓은 주차장, 라이더 방문이 많아요.'
+  },
+  {
+    id: 'suwonchicken', region: '수도권', cat: '맛집·카페', partner: true,
+    name: '수원 통닭거리', addr: '경기 수원시 팔달구 남수동 158-2',
+    lat: 37.279326, lng: 127.017720,
+    mapsUrl: 'https://maps.google.com/?cid=3482158528486467955&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '팔달문 시장 골목에 1970년대부터 모이기 시작한 대표 닭요리 골목입니다. 큰 가마솥에 튀긴 통닭과 닭강정, 닭곰탕을 한자리에서 맛볼 수 있어 수원 여행의 필수 먹거리로 꼽혀요.',
+    tip: '[로컬 파트너 예시] 화성행궁 도보 8분 · 저녁과 주말엔 대기가 긴 점포가 많아요.'
+  },
+  {
+    id: 'chinatown', region: '수도권', cat: '맛집·카페', partner: true,
+    name: '인천 차이나타운', addr: '인천 제물포구 북성동2가 14',
+    lat: 37.475589, lng: 126.617885,
+    mapsUrl: 'https://maps.google.com/?cid=10949434055960441801&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '1883년 인천항 개항과 함께 중국인 거류지가 형성되며 우리나라 화교의 터전이 된 곳입니다. 짜장면 박물관과 붉은 등이 이어지는 거리에서 정통 짜장면과 꿔바로우를 즐길 수 있어요.',
+    tip: '[로컬 파트너 예시] 자유공원·월미도 코스와 묶음 추천 · 주말엔 주차가 어려워요.'
+  },
+  {
+    id: 'yangpyeong_terarosa', region: '수도권', cat: '맛집·카페', partner: true,
+    name: '테라로사 서종점', addr: '경기 양평군 서종면 북한강로 992',
+    lat: 37.624699, lng: 127.355265,
+    mapsUrl: 'https://maps.google.com/?cid=2242669464904368997&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '한국 스페셜티 커피의 대표 브랜드 테라로사가 북한강 변에 연 오두막형 카페입니다. 숲과 강가에 둘러앉아 핸드드립 커피를 마실 수 있어 서울 근교 드라이브 코스로 사랑받아요.',
+    tip: '[로컬 파트너 예시] 북한강 변 풍경 명소 · 서종·조안 드라이브 코스 중간 휴식지.'
+  },
+  {
+    id: 'gamjabat', region: '강원', cat: '맛집·카페', partner: true,
+    name: '춘천 카페 감자밭 본점', addr: '강원특별자치도 춘천시 신북읍 신샘밭로 674',
+    lat: 37.929575, lng: 127.784477,
+    mapsUrl: 'https://maps.google.com/?cid=2451647814341669203&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '춘천 감자빵으로 전국적 인기를 얻은 대형 베이커리 카페입니다. 넓은 정원과 호수 전망 속에서 갓 구운 감자빵과 커피를 즐길 수 있어 경춘권 드라이브 코스의 필수 경유지가 되었어요.',
+    tip: '[로컬 파트너 예시] 주말 웨이팅이 긴 편 · 소양강 스카이워크와 차로 15분 거리.'
+  },
+  {
+    id: 'anmok', region: '강원', cat: '맛집·카페', partner: true,
+    name: '강릉 안목해변 커피거리', addr: '강원특별자치도 강릉시 창해로14번길 20',
+    lat: 37.772349, lng: 128.947658,
+    mapsUrl: 'https://maps.google.com/?cid=10812687165396855652&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '동해 바다 바로 앞에 커피 전문점이 늘어선 강릉의 대표 커피 거리입니다. 바다를 보며 커피 한 잔을 즐길 수 있어 강릉 해안 투어에서 가장 먼저 들르는 곳으로 꼽혀요.',
+    tip: '[로컬 파트너 예시] 주차장 협소 · 해변 산책과 커피를 함께 즐기기 좋아요.'
+  },
+  {
+    id: 'manseok', region: '강원', cat: '맛집·카페', partner: true,
+    name: '속초 만석닭강정 엑스포본점', addr: '강원특별자치도 속초시 청초호반로 72',
+    lat: 38.190240, lng: 128.586878,
+    mapsUrl: 'https://maps.google.com/?cid=13034187736726625216&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '1990년대부터 속초에서 닭강정을 대중화한 만석닭강정의 대표 매장입니다. 튀김옷이 얇고 매콤달콤한 소스가 고르게 배어 속초 여행의 필수 먹거리로 사랑받아요.',
+    tip: '[로컬 파트너 예시] 청초호 산책로 인접 · 인기 시간대엔 전화 주문 후 픽업을 추천해요.'
+  },
+  {
+    id: 'chodang', region: '강원', cat: '맛집·카페', partner: true,
+    name: '강릉 초당순두부마을', addr: '강원특별자치도 강릉시 강문동 146-35',
+    lat: 37.792560, lng: 128.917017,
+    mapsUrl: 'https://maps.google.com/?cid=1406117742645410256&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '바닷물을 간수로 써서 만든 초당순두부로 유명한 마을입니다. 속이 부드럽고 담백한 순두부찌개와 두부 부침을 맛볼 수 있어 강릉 안목 해변과 함께 코스로 묶기 좋아요.',
+    tip: '[로컬 파트너 예시] 점심 시간대 대기가 잦아요 · 안목 커피거리와 도보 15분 거리.'
+  },
+  {
+    id: 'toujours', region: '세종·충청', cat: '맛집·카페', partner: true,
+    name: '천안 뚜쥬루 빵돌가마마을', addr: '충남 천안시 동남구 풍세로 706',
+    lat: 36.773317, lng: 127.139212,
+    mapsUrl: 'https://maps.google.com/?cid=5338708232644087866&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '커다란 돌가마와 유럽식 건물이 어우러진 대형 베이커리 카페입니다. 다양한 빵과 정원 산책을 함께 즐길 수 있어 천안과 세종 방면 드라이브 코스로 인기 있어요.',
+    tip: '[로컬 파트너 예시] 넓은 주차장 완비 · 독립기념관과 차로 10분 거리.'
+  },
+  {
+    id: 'suamgol', region: '세종·충청', cat: '맛집·카페', partner: true,
+    name: '청주 수암골', addr: '충북 청주시 상당구 수암로 58',
+    lat: 36.647256, lng: 127.494295,
+    mapsUrl: 'https://maps.google.com/?cid=11382979790391489105&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '우암산 자락의 달동네가 벽화마을과 카페 골목으로 재탄생한 곳입니다. 청주 시내가 내려다보이는 전망 카페들이 모여 있어 청주를 지나는 드라이브 코스로 즐겨 찾아요.',
+    tip: '[로컬 파트너 예시] 골목길이 좁아 도보 관람 추천 · 해 질 무렵 야경이 명소예요.'
+  },
+  {
+    id: 'pansion', region: '세종·충청', cat: '맛집·카페', partner: true,
+    name: '대전 카페 팡시온', addr: '대전 동구 회남로275번길 227',
+    lat: 36.377818, lng: 127.504073,
+    mapsUrl: 'https://maps.google.com/?cid=9114648687809332243&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '대청호를 한눈에 내려다보는 언덕 위 대형 카페입니다. 탁 트인 호수 전망과 이국적인 건물이 어우러져 대전·세종·청주 라이더들이 대청호반 코스에서 즐겨 찾는 휴식지예요.',
+    tip: '[로컬 파트너 예시] 대청댐 전망대와 차로 10분 거리 · 주말 주차 대기가 있어요.'
+  },
+  {
+    id: 'gongju_bam', region: '세종·충청', cat: '맛집·카페', partner: true,
+    name: '공주밤빵 금강교점', addr: '충남 공주시 금벽로 357-2',
+    lat: 36.471118, lng: 127.127036,
+    mapsUrl: 'http://place.map.kakao.com/1569974934',
+    story: '공주의 특산물인 알밤을 듬뿍 넣어 구운 밤빵으로 유명한 공주 대표 베이커리입니다. 금강교가 내려다보이는 매장에서 갓 구운 밤빵을 맛볼 수 있어 공주 여행의 인기 간식으로 꼽혀요.',
+    tip: '[로컬 파트너 예시] 공산성과 금강교 도보 5분 · 오후 늦게 가면 품절될 수 있어요.'
+  },
+  {
+    id: 'pungnyeon', region: '전라', cat: '맛집·카페', partner: true,
+    name: '전주 풍년제과 본점', addr: '전북특별자치도 전주시 완산구 팔달로 180',
+    lat: 35.818388, lng: 127.147195,
+    mapsUrl: 'https://maps.google.com/?cid=3042622953329034517&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '1977년 문을 연 전주의 대표 베이커리로, 촉촉한 초코파이와 수제 과자가 전국적인 명성을 얻었습니다. 전주 한옥마을 입구에 있어 전주 여행객 누구나 들르는 필수 코스예요.',
+    tip: '[로컬 파트너 예시] 경기전 도보 3분 · 주말엔 입장 대기가 길어요.'
+  },
+  {
+    id: 'metaprovence', region: '전라', cat: '맛집·카페', partner: true,
+    name: '담양 메타프로방스', addr: '전남 담양군 담양읍 학동리 586-1',
+    lat: 35.321934, lng: 127.001824,
+    mapsUrl: 'https://maps.google.com/?cid=3756928099560521523&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '프랑스 남부 마을을 테마로 꾸민 문화 복합공간으로, 펜션과 카페, 공방이 어우러져 있습니다. 나무를 소재로 한 건물들이 이국적인 풍경을 만들어 담양 여행의 사진 명소로 사랑받아요.',
+    tip: '[로컬 파트너 예시] 죽녹원·메타세쿼이아길과 묶은 코스 추천 · 저녁엔 조명이 예뻐요.'
+  },
+  {
+    id: 'nangmanpocha', region: '전라', cat: '맛집·카페', partner: true,
+    name: '여수 낭만포차거리', addr: '전남 여수시 하멜로 102',
+    lat: 34.736413, lng: 127.749334,
+    mapsUrl: 'https://maps.google.com/?cid=17279215347461690858&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '여수 밤바다를 배경으로 포장마차가 늘어선 대표 야시장 거리입니다. 해산물 요리와 남해 명물을 야경과 함께 즐길 수 있어 여수 여행의 밤 코스로 꼽혀요.',
+    tip: '[로컬 파트너 예시] 저녁 6시 이후 운영 · 여수 밤바다 케이블카와 함께 코스 추천.'
+  },
+  {
+    id: 'songjeong1913', region: '전라', cat: '맛집·카페', partner: true,
+    name: '광주 1913송정역시장', addr: '광주 광산구 송정동 986-3',
+    lat: 35.137030, lng: 126.792271,
+    mapsUrl: 'https://maps.google.com/?cid=2712408201260201704&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '1913년 광주 송정역이 문을 열며 생겨난 역사 깊은 전통시장입니다. 100년이 넘는 시간 동안 이어온 시장 골목에서 광주 대표 먹거리와 청년 상인들의 가게를 함께 만날 수 있어요.',
+    tip: '[로컬 파트너 예시] 송정역 1번 출구 도보 2분 · 저녁 시간대에 활기가 넘쳐요.'
+  },
+  {
+    id: 'hwangridan', region: '경상', cat: '맛집·카페', partner: true,
+    name: '경주 황리단길', addr: '경북 경주시 태종로 746',
+    lat: 35.837661, lng: 129.209724,
+    mapsUrl: 'https://maps.google.com/?cid=9338205888403222332&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '경주 한옥마을 골목을 따라 이어지는 카페와 음식점, 소품샵 거리입니다. 전통 한옥과 현대적인 감각이 어우러져 경주 여행객들이 가장 많이 찾는 명소로 자리 잡았어요.',
+    tip: '[로컬 파트너 예시] 밤 9시 이후 대부분 영업 종료 · 주말엔 주차장이 부족해요.'
+  },
+  {
+    id: 'cheongsapo', region: '경상', cat: '맛집·카페', partner: true,
+    name: '부산 청사포 카페거리', addr: '부산 해운대구 중동 594-2',
+    lat: 35.160395, lng: 129.190979,
+    mapsUrl: 'https://maps.google.com/?cid=2590851800563071715&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '해운대와 송정을 잇는 해안 길에 카페가 늘어선 청사포의 카페 거리입니다. 기암 절벽과 동해 바다를 내려다보며 커피를 마실 수 있어 부산 해안 드라이브의 필수 코스예요.',
+    tip: '[로컬 파트너 예시] 청사포 다릿돌전망대와 함께 코스 추천 · 일몰 시간대 인기.'
+  },
+  {
+    id: 'tongyeongmarket', region: '경상', cat: '맛집·카페', partner: true,
+    name: '통영 중앙전통시장', addr: '경남 통영시 중앙동 38-5',
+    lat: 34.845284, lng: 128.424640,
+    mapsUrl: 'https://maps.google.com/?cid=14835514370516563926&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '400년 넘는 역사를 가진 통영의 대표 재래시장으로, 충무김밥과 해산물이 싱싱하게 판매됩니다. 시장 입구의 충무김밥 거리에서 오징어무침과 섞박지를 곁들인 통영 대표 별미를 맛볼 수 있어요.',
+    tip: '[로컬 파트너 예시] 동피랑 벽화마을 도보 10분 · 오전 시장 구경과 점심을 추천해요.'
+  },
+  {
+    id: 'andongjjimdak', region: '경상', cat: '맛집·카페', partner: true,
+    name: '안동 찜닭골목', addr: '경북 안동시 서부동 185',
+    lat: 36.565479, lng: 128.728078,
+    mapsUrl: 'https://maps.google.com/?cid=16194160394156477449&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '안동 시장 골목에서 닭 한 마리와 당면을 넣어 만든 찜닭이 시작된 곳입니다. 간장과 고추로 맛을 낸 푸짐한 찜닭을 한자리에서 맛볼 수 있어 안동 여행의 대표 먹거리로 꼽혀요.',
+    tip: '[로컬 파트너 예시] 점심·저녁 피크 시간대 대기 · 하회마을로 가는 길목이에요.'
+  },
+  {
+    id: 'bomnal', region: '제주', cat: '맛집·카페', partner: true,
+    name: '제주 애월 봄날카페', addr: '제주특별자치도 제주시 애월읍 애월로1길 25',
+    lat: 33.462457, lng: 126.309615,
+    mapsUrl: 'https://maps.google.com/?cid=13639604206677079&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '애월 한담산책로 바닷가 언덕에 자리한 카페로, 넓은 창 너머로 제주 바다가 펼쳐집니다. 바다를 바라보며 커피와 디저트를 즐길 수 있어 제주 서부 해안 코스의 인기 휴식지예요.',
+    tip: '[로컬 파트너 예시] 해안 산책로와 함께 즐기기 좋아요 · 주말엔 웨이팅이 긴 편.'
+  },
+  {
+    id: 'peanutice', region: '제주', cat: '맛집·카페', partner: true,
+    name: '우도왕자 땅콩아이스크림', addr: '제주특별자치도 제주시 우도면 연평리 2516-2',
+    lat: 33.502629, lng: 126.943840,
+    mapsUrl: 'https://maps.google.com/?cid=10134536137713754178&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '우도 천진항 바로 앞에 자리한 땅콩아이스크림 전문점입니다. 우도 대표 특산물인 땅콩을 고소하게 갈아 넣은 아이스크림이 우도 여행의 대표 먹거리로 사랑받아요.',
+    tip: '[로컬 파트너 예시] 천진항 도보 3분 · 우도 해안 일주 코스의 출발점이에요.'
+  },
+
+  // === v3.0 신규 역사·문화 ===
+  {
+    id: 'jeongnim', region: '세종·충청', cat: '역사·문화',
+    name: '부여 정림사지 오층석탑', addr: '충남 부여군 부여읍 동남리 254',
+    lat: 36.279333, lng: 126.913366,
+    mapsUrl: 'https://maps.google.com/?cid=7922155017266627575&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '백제인들의 솜씨가 그대로 전해지는 백제 5층 석탑입니다. 당나라 소정방이 돌에 새긴 낙서가 남아 백제의 역사적 아픔을 증언하며, 국보 제9호로 지정되어 있어요.',
+    tip: '정림사지박물관을 함께 관람하면 백제 문화의 이해가 깊어집니다.'
+  },
+  {
+    id: 'donggung', region: '경상', cat: '역사·문화',
+    name: '경주 동궁과 월지', addr: '경북 경주시 원화로 102',
+    lat: 35.834817, lng: 129.226564,
+    mapsUrl: 'https://maps.google.com/?cid=15982962502447630845&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '통일신라 왕궁이 있던 자리로, 신문왕 때 만들어진 연못 안압지가 자리한 곳입니다. 밤이 되면 달빛과 조명이 호수에 비쳐 경주 최고의 야경 장소로 꼽혀요.',
+    tip: '야간 관람이 특히 아름다워요 · 오후 늦게 방문해 야경까지 보세요.'
+  },
+
+  // === v3.0 신규 사찰 ===
+  {
+    id: 'seokguram', region: '경상', cat: '사찰',
+    name: '경주 석굴암', addr: '경북 경주시 석굴로 238',
+    lat: 35.795198, lng: 129.350360,
+    mapsUrl: 'https://maps.google.com/?cid=14971987049258150098&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '782년 통일신라 때 만든 인공 석굴로, 화강암 본존불이 동해를 향해 자리하고 있습니다. 고대 불교 조각의 걸작으로 불국사와 함께 유네스코 세계문화유산에 등록되었어요.',
+    tip: '이른 아침 산책로를 거닐며 일출을 맞는 코스가 인기예요.'
+  },
+
+  {
+    id: 'haenggung', region: '수도권', cat: '역사·문화',
+    name: '수원 화성행궁', addr: '경기 수원시 팔달구 정조로 825',
+    lat: 37.281833, lng: 127.013445,
+    mapsUrl: 'https://maps.google.com/?cid=7579318486990151737&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '정조대왕이 화성을 축성하며 머물렀던 임시 궁궐로, 유네스코 세계유산 수원화성의 핵심입니다. 정조가 어머니 혜경궁 홍씨의 회갑연을 열었던 장소로도 유명해요.',
+    tip: '화성성역의궤를 바탕으로 복원된 궁궐 · 한복을 입으면 무료입장이에요.'
+  },
+  {
+    id: 'gwangsungbo', region: '수도권', cat: '역사·문화',
+    name: '강화 광성보', addr: '인천 강화군 불은면 해안동로466번길 27',
+    lat: 37.664944, lng: 126.530094,
+    mapsUrl: 'https://maps.google.com/?cid=16422601589946821067&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '신미양요 때 미군과 치열하게 맞섰던 격전지로, 어재연 장군과 조선군의 용맹을 기리는 곳입니다. 해안을 따라 이어지는 해안도로가 아름다워 역사 탐방과 드라이브를 함께 즐길 수 있어요.',
+    tip: '덕진진과 초지진을 함께 강화 해안 요새 코스로 묶어 보세요.'
+  },
+
+  // === v3.0 신규 자연·라이딩 ===
+  {
+    id: 'ganhyeon', region: '강원', cat: '자연·라이딩',
+    name: '원주 간현관광지 (소금산그랜드밸리)', addr: '강원특별자치도 원주시 지정면 소금산길 12',
+    lat: 37.367668, lng: 127.823134,
+    mapsUrl: 'https://maps.google.com/?cid=7064876437432073437&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '소금산 절벽을 따라 설치된 출렁다리와 잔도가 아찔한 전망을 선사하는 관광지입니다. 해발 350미터 절벽 위를 걷는 구간이 있어 강원 산악 라이딩 중 들르기 좋은 코스예요.',
+    tip: '출렁다리 입장료 있음 · 바람이 강한 날에는 운영이 중단될 수 있어요.'
+  },
+  {
+    id: 'sujupalbong', region: '세종·충청', cat: '자연·라이딩',
+    name: '충주 수주팔봉', addr: '충북 충주시 살미면 수주팔봉',
+    lat: 36.902216, lng: 127.919675,
+    mapsUrl: 'https://maps.google.com/?cid=10613063693024105214&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '남한강 변에 여덟 개의 바위 봉우리가 솟아 장엄한 풍경을 이루는 곳입니다. 강을 따라 이어지는 19번 국도의 굽이굽이 도로가 중부권 라이더들의 단골 코스로 꼽혀요.',
+    tip: '수주팔봉 전망대에서 강줄기 조망이 압권 · 충주호 유람선과 묶어 보세요.'
+  },
+
+  {
+    id: 'mireuksa', region: '전라', cat: '역사·문화',
+    name: '익산 미륵사지', addr: '전북특별자치도 익산시 금마면 기양리 97',
+    lat: 36.010787, lng: 127.030629,
+    mapsUrl: 'https://maps.google.com/?cid=4239405624352597678&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '백제 무왕 때 세운 미륵사의 터로, 동양 최대 규모로 알려진 석탑이 남아 있습니다. 국보 제289호인 미륵사지 석탑은 한국 석탑의 시원으로 불리며 백제의 우수한 기술을 보여줘요.',
+    tip: '미륵사지 석탑 전시관에서 보정된 탑의 모습을 꼭 확인해 보세요.'
+  },
+
+  // === v3.0 신규 랜드마크 ===
+  {
+    id: 'ttangkkeut', region: '전라', cat: '랜드마크',
+    name: '해남 땅끝마을 전망대', addr: '전남 해남군 송지면 땅끝마을길 100',
+    lat: 34.294823, lng: 126.525096,
+    mapsUrl: 'https://maps.google.com/?cid=12092809580695681291&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '한반도 육지의 최남단 땅끝에 자리한 전망대로, 사자산에서 남해 바다를 한눈에 내려다볼 수 있습니다. 매년 1월 1일 땅끝 해맞이 축제가 열리는 해남의 대표 명소예요.',
+    tip: '전망대까지 모노레일이 편리 · 땅끝탑과 해맞이 풍경을 함께 보세요.'
+  },
+
+  {
+    id: 'gatbawi', region: '경상', cat: '사찰',
+    name: '대구 팔공산 갓바위', addr: '대구 동구 갓바위로 229',
+    lat: 35.981637, lng: 128.736504,
+    mapsUrl: 'https://maps.google.com/?cid=6826769481611223837&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '팔공산 관봉 꼭대기에 갓을 쓴 모습으로 서 있는 높이 4미터의 석조 약사여래좌상입니다. 통일신라 때 만들어졌으며, 학업과 소원을 빌기 위해 오르는 이들의 발길이 사계절 이어져요.',
+    tip: '전망대까지 1시간 남짓 산행 · 새벽 일출과 함께 보기 좋아요.'
+  },
+
+  {
+    id: 'taejongdae', region: '경상', cat: '자연·라이딩',
+    name: '부산 태종대', addr: '부산 영도구 전망로 24',
+    lat: 35.053070, lng: 129.087200,
+    mapsUrl: 'https://maps.google.com/?cid=2592235674745155162&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '신라 태종무열왕이 이곳에 머물렀다 해 이름 붙은 영도의 명승지입니다. 250미터 높이의 절벽과 울창한 해송 숲이 어우러져 남해 바다를 바라보며 걷기 좋은 곳이에요.',
+    tip: '관람차를 타면 바다와 절벽 전망이 압권 · 해안 산책로 2시간 코스.'
+  },
+
+  {
+    id: 'ganjeolgot', region: '경상', cat: '랜드마크',
+    name: '울산 간절곶', addr: '울산 울주군 서생면 대송리',
+    lat: 35.359141, lng: 129.361798,
+    mapsUrl: 'https://maps.google.com/?cid=14677194393920661268&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',
+    story: '한반도에서 새해 첫 해를 가장 먼저 맞이하는 곳으로 알려진 동해안의 곶입니다. 거대한 간절곶 소망의 편지함과 등대가 자리해 일출 명소로 사랑받아요.',
+    tip: '일출 시각 30분 전 도착 추천 · 주변 바다 경관과 함께 즐기세요.'
+  }
+];
+
+/* ===== v5.0 학습 코스 · 한 줄 퀴즈 · 가족 추천 ===== */
+const COURSES = [
+  { id: 'baekje', title: '백제 천년', sub: '공주 · 부여 · 익산', stops: ['gongsanseong', 'jeongnim', 'nakhwaam', 'mireuksa'] },
+  { id: 'silla', title: '신라의 수도', sub: '경주', stops: ['cheomseongdae', 'donggung', 'bulguksa', 'seokguram'] },
+  { id: 'joseon', title: '조선 궁궐·성곽', sub: '수도권', stops: ['gbg', 'namhansanseong', 'haenggung', 'hwaseong'] },
+  { id: 'jeju', title: '제주 화산 탐험', sub: '제주', stops: ['sanbangsan', 'yongduam', 'seongsan', 'manjanggul'] }
+];
+
+const QUIZ_BANK = {
+  gbg: { q: '경복궁은 조선의 어느 왕이 세웠을까요?', options: ['태조 이성계', '세종대왕', '정조대왕', '숙종'], answer: '태조 이성계', why: '1395년 태조 이성계가 한양으로 도읍을 옮기며 세운 조선의 법궁이에요.' },
+  hwaseong: { q: '수원화성을 쌓을 때 공사 기간을 크게 줄여 준 조선의 발명품은?', options: ['거중기', '측우기', '앙부일구', '혼천의'], answer: '거중기', why: '다산 정약용의 거중기를 활용해 2년 9개월 만에 완공했어요.' },
+  jeondeungsa: { q: '우리나라에서 가장 오래된 사찰로 알려진 전등사가 있는 섬은?', options: ['강화도', '진도', '울릉도', '제주도'], answer: '강화도', why: '고구려 소수림왕 때 창건된 전등사는 강화도 삼랑성 안에 있어요.' },
+  namhansanseong: { q: '남한산성은 어느 전쟁 때 인조가 47일간 항전했던 곳일까요?', options: ['임진왜란', '병자호란', '정유재란', '신미양요'], answer: '병자호란', why: '병자호란 당시 인조가 47일간 청군에 맞서 항전했던 조선의 임시 수도예요.' },
+  songdo: { q: '송도 센트럴파크는 서해 바닷물을 끌어와 만든 국내 최초의 무엇일까요?', options: ['해수공원', '인공 호수', '생태 연못', '지하 저수지'], answer: '해수공원', why: '서해 바닷물을 끌어와 조성한 국내 최초의 해수공원이에요.' },
+  ojukheon: { q: '오죽헌에서 태어난 두 사람은 누구일까요?', options: ['신사임당과 율곡 이이', '이순신과 권율', '정약용과 박지원', '세종대왕과 소헌왕후'], answer: '신사임당과 율곡 이이', why: '5만 원권 신사임당과 5천 원권 율곡 이이가 함께 태어난 곳이에요.' },
+  sinheungsa: { q: '설악산 신흥사 입구의 높이 14.6m 청동 좌불 이름은?', options: ['통일대불', '해수관음상', '약사여래상', '미륵대불'], answer: '통일대불', why: '남북 평화 통일을 염원하며 세운 통일대불이에요.' },
+  naksansa: { q: '낙산사가 속한 동해안 절경을 이르는 말은?', options: ['관동팔경', '영주십경', '단양팔경', '관동십경'], answer: '관동팔경', why: '낙산사는 관동팔경의 명소로, 동해 절벽 위 의상대가 유명해요.' },
+  soyang: { q: '춘천 소양강스카이워크는 무엇 위로 뻗은 전망시설일까요?', options: ['의암호', '소양호', '청평호', '파로호'], answer: '의암호', why: '의암호 위로 174미터 길게 뻗은 투명 유리 전망시설이에요.' },
+  ieung: { q: '이응다리 길이 1,446m에 담긴 뜻은?', options: ['한글 반포 연도 1446년', '세종대왕의 생일', '조선 건국 연도', '금강의 길이'], answer: '한글 반포 연도 1446년', why: '세종대왕이 한글을 반포한 해 1446년을 기념한 숫자예요.' },
+  lake: { q: '세종호수공원은 축구장 몇 개가 넘는 규모일까요?', options: ['예순(60) 개', '열(10) 개', '서른(30) 개', '백(100) 개'], answer: '예순(60) 개', why: '축구장 예순 개가 넘는 규모의 국내 최대 인공호수 공원이에요.' },
+  arboretum: { q: '국립세종수목원은 국내 최초의 무엇일까요?', options: ['도심형 수목원', '해안 수목원', '고산 수목원', '유리온실 정원'], answer: '도심형 수목원', why: '도심 한가운데 자리한 국내 최초의 도심형 수목원이에요.' },
+  kimjongseo: { q: '두만강 6진을 개척해 \'대호랑이\'로 불린 장군은?', options: ['김종서', '이순신', '권율', '강감찬'], answer: '김종서', why: '세종대왕 시절 6진을 개척한 김종서 장군의 묘역이에요.' },
+  market: { q: '세종전통시장(조치원)에서 장이 크게 열리는 날은?', options: ['4일·9일', '1일·15일', '5일·10일', '2일·7일'], answer: '4일·9일', why: '조치원 오일장을 잇는 시장으로 끝자리가 4·9일인 날 크게 열려요.' },
+  biamsa: { q: '비암사에서 발견된 국보 계유명전씨아미타불비상은 어느 시기 유물일까요?', options: ['백제 멸망 직후', '신라 통일기', '고려 전기', '조선 후기'], answer: '백제 멸망 직후', why: '백제 멸망 직후 백제 유민들이 남긴 유물이에요.' },
+  gongsanseong: { q: '공산성은 백제가 어느 시기에 도읍으로 삼았던 산성일까요?', options: ['웅진시대', '사비시대', '한성시대', '후백제시대'], answer: '웅진시대', why: '백제 웅진시대 64년 동안 도읍을 지킨 산성이에요.' },
+  nakhwaam: { q: '낙화암 전설에서 궁녀들이 몸을 던졌다고 전해지는 강은?', options: ['백마강', '낙동강', '한강', '섬진강'], answer: '백마강', why: '사비성이 함락될 때 궁녀들이 백마강으로 몸을 던졌다는 전설이 깃든 절벽이에요.' },
+  sangdang: { q: '청주 상당산성은 조선 숙종 때 어떤 성으로 거듭났을까요?', options: ['석성', '토성', '벽돌성', '나무울타리'], answer: '석성', why: '백제 토성으로 시작해 조선 숙종 때 석성으로 거듭났어요.' },
+  dodam: { q: '도담삼봉에서 자신의 호를 따온 조선 개국 공신은?', options: ['정도전 (삼봉)', '이방원', '정몽주', '하륜'], answer: '정도전 (삼봉)', why: '정도전이 자신의 호를 삼봉이라 지을 만큼 사랑했던 절경이에요.' },
+  gyeonggijeon: { q: '임진왜란 때 전주사고에서 지켜낸 것은?', options: ['조선왕조실록', '팔만대장경', '훈민정음', '고려사'], answer: '조선왕조실록', why: '전주사고의 조선왕조실록만 지켜내 후대에 전할 수 있었어요.' },
+  juknokwon: { q: '담양 죽녹원은 무엇이 울창한 숲일까요?', options: ['왕대나무', '소나무', '은행나무', '단풍나무'], answer: '왕대나무', why: '왕대나무 숲 사이로 8개의 산책로가 뻗어 있어요.' },
+  suncheon: { q: '순천만습지에서 겨울을 나는 천연기념물 새는?', options: ['흑두루미', '저어새', '황새', '두견새'], answer: '흑두루미', why: '흑두루미가 겨울을 나는 생태의 보고예요.' },
+  odongdo: { q: '여수 오동도를 덮고 있는 나무는?', options: ['동백나무', '소나무', '대나무', '벚나무'], answer: '동백나무', why: '섬 전체가 3천여 그루의 동백나무로 덮여 있어요.' },
+  gunsan: { q: '군산이 항구로 개항한 해는?', options: ['1899년', '1876년', '1910년', '1945년'], answer: '1899년', why: '1899년 개항 이후의 근대 항구도시 역사를 담은 박물관이에요.' },
+  cheomseongdae: { q: '첨성대가 쌓은 돌의 수로 상징하는 것은?', options: ['1년의 날수(360여 개)', '1년의 달수', '왕의 나이', '성곽의 길이'], answer: '1년의 날수(360여 개)', why: '360여 개의 돌을 쌓아 1년의 날수를 상징했어요.' },
+  bulguksa: { q: '경주 불국사를 지은 신라의 재상은?', options: ['김대성', '김유신', '김춘추', '원효'], answer: '김대성', why: '신라 경덕왕 때 김대성이 현생의 부모를 위해 지은 사찰이에요.' },
+  hahoe: { q: '하회마을이 \'하회\'라 불리는 이유는?', options: ['낙동강이 S자로 마을을 감싸 돌아서', '마을 아래에 바다가 있어서', '하회탈이 유명해서', '여섯 마을이 모여 있어서'], answer: '낙동강이 S자로 마을을 감싸 돌아서', why: '낙동강이 S자로 마을을 휘감아 돌아 하회라 불려요.' },
+  haeinsa: { q: '합천 해인사 장경판전에 보관된 문화유산은?', options: ['팔만대장경', '조선왕조실록', '훈민정음 해례본', '직지심체요절'], answer: '팔만대장경', why: '고려시대에 만든 8만여 장의 팔만대장경을 보관하고 있어요.' },
+  seongsan: { q: '성산일출봉은 어떻게 만들어진 산일까요?', options: ['바다 속 화산 폭발', '강물이 깎아서', '빙하가 녹아서', '사람이 쌓아서'], answer: '바다 속 화산 폭발', why: '약 5천 년 전 얕은 바다 속 화산 폭발로 솟아오른 수성화산체예요.' },
+  manjanggul: { q: '만장굴을 만들었다고 전해지는 오름은?', options: ['거문오름', '성산일출봉', '산방산', '한라산'], answer: '거문오름', why: '거문오름에서 흘러나온 용암이 식어 만들어진 용암동굴이에요.' },
+  seopjikoji: { q: '제주 방언으로 \'바다로 튀어나온 곶\'을 뜻하는 말은?', options: ['코지', '섭지', '오름', '곶자왈'], answer: '코지', why: '섭지(좁은 땅)와 코지(바다로 튀어나온 곶)가 합쳐진 이름이에요.' },
+  sanbangsan: { q: '한라산 백록담 자리를 뽑아 던져 생겼다는 전설이 있는 산은?', options: ['산방산', '성산일출봉', '거문오름', '다랑쉬오름'], answer: '산방산', why: '한라산 백록담 자리를 뽑아 던져 생겼다는 전설을 품은 용암돔이에요.' },
+  jeongnim: { q: '정림사지 오층석탑에 낙서를 새긴 사람은?', options: ['당나라 소정방', '왜군', '청군', '몽골군'], answer: '당나라 소정방', why: '당나라 소정방이 돌에 새긴 낙서가 백제의 아픔을 증언해요.' },
+  donggung: { q: '경주 동궁과 월지에 있던 연못의 옛 이름은?', options: ['안압지', '경회루', '포석정', '임해전'], answer: '안압지', why: '신문왕 때 만들어진 연못 안압지가 자리한 곳이에요.' },
+  seokguram: { q: '석굴암 본존불은 어느 방향을 바라보고 있을까요?', options: ['동해', '서해', '남해', '북쪽'], answer: '동해', why: '화강암 본존불이 동해를 향해 자리하고 있어요.' },
+  haenggung: { q: '수원 화성행궁에서 정조가 어머니 혜경궁 홍씨를 위해 연 것은?', options: ['회갑연', '과거 시험', '장수 잔치', '수원 유람'], answer: '회갑연', why: '정조가 어머니 혜경궁 홍씨의 회갑연을 열었던 장소예요.' },
+  gwangsungbo: { q: '강화 광성보에서 조선군이 미군과 치열하게 싸운 전투는?', options: ['신미양요', '임진왜란', '병자호란', '정유재란'], answer: '신미양요', why: '신미양요 때 어재연 장군과 조선군이 미군과 맞섰던 격전지예요.' },
+  mireuksa: { q: '익산 미륵사지 석탑은 무엇으로 불릴까요?', options: ['한국 석탑의 시원', '동양 최고의 목탑', '신라 석탑의 정점', '조선의 보물'], answer: '한국 석탑의 시원', why: '국보 제289호 미륵사지 석탑은 한국 석탑의 시원으로 불려요.' },
+  ttangkkeut: { q: '해남 땅끝마을은 한반도 육지의 어느 끝일까요?', options: ['최남단', '최북단', '최동단', '최서단'], answer: '최남단', why: '한반도 육지의 최남단 땅끝에 자리한 전망대예요.' },
+  gatbawi: { q: '대구 팔공산 갓바위를 찾는 사람들이 주로 비는 것은?', options: ['학업과 소원', '물고기 잡이', '별 관측', '등산 기록'], answer: '학업과 소원', why: '학업과 소원을 빌기 위해 오르는 이들의 발길이 사계절 이어져요.' },
+  taejongdae: { q: '부산 태종대라는 이름은 어디에서 따왔을까요?', options: ['신라 태종무열왕이 머물렀다는 데서', '태종 이방원이 쉬었다는 데서', '절벽 모양이 \'태\'를 닮아서', '태양이 가장 먼저 뜨는 곳이라서'], answer: '신라 태종무열왕이 머물렀다는 데서', why: '신라 태종무열왕이 이곳에 머물렀다 해 이름 붙은 명승지예요.' },
+  ganjeolgot: { q: '울산 간절곶은 새해에 무엇을 가장 먼저 맞이하는 곳일까요?', options: ['일출', '월출', '눈꽃', '봄꽃'], answer: '일출', why: '한반도에서 새해 첫 해를 가장 먼저 맞이하는 곳으로 알려져 있어요.' }
+};
+
+const SHARE_TEXT = '이번 주말 드라이브 때 이거 켜고 가자! 지나치는 곳마다 우리 역사 들려주고 퀴즈도 있어서 아이랑 이동하면서 역사 공부하기 딱 좋대 😊 — 로슨트 (길위의 도슨트)';
+
+const ODII_RAW = Array.isArray(window.ODII_PLACES) ? window.ODII_PLACES : [];
+
+function odiiStoryText(name, theme, addr) {
+  let s = '한국관광공사 오디(Odii) 공식 관광지 ' + name + '입니다.';
+  if (theme) s += ' 「' + theme + '」 이야기 코스에 들어 있는 명소예요.';
+  if (addr) s += ' 위치는 ' + addr + ' 일대입니다.';
+  s += ' [해설 듣기]를 누르면 오디 공식 성우 녹음을 바로 들려드려요.';
+  return s;
+}
+
+const ODII_PLACES = ODII_RAW.map(row => {
+  const tid = String(row[0]);
+  const name = row[1];
+  const region = row[2];
+  const addr = row[3];
+  const lat = Number(row[4]);
+  const lng = Number(row[5]);
+  const theme = row[6] || '';
+  const tlid = String(row[7] || row[0]);
+  return {
+    id: 'odii_' + tlid, odii: true, tid: tid, tlid: tlid,
+    region: region, cat: '오디 공식', name: name, addr: addr,
+    lat: lat, lng: lng, theme: theme,
+    mapsUrl: 'https://maps.google.com/?q=' + lat.toFixed(6) + ',' + lng.toFixed(6),
+    story: odiiStoryText(name, theme, addr),
+    tip: theme
+      ? ('오디 테마 · ' + theme + ' · 오디 공식 성우 녹음 해설을 들어 보세요.')
+      : '한국관광공사 오디(Odii) 공식 관광지 · 오디 공식 성우 녹음 해설을 들어 보세요.'
+  };
+});
+
+const ALL_PLACES = LANDMARKS.concat(ODII_PLACES);
+const PLACE_BY_ID = new Map(ALL_PLACES.map(p => [p.id, p]));
+const PAGE_SIZE = 80;
+
+/* ===== v5.1 음성 해설 플레이어: ① 오디 공식 성우 MP3 → ② 내장 AI 음성 → ③ 기기 TTS ===== */
+const ODII_AUDIO = (window.ODII_AUDIO && window.ODII_AUDIO.items) ? window.ODII_AUDIO : null;
+const AUDIO_BASE = ODII_AUDIO ? (ODII_AUDIO.base || '') : '';
+const AUDIO_RATES = [0.9, 1, 1.25, 1.5];
+/* 내장 AI 음성 샘플 — 오디 성우 음원이 없는 명소이거나 실시간 스트리밍이 안 될 때 폴백/오프라인 음원으로 사용 */
+const LOCAL_AUDIO = {
+  ieung: { file: 'audio/ieung.mp3', seconds: 19, title: '이응다리 (금강보행교)' },
+  lake: { file: 'audio/lake.mp3', seconds: 20, title: '세종호수공원' },
+  gobok: { file: 'audio/gobok.mp3', seconds: 17, title: '고복자연공원 (고복저수지)' },
+  hapgang: { file: 'audio/hapgang.mp3', seconds: 19, title: '합강정 (합강공원)' },
+  gbg: { file: 'audio/gbg.mp3', seconds: 19, title: '경복궁' },
+  bulguksa: { file: 'audio/bulguksa.mp3', seconds: 18, title: '경주 불국사' },
+  seongsan: { file: 'audio/seongsan.mp3', seconds: 19, title: '성산일출봉' },
+  hwaseong: { file: 'audio/hwaseong.mp3', seconds: 15, title: '수원화성' },
+  ojukheon: { file: 'audio/ojukheon.mp3', seconds: 17, title: '강릉 오죽헌' },
+  sinheungsa: { file: 'audio/sinheungsa.mp3', seconds: 18, title: '설악산 신흥사' },
+  gyeonggijeon: { file: 'audio/gyeonggijeon.mp3', seconds: 18, title: '전주 경기전' },
+  hahoe: { file: 'audio/hahoe.mp3', seconds: 18, title: '안동 하회마을' }
+};
+const AUDIO_LOAD_TIMEOUT_MS = 8000;   // 오디 CDN·내장 MP3 로딩 워치독(8초)
+const TTS_START_TIMEOUT_MS = 1500;    // 기기 TTS가 1.5초 안에 onstart를 못 주면 무음으로 판단
+const audioEl = document.getElementById('audioEl');
+const audioState = {
+  lmId: null, mode: null, url: '', badge: '', title: '', seconds: 0,
+  ttsActive: false, ttsPaused: false, ttsStarted: false, blocked: false, utter: null,
+  attempt: 0, started: false, fallbackNote: ''
+};
+let seekDragging = false;
+let playAttemptId = 0;       // 재생 시도 토큰 — 오래된 비동기 콜백(play() 거부·error·타이머)을 무시
+let loadWatchdogTimer = null;
+let ttsStartTimer = null;
+let ttsEndTimer = null;
+
+function normAudioTitle(t) {
+  return String(t || '')
+    .replace(/\([^)]*\)/g, '')
+    .replace(/[\s·,.\-–—~"'「」『』\[\]{}<>《》\/]/g, '')
+    .toLowerCase();
+}
+
+function odiiAudioEntry(lm) {
+  if (!ODII_AUDIO || !lm) return null;
+  const items = ODII_AUDIO.items || {};
+  if (lm.odii && items[String(lm.tlid)]) return items[String(lm.tlid)];
+  const cur = ODII_AUDIO.curated || {};
+  if (!lm.odii && cur[lm.id]) return cur[lm.id];
+  const tl = (ODII_AUDIO.titles || {})[normAudioTitle(lm.name)];
+  if (tl && items[tl]) return items[tl];
+  return null;
+}
+
+function localSourceFor(lm) {
+  const loc = LOCAL_AUDIO[lm.id];
+  if (!loc) return null;
+  return { mode: 'local', url: loc.file, badge: 'AI 음성 샘플', title: loc.title || lm.name, seconds: Number(loc.seconds) || 0 };
+}
+
+function audioSourceFor(lm) {
+  const e = odiiAudioEntry(lm);
+  if (e && e[0]) {
+    const raw = e[2] || lm.name;
+    const title = normAudioTitle(raw) === normAudioTitle(lm.name) ? lm.name : raw;
+    return { mode: 'odii', url: AUDIO_BASE + e[0], badge: '오디 성우 녹음', title: title, seconds: Number(e[1]) || 0 };
+  }
+  return localSourceFor(lm);
+}
+
+function hasTts() {
+  return ('speechSynthesis' in window) && typeof SpeechSynthesisUtterance !== 'undefined';
+}
+
+function clampRate(r) {
+  r = Number(r);
+  return AUDIO_RATES.indexOf(r) !== -1 ? r : 1;
+}
+
+function fmtTime(sec) {
+  if (!isFinite(sec) || sec < 0) sec = 0;
+  const s = Math.floor(sec);
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return m + ':' + (r < 10 ? '0' : '') + r;
+}
+
+function audioDuration() {
+  if (audioEl && isFinite(audioEl.duration) && audioEl.duration > 0) return audioEl.duration;
+  return Number(audioState.seconds) || 0;
+}
+
+function setSpeakLabel(text, active) {
+  const btn = document.getElementById('speakBtn');
+  const label = document.getElementById('speakBtnLabel');
+  if (label) label.textContent = text;
+  if (btn) { if (active) btn.classList.add('speaking'); else btn.classList.remove('speaking'); }
+}
+
+function updateAudioToggleUI() {
+  const tg = document.getElementById('audioToggle');
+  const icon = document.getElementById('audioToggleIcon');
+  if (!tg || !icon) return;
+  let playing = false, paused = false;
+  if (audioState.mode === 'tts') {
+    playing = audioState.ttsActive && audioState.ttsStarted && !audioState.ttsPaused;
+    paused = audioState.ttsActive && audioState.ttsStarted && audioState.ttsPaused;
+  } else if (audioEl) {
+    playing = !audioEl.paused && !audioEl.ended;
+    paused = audioEl.paused && !audioEl.ended && (audioEl.currentTime > 0);
+    if (audioState.blocked) { playing = false; paused = false; }
+  }
+  icon.textContent = playing ? '❚❚' : '▶';
+  tg.setAttribute('aria-label', playing ? '일시정지' : (paused ? '계속 듣기' : '재생'));
+  if (playing) tg.classList.add('playing'); else tg.classList.remove('playing');
+}
+
+function updatePlayerProgress() {
+  updateAudioToggleUI();
+  if (!audioEl || !audioState.url || audioEl.getAttribute('data-src') !== audioState.url) return;
+  const dur = audioDuration();
+  const cur = isFinite(audioEl.currentTime) ? audioEl.currentTime : 0;
+  const ratio = dur > 0 ? Math.min(1, Math.max(0, cur / dur)) : 0;
+  const pct = (ratio * 100).toFixed(2) + '%';
+  const fill = document.getElementById('audioFill');
+  const knob = document.getElementById('audioKnob');
+  const seek = document.getElementById('audioSeek');
+  const time = document.getElementById('audioTime');
+  if (fill) fill.style.width = pct;
+  if (knob) knob.style.left = pct;
+  if (seek) {
+    seek.setAttribute('aria-valuemax', String(Math.round(dur)));
+    seek.setAttribute('aria-valuenow', String(Math.round(cur)));
+    seek.setAttribute('aria-valuetext', fmtTime(cur) + ' / ' + fmtTime(dur));
+  }
+  if (time) time.textContent = fmtTime(cur) + ' / ' + fmtTime(dur);
+}
+
+function resetProgressUI(seconds) {
+  audioState.seconds = Number(seconds) || 0;
+  const fill = document.getElementById('audioFill');
+  const knob = document.getElementById('audioKnob');
+  const seek = document.getElementById('audioSeek');
+  const time = document.getElementById('audioTime');
+  if (fill) fill.style.width = '0%';
+  if (knob) knob.style.left = '0%';
+  if (seek) {
+    seek.setAttribute('aria-valuemax', String(Math.round(audioState.seconds)));
+    seek.setAttribute('aria-valuenow', '0');
+    seek.setAttribute('aria-valuetext', '0:00 / ' + fmtTime(audioState.seconds));
+  }
+  if (time) time.textContent = '0:00 / ' + fmtTime(audioState.seconds);
+  updateAudioToggleUI();
+}
+
+function showPlayer(mode, spec) {
+  const card = document.getElementById('playerCard');
+  if (!card) return;
+  card.hidden = false;
+  card.setAttribute('data-mode', mode || '');
+  const badge = document.getElementById('audioSourceBadge');
+  if (badge) badge.textContent = spec.badge || '';
+  const title = document.getElementById('playerTitle');
+  if (title) title.textContent = spec.title || '';
+  const seekWrap = document.getElementById('playerSeekWrap');
+  const speed = document.getElementById('playerSpeed');
+  const note = document.getElementById('playerNote');
+  if (mode === 'tts') {
+    if (seekWrap) seekWrap.hidden = true;
+    if (speed) speed.hidden = true;
+    if (note) { note.hidden = false; note.textContent = '기기 음성(TTS)으로 읽고 있어요. 기기에 따라 소리가 작거나 들리지 않을 수 있어요.'; }
+  } else {
+    if (seekWrap) seekWrap.hidden = false;
+    if (speed) speed.hidden = false;
+    if (note) { note.hidden = true; note.textContent = ''; }
+  }
+}
+
+function hidePlayer() {
+  const card = document.getElementById('playerCard');
+  if (card) { card.hidden = true; card.setAttribute('data-mode', ''); }
+}
+
+function applyRate(rate) {
+  state.rate = clampRate(rate);
+  if (audioEl) { try { audioEl.playbackRate = state.rate; } catch (e) {} }
+  const rs = document.getElementById('rateSel');
+  if (rs && String(rs.value) !== String(state.rate)) rs.value = String(state.rate);
+  document.querySelectorAll('.speed-btn').forEach(b => {
+    const on = Math.abs(Number(b.dataset.rate) - state.rate) < 0.001;
+    b.setAttribute('aria-pressed', String(on));
+    if (on) b.classList.add('active'); else b.classList.remove('active');
+  });
+}
+
+function clearLoadWatchdog() {
+  if (loadWatchdogTimer) { clearTimeout(loadWatchdogTimer); loadWatchdogTimer = null; }
+}
+function clearTtsTimers() {
+  if (ttsStartTimer) { clearTimeout(ttsStartTimer); ttsStartTimer = null; }
+  if (ttsEndTimer) { clearTimeout(ttsEndTimer); ttsEndTimer = null; }
+}
+function setLoadWatchdog(attempt, lm) {
+  clearLoadWatchdog();
+  loadWatchdogTimer = setTimeout(() => {
+    loadWatchdogTimer = null;
+    if (attempt !== playAttemptId) return;   // 이미 다른 재생 시도가 시작됨
+    if (audioState.started) return;          // 재생이 이미 시작됨
+    handleAudioIssue(attempt, lm, null);     // 8초 안에 시작하지 못함 → 다음 폴백
+  }, AUDIO_LOAD_TIMEOUT_MS);
+}
+
+function stopSpeaking() {
+  playAttemptId++;                 // 진행 중인 재생 시도·비동기 콜백·타이머를 모두 무효화
+  clearLoadWatchdog();
+  clearTtsTimers();
+  audioState.ttsActive = false;
+  audioState.ttsPaused = false;
+  audioState.ttsStarted = false;
+  if ('speechSynthesis' in window) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+  const hadAudio = audioState.lmId;
+  state.speakingId = null;
+  audioState.lmId = null;
+  audioState.mode = null;
+  audioState.url = '';
+  audioState.blocked = false;
+  audioState.started = false;
+  audioState.fallbackNote = '';
+  audioState.utter = null;
+  if (audioEl && hadAudio) { try { audioEl.pause(); } catch (e) {} }
+  setSpeakLabel('해설 듣기', false);
+  hidePlayer();
+  updateAudioToggleUI();
+}
+
+function handleAudioBlocked(lmId) {
+  if (!lmId) return;
+  if (state.speakingId && state.speakingId !== lmId) return;
+  clearLoadWatchdog();
+  state.speakingId = lmId;
+  audioState.blocked = true;
+  audioState.started = false;
+  setSpeakLabel('해설 듣기', false);
+  updatePlayerProgress();
+  const note = document.getElementById('ttsNote');
+  if (note) {
+    note.hidden = false;
+    note.textContent = '자동 재생이 막혀 있어요. [해설 듣기] 버튼을 한 번 누르면 소리가 재생됩니다.';
+  }
+}
+
+/* audioEl 재생 실패(오류·8초 로딩 타임아웃·play() 거부 중 NotAllowedError 제외) 공통 처리:
+   ① 오디 CDN → ② 내장 AI 음성 → ③ 기기 TTS → ④ 텍스트 해설 순으로 매끄럽게 넘어갑니다. */
+function handleAudioIssue(attempt, lm, err) {
+  if (attempt !== playAttemptId) return;              // 이미 다른 시도가 시작됨 → 무시
+  if (err && err.name === 'NotAllowedError') { handleAudioBlocked(lm.id); return; }
+  clearLoadWatchdog();
+  const note = document.getElementById('ttsNote');
+  if (!lm) { stopSpeaking(); return; }
+  if (audioState.mode === 'odii') {
+    const loc = localSourceFor(lm);
+    if (loc) {
+      playAudioSource(lm, loc, '오디 성우 음원을 불러오지 못해 내장 AI 음성으로 이어서 들려드려요.');
+      return;
+    }
+  }
+  if (hasTts()) {
+    if (note) { note.hidden = false; note.textContent = '음원을 불러오지 못해 기기 음성(TTS)으로 대신 읽어 드려요.'; }
+    startTts(lm);
+    return;
+  }
+  stopSpeaking();
+  if (note) { note.hidden = false; note.textContent = '음원을 불러오지 못했어요. 아래 텍스트 해설을 읽어 주세요.'; }
+}
+
+function playAudioSource(lm, src, fallbackNote) {
+  const note = document.getElementById('ttsNote');
+  if (audioState.mode === 'tts') {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+  const attempt = ++playAttemptId;
+  clearLoadWatchdog();
+  clearTtsTimers();
+  audioState.ttsActive = false;
+  audioState.ttsPaused = false;
+  audioState.ttsStarted = false;
+  audioState.utter = null;
+  audioState.attempt = attempt;
+  audioState.started = false;
+  audioState.fallbackNote = fallbackNote || '';
+  audioState.lmId = lm.id;
+  audioState.mode = src.mode;
+  audioState.url = src.url;
+  audioState.badge = src.badge || '';
+  audioState.title = src.title || lm.name;
+  audioState.seconds = Number(src.seconds) || 0;
+  audioState.blocked = false;
+
+  if (note) {
+    if (fallbackNote) { note.hidden = false; note.textContent = fallbackNote; }
+    else { note.hidden = true; note.textContent = ''; }
+  }
+
+  if (audioEl.getAttribute('data-src') !== src.url) {
+    audioEl.setAttribute('data-src', src.url);
+    audioEl.setAttribute('src', src.url);
+    try { if (typeof audioEl.load === 'function') audioEl.load(); } catch (e) {}
+  }
+  try { audioEl.currentTime = 0; } catch (e) {}
+  try { audioEl.playbackRate = clampRate(state.rate); } catch (e) {}
+  state.speakingId = lm.id;
+  showPlayer(src.mode, src);
+  resetProgressUI(src.seconds);
+  setSpeakLabel('일시정지', true);
+
+  let p = null;
+  try { p = audioEl.play(); } catch (e) { handleAudioIssue(attempt, lm, e); return; }
+  if (p && typeof p.then === 'function') {
+    p.then(() => {
+      if (attempt !== playAttemptId) return;
+      audioState.started = true;
+      markHeardIfFresh(audioState.lmId);
+      clearLoadWatchdog();
+      updateAudioToggleUI();
+    }).catch(err => {
+      if (attempt !== playAttemptId) return;             // 오래된 시도의 거부는 무시
+      if (err && err.name === 'NotAllowedError') { handleAudioBlocked(lm.id); return; }
+      handleAudioIssue(attempt, lm, err);                // 소스·네트워크 오류 → 로컬 폴백
+    });
+  }
+  if (attempt === playAttemptId) setLoadWatchdog(attempt, lm);
+}
+
+function toggleAudioPlay() {
+  if (!audioEl) return;
+  const lm = getLandmark(state.selectedId);
+  if (audioEl.getAttribute('data-src') !== audioState.url || !audioEl.getAttribute('data-src')) {
+    // 아직 이 명소 음원이 <audio>에 올라가 있지 않으면 처음부터 재생
+    speakLandmark(lm);
+    return;
+  }
+  if (audioState.blocked || audioEl.ended) {
+    try { audioEl.currentTime = 0; } catch (e) {}
+  }
+  if (audioEl.paused || audioEl.ended) {
+    const attempt = ++playAttemptId;
+    audioState.attempt = attempt;
+    audioState.blocked = false;
+    audioState.started = false;
+    let p = null;
+    try { p = audioEl.play(); } catch (e) { handleAudioIssue(attempt, lm, e); return; }
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        if (attempt !== playAttemptId) return;
+        audioState.started = true;
+        markHeardIfFresh(audioState.lmId);
+        clearLoadWatchdog();
+        updateAudioToggleUI();
+      }).catch(err => {
+        if (attempt !== playAttemptId) return;
+        if (err && err.name === 'NotAllowedError') { handleAudioBlocked(lm.id); return; }
+        handleAudioIssue(attempt, lm, err);
+      });
+    }
+    if (attempt === playAttemptId) setLoadWatchdog(attempt, lm);
+  } else {
+    try { audioEl.pause(); } catch (e) {}
+  }
+}
+
+function onAudioToggleClick() {
+  if (audioState.mode === 'tts' && audioState.ttsActive) {
+    if (!audioState.ttsStarted) return;
+    if (audioState.ttsPaused) {
+      try { window.speechSynthesis.resume(); } catch (e) {}
+      audioState.ttsPaused = false;
+      setSpeakLabel('해설 멈추기', true);
+    } else {
+      try { window.speechSynthesis.pause(); } catch (e) {}
+      audioState.ttsPaused = true;
+      setSpeakLabel('계속 듣기', false);
+    }
+    updateAudioToggleUI();
+    return;
+  }
+  if (audioState.mode === 'odii' || audioState.mode === 'local') toggleAudioPlay();
+}
+
+/* audioEl 'error' 이벤트 → 현재 시도 토큰이 살아있을 때만 실패 처리 */
+function handleAudioError() {
+  if (!audioState.url || !audioState.lmId) return;
+  if (audioState.mode === 'tts') return;
+  const attempt = audioState.attempt;
+  if (attempt !== playAttemptId) return;
+  handleAudioIssue(attempt, PLACE_BY_ID.get(audioState.lmId), null);
+}
+
+function seekRatioFromEvent(ev) {
+  const track = document.getElementById('audioSeek');
+  if (!track || !track.getBoundingClientRect) return null;
+  const rect = track.getBoundingClientRect();
+  if (!rect || !rect.width) return null;
+  let x = ev.clientX;
+  if (ev.touches && ev.touches.length) x = ev.touches[0].clientX;
+  else if (ev.changedTouches && ev.changedTouches.length) x = ev.changedTouches[0].clientX;
+  if (typeof x !== 'number') return null;
+  return Math.min(1, Math.max(0, (x - rect.left) / rect.width));
+}
+
+function seekToRatio(ratio) {
+  if (ratio == null) return;
+  const dur = audioDuration();
+  if (!audioEl || !(dur > 0)) return;
+  const cur = ratio * dur;
+  try { audioEl.currentTime = cur; } catch (e) {}
+  const pct = (ratio * 100).toFixed(2) + '%';
+  const fill = document.getElementById('audioFill');
+  const knob = document.getElementById('audioKnob');
+  const seek = document.getElementById('audioSeek');
+  const time = document.getElementById('audioTime');
+  if (fill) fill.style.width = pct;
+  if (knob) knob.style.left = pct;
+  if (seek) {
+    seek.setAttribute('aria-valuenow', String(Math.round(cur)));
+    seek.setAttribute('aria-valuetext', fmtTime(cur) + ' / ' + fmtTime(dur));
+  }
+  if (time) time.textContent = fmtTime(cur) + ' / ' + fmtTime(dur);
+}
+
+function bindSeekBar() {
+  const track = document.getElementById('audioSeek');
+  if (!track) return;
+  if (window.PointerEvent) {
+    track.addEventListener('pointerdown', ev => {
+      if (audioState.mode === 'tts') return;
+      seekDragging = true;
+      seekToRatio(seekRatioFromEvent(ev));
+      if (ev.preventDefault) ev.preventDefault();
+    });
+    document.addEventListener('pointermove', ev => { if (seekDragging) seekToRatio(seekRatioFromEvent(ev)); });
+    document.addEventListener('pointerup', () => { seekDragging = false; });
+    document.addEventListener('pointercancel', () => { seekDragging = false; });
+  } else {
+    track.addEventListener('click', ev => { if (audioState.mode !== 'tts') seekToRatio(seekRatioFromEvent(ev)); });
+    track.addEventListener('touchmove', ev => {
+      if (audioState.mode === 'tts') return;
+      seekDragging = true;
+      seekToRatio(seekRatioFromEvent(ev));
+      if (ev.preventDefault) ev.preventDefault();
+    });
+    track.addEventListener('touchend', () => { seekDragging = false; });
+  }
+  track.addEventListener('keydown', ev => {
+    if (audioState.mode === 'tts' || !audioEl) return;
+    const step = ev.key === 'ArrowRight' ? 5 : (ev.key === 'ArrowLeft' ? -5 : 0);
+    if (!step) return;
+    if (ev.preventDefault) ev.preventDefault();
+    const dur = audioDuration();
+    const cur = Math.min(dur, Math.max(0, (audioEl.currentTime || 0) + step));
+    try { audioEl.currentTime = cur; } catch (e) {}
+    seekToRatio(dur > 0 ? cur / dur : 0);
+  });
+}
+
+function markHeardIfFresh(id) {
+  if (!id || isHeard(id)) return;
+  markHeard(id);
+  renderList();
+}
+
+function bindAudioEvents() {
+  if (!audioEl) return;
+  audioEl.addEventListener('play', () => {
+    if (audioState.lmId) state.speakingId = audioState.lmId;
+    audioState.blocked = false;
+    const note = document.getElementById('ttsNote');
+    if (note && !audioState.fallbackNote) { note.hidden = true; note.textContent = ''; }
+    if (audioState.mode !== 'tts') setSpeakLabel('일시정지', true);
+    updatePlayerProgress();
+  });
+  audioEl.addEventListener('playing', () => {
+    if (audioState.mode === 'tts') return;
+    audioState.started = true;
+    clearLoadWatchdog();
+    markHeardIfFresh(audioState.lmId);   // 실제 재생이 시작된 시점에만 '들음' 도장
+    updateAudioToggleUI();
+  });
+  audioEl.addEventListener('pause', () => {
+    if (!state.speakingId || state.speakingId !== audioState.lmId) return;
+    if (audioEl.ended) return;
+    setSpeakLabel('계속 듣기', false);
+    updatePlayerProgress();
+  });
+  audioEl.addEventListener('ended', () => {
+    if (state.speakingId !== audioState.lmId) return;
+    const endedId = audioState.lmId;
+    state.speakingId = null;
+    audioState.started = false;
+    markHeardIfFresh(endedId);
+    setSpeakLabel('다시 듣기', false);
+    updatePlayerProgress();
+    onNarrationEnded(endedId);
+  });
+  audioEl.addEventListener('timeupdate', () => {
+    if (audioState.mode !== 'tts' && !audioState.started && audioEl.currentTime > 0) {
+      audioState.started = true;
+      markHeardIfFresh(audioState.lmId);
+      clearLoadWatchdog();
+    }
+    if (!seekDragging) updatePlayerProgress();
+  });
+  audioEl.addEventListener('loadedmetadata', () => updatePlayerProgress());
+  audioEl.addEventListener('durationchange', () => updatePlayerProgress());
+  audioEl.addEventListener('error', handleAudioError);
+}
+
+function finishTts(lmId) {
+  clearTtsTimers();
+  if (state.speakingId !== lmId) return;
+  audioState.ttsActive = false;
+  audioState.ttsPaused = false;
+  audioState.ttsStarted = false;
+  audioState.utter = null;
+  state.speakingId = null;
+  hidePlayer();
+  setSpeakLabel('해설 듣기', false);
+  updateAudioToggleUI();
+  onNarrationEnded(lmId);
+}
+
+function startTts(lm) {
+  const note = document.getElementById('ttsNote');
+  if (!hasTts()) {
+    if (note) { note.hidden = false; note.textContent = '이 기기에서는 음성 읽기를 사용할 수 없어요. 아래 텍스트 해설을 읽어 주세요.'; }
+    return;
+  }
+  clearLoadWatchdog();
+  clearTtsTimers();
+  try { if (audioEl) audioEl.pause(); } catch (e) {}
+  const attempt = ++playAttemptId;
+  audioState.attempt = attempt;
+  audioState.lmId = lm.id;
+  audioState.mode = 'tts';
+  audioState.url = '';
+  audioState.badge = '기기 TTS';
+  audioState.title = lm.name;
+  audioState.seconds = 0;
+  audioState.ttsActive = true;
+  audioState.ttsPaused = false;
+  audioState.ttsStarted = false;
+  audioState.blocked = false;
+  audioState.started = false;
+  audioState.fallbackNote = '';
+  state.speakingId = lm.id;
+
+  const utter = new SpeechSynthesisUtterance(lm.region + ' ' + lm.name + '. ' + lm.story);
+  utter.lang = 'ko-KR';
+  utter.rate = clampRate(state.rate);
+
+  const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+  const ko = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ko'));
+  if (ko) utter.voice = ko;
+  audioState.utter = utter;
+
+  const abortToText = (msg) => {
+    clearTtsTimers();
+    audioState.ttsActive = false;
+    audioState.ttsStarted = false;
+    audioState.ttsPaused = false;
+    audioState.utter = null;
+    if (state.speakingId === lm.id) state.speakingId = null;
+    hidePlayer();
+    setSpeakLabel('해설 듣기', false);
+    updateAudioToggleUI();
+    if (note) { note.hidden = false; note.textContent = msg; }
+  };
+
+  utter.onstart = () => {
+    if (attempt !== playAttemptId) return;
+    if (ttsStartTimer) { clearTimeout(ttsStartTimer); ttsStartTimer = null; }
+    audioState.ttsStarted = true;
+    // 실제로 읽기 시작했을 때만 '들음' 도장
+    if (!isHeard(lm.id)) { markHeard(lm.id); renderList(); }
+    updateAudioToggleUI();
+    // onend·onerror가 끝내 오지 않는 기기를 위한 종료 타임아웃
+    const estMs = Math.max(5000, Math.min(240000, utter.text.length * 220 + 5000));
+    ttsEndTimer = setTimeout(() => {
+      ttsEndTimer = null;
+      if (attempt !== playAttemptId) return;
+      finishTts(lm.id);
+    }, estMs);
+  };
+  utter.onend = () => {
+    if (attempt !== playAttemptId) return;
+    finishTts(lm.id);
+  };
+  utter.onerror = (ev) => {
+    if (attempt !== playAttemptId) return;
+    const code = ev && ev.error ? String(ev.error) : '';
+    if (code === 'interrupted' || code === 'canceled') return;   // stopSpeaking()이 취소시킨 경우
+    if (audioState.ttsStarted) { finishTts(lm.id); return; }
+    abortToText('기기 음성 재생을 시작하지 못했어요. 아래 텍스트 해설을 읽어 주세요.');
+  };
+
+  showPlayer('tts', { badge: '기기 TTS', title: lm.name });
+  setSpeakLabel('해설 멈추기', true);
+  updateAudioToggleUI();
+
+  try {
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utter);
+  } catch (e) {
+    abortToText('이 기기에서는 음성 읽기를 사용할 수 없어요. 아래 텍스트 해설을 읽어 주세요.');
+    return;
+  }
+
+  // 워치독: 1.5초 안에 onstart가 없으면(무음형 TTS) 멈추고 정직한 텍스트 안내로 복귀
+  ttsStartTimer = setTimeout(() => {
+    ttsStartTimer = null;
+    if (attempt !== playAttemptId) return;
+    if (audioState.ttsStarted || !audioState.ttsActive) return;
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+    abortToText('이 기기에서는 음성 읽기가 시작되지 않았어요. 아래 텍스트 해설을 읽어 주세요.');
+  }, TTS_START_TIMEOUT_MS);
+}
+
+function syncPlayerToPlace(lm) {
+  if (state.speakingId && state.speakingId !== lm.id) {
+    stopSpeaking();
+  }
+  if (state.speakingId === lm.id) return;
+  const note = document.getElementById('ttsNote');
+  if (note) { note.hidden = true; note.textContent = ''; }
+  const src = audioSourceFor(lm);
+  if (src) {
+    audioState.lmId = lm.id;
+    audioState.mode = src.mode;
+    audioState.url = src.url;
+    audioState.badge = src.badge;
+    audioState.title = src.title;
+    audioState.seconds = Number(src.seconds) || 0;
+    audioState.blocked = false;
+    audioState.fallbackNote = '';
+    if (audioEl && audioEl.getAttribute('data-src') === src.url) {
+      try { audioEl.currentTime = 0; } catch (e) {}
+    }
+    showPlayer(src.mode, src);
+    resetProgressUI(src.seconds);
+    setSpeakLabel('해설 듣기', false);
+    state.speakingId = null;
+    return;
+  }
+  audioState.lmId = null;
+  audioState.mode = null;
+  audioState.url = '';
+  hidePlayer();
+  setSpeakLabel('해설 듣기', false);
+  if (note) {
+    note.hidden = false;
+    note.textContent = hasTts()
+      ? '이 명소는 공식 녹음 파일이 없어 [해설 듣기]를 누르면 기기 음성(TTS)으로 읽어 드려요.'
+      : '이 명소는 공식 녹음 파일이 없어 텍스트 해설로 안내합니다.';
+  }
+}
+
+const state = {
+  selectedId: 'ieung',
+  filterRegion: '전국',
+  filterCat: '전체',
+  query: '',
+  limit: PAGE_SIZE,
+  autoSpeak: true,
+  radiusM: 1000,
+  rate: 1.0,
+  userLat: null,
+  userLng: null,
+  watchId: null,
+  simTimer: null,
+  simIndex: 0,
+  speakingId: null,
+  triggeredInSession: new Set(),
+  mode: 'family',
+  courseId: null,
+  quizPlaceId: null
+};
+
+const heardCache = new Map();
+function isHeard(id) {
+  if (heardCache.has(id)) return heardCache.get(id);
+  let v = false;
+  try { v = localStorage.getItem('rocent_heard_' + id) === '1'; } catch (e) {}
+  heardCache.set(id, v);
+  return v;
+}
+function markHeard(id) {
+  heardCache.set(id, true);
+  try { localStorage.setItem('rocent_heard_' + id, '1'); } catch (e) {}
+}
+function getHeardCount(list) {
+  return (list || ALL_PLACES).filter(l => isHeard(l.id)).length;
+}
+
+const quizCache = new Map();
+function isQuizSolved(id) {
+  if (quizCache.has(id)) return quizCache.get(id);
+  let v = false;
+  try { v = localStorage.getItem('rocent_quiz_' + id) === '1'; } catch (e) {}
+  quizCache.set(id, v);
+  return v;
+}
+function markQuiz(id) {
+  quizCache.set(id, true);
+  try { localStorage.setItem('rocent_quiz_' + id, '1'); } catch (e) {}
+}
+function isStamped(l) { return isHeard(l.id) || isQuizSolved(l.id); }
+
+function haversineMeters(lat1, lng1, lat2, lng2) {
+  const R = 6371000;
+  const toRad = d => d * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a = Math.sin(dLat / 2) ** 2 +
+            Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function fmtDist(m) {
+  if (m == null || Number.isNaN(m)) return '거리 대기';
+  if (m < 1000) return Math.round(m) + 'm';
+  return (m / 1000).toFixed(1) + 'km';
+}
+
+function getLandmark(id) {
+  return PLACE_BY_ID.get(id) || ALL_PLACES[0];
+}
+
+function getCourse(id) {
+  return COURSES.find(c => c.id === id) || null;
+}
+function getCoursePlaces() {
+  const c = getCourse(state.courseId);
+  if (!c) return [];
+  return c.stops.map(id => PLACE_BY_ID.get(id)).filter(Boolean);
+}
+function countCat(cat) {
+  return LANDMARKS.filter(l => l.cat === cat).length;
+}
+
+function searchTokens(q) {
+  return String(q || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
+}
+
+function matchesQuery(l, tokens) {
+  if (!tokens.length) return true;
+  const hay = (l.name + ' ' + l.region + ' ' + l.addr + ' ' + (l.theme || '') + ' ' + l.cat).toLowerCase();
+  return tokens.every(t => hay.indexOf(t) !== -1);
+}
+
+function getFiltered() {
+  const tokens = searchTokens(state.query);
+  let items;
+  if (state.courseId && !tokens.length) {
+    items = getCoursePlaces();
+  } else {
+    items = ALL_PLACES.filter(l => {
+      const regionOk = tokens.length ? true : (state.filterRegion === '전국' || l.region === state.filterRegion);
+      const catOk = state.filterCat === '전체' || l.cat === state.filterCat;
+      return regionOk && catOk && matchesQuery(l, tokens);
+    });
+  }
+  if (!state.courseId && state.userLat != null && state.userLng != null) {
+    items = items
+      .map(l => ({ l: l, d: haversineMeters(state.userLat, state.userLng, l.lat, l.lng) }))
+      .sort((a, b) => a.d - b.d)
+      .map(x => x.l);
+  }
+  return items;
+}
+
+function setStatus(mode, text) {
+  const dot = document.getElementById('statusDot');
+  dot.className = 'dot' + (mode ? ' ' + mode : '');
+  document.getElementById('statusText').textContent = text;
+}
+
+/* ---------- Hero copy & mode ---------- */
+function applyHeroCopy() {
+  const fam = state.mode !== 'pro';
+  const total = fmtNum(ALL_PLACES.length);
+  if (fam) {
+    document.getElementById('heroTitle').textContent = '이번 주말 드라이브, 차 안에서 듣는 우리 역사 선생님';
+    document.getElementById('heroLead').textContent = '이동하면서 역사 공부까지, 지나치는 곳마다 들려줘요';
+    document.getElementById('heroSub').textContent = '차 안에서 편하게 듣고 퀴즈로 익히는 전국 ' + total + '곳 길 위의 도슨트';
+  } else {
+    const riders = fmtNum(countCat('라이더 성지'));
+    const foods = fmtNum(countCat('맛집·카페'));
+    document.getElementById('heroTitle').textContent = '라이더·전문가를 위한 길 위의 도슨트';
+    document.getElementById('heroLead').textContent = '라이더 성지 ' + riders + '곳과 맛집·카페 ' + foods + '곳을 고대비 화면으로 한눈에';
+    document.getElementById('heroSub').textContent = '전문가용 확장 예정 · 와인딩·해안도로·휴식 포인트 큐레이션을 이어서 채워 갑니다';
+    document.getElementById('proNotice').textContent = '전문가용 확장 예정 · 지금은 라이더 성지 ' + riders + '곳과 맛집·카페 ' + foods + '곳을 먼저 담았어요. HUD 주행 모드와 주유·휴식 포인트는 이어서 추가됩니다.';
+  }
+}
+
+function setMode(mode) {
+  if (mode !== 'pro') mode = 'family';
+  state.mode = mode;
+  document.body.dataset.mode = mode;
+  try { sessionStorage.setItem('rocent_mode', mode); } catch (e) {}
+  const fam = mode === 'family';
+  document.querySelectorAll('.mode-tab').forEach(t =>
+    t.setAttribute('aria-selected', String(t.dataset.mode === mode))
+  );
+  applyHeroCopy();
+  document.getElementById('proNotice').hidden = fam;
+  document.getElementById('proPanel').hidden = fam;
+  document.getElementById('courseSection').hidden = !fam;
+  document.getElementById('passportSection').hidden = !fam;
+  document.getElementById('shareSection').hidden = !fam;
+  const lm = getLandmark(state.selectedId);
+  document.getElementById('quizCard').hidden = !fam || !!lm.odii;
+  updateProCards();
+}
+
+function updateProCards() {
+  const r = document.getElementById('proRider');
+  const f = document.getElementById('proFood');
+  if (r) r.setAttribute('aria-pressed', String(state.filterCat === '라이더 성지' && !state.courseId));
+  if (f) f.setAttribute('aria-pressed', String(state.filterCat === '맛집·카페' && !state.courseId));
+}
+
+/* ---------- Sign ---------- */
+/* 외부 지도 열기 링크 (API 키 불필요 — 일반 웹·모바일에서 그대로 열림) */
+function googleMapUrl(lm) {
+  if (lm.mapsUrl && /google\.com\/maps|maps\.google\.com/.test(lm.mapsUrl)) return lm.mapsUrl;
+  return 'https://www.google.com/maps/search/?api=1&query=' + lm.lat.toFixed(6) + ',' + lm.lng.toFixed(6);
+}
+function naverMapUrl(lm) {
+  return 'https://map.naver.com/p/search/' + encodeURIComponent(lm.name + (lm.addr ? ' ' + lm.addr : ''));
+}
+function kakaoMapUrl(lm) {
+  return 'https://map.kakao.com/link/map/' + encodeURIComponent(lm.name) + ',' + lm.lat.toFixed(6) + ',' + lm.lng.toFixed(6);
+}
+
+function updateActiveSign(lm, persist = false) {
+  state.selectedId = lm.id;
+  document.getElementById('activeRegion').textContent = lm.region;
+  document.getElementById('activeCat').textContent = lm.odii
+    ? ('오디 공식' + (lm.theme ? ' · ' + lm.theme : ''))
+    : (lm.partner ? (lm.cat + ' · 로컬 파트너') : lm.cat);
+  const storyLabel = document.getElementById('storyLabel');
+  if (storyLabel) storyLabel.textContent = lm.odii ? '오디 공식 안내' : '표지판 25초 해설';
+  document.getElementById('activeTitle').textContent = lm.name;
+  document.getElementById('activeAddr').textContent = lm.odii
+    ? (lm.addr + ' · ' + lm.lat.toFixed(5) + ', ' + lm.lng.toFixed(5))
+    : lm.addr;
+  document.getElementById('activeStory').textContent = lm.story;
+  document.getElementById('activeTip').textContent = lm.tip;
+
+  const shareBtn = document.getElementById('storyShareBtn');
+  if (shareBtn) shareBtn.hidden = false;
+
+  // 마지막으로 본 명소는 사용자가 직접 고를 때만 저장 (최초 로드·자동 갱신 시 저장값을 덮어쓰지 않음)
+  if (persist) {
+    try {
+      localStorage.setItem('rocent_last_place', JSON.stringify({
+        id: lm.id, name: lm.name, region: lm.region, addr: lm.addr,
+        cat: lm.cat, theme: lm.theme || '', lat: lm.lat, lng: lm.lng
+      }));
+    } catch (e) {}
+  }
+
+  if (state.userLat != null && state.userLng != null) {
+    const d = haversineMeters(state.userLat, state.userLng, lm.lat, lm.lng);
+    document.getElementById('activeDist').textContent = fmtDist(d);
+  } else {
+    document.getElementById('activeDist').textContent = state.simTimer ? '주행 감지' : '미리보기';
+  }
+
+  document.getElementById('mapLabel').textContent = lm.region + ' · ' + lm.name;
+  const coordsEl = document.getElementById('mapCoords');
+  if (coordsEl) coordsEl.textContent = lm.lat.toFixed(5) + ', ' + lm.lng.toFixed(5);
+  const gLink = document.getElementById('mapGoogle');
+  if (gLink) gLink.href = googleMapUrl(lm);
+  const nLink = document.getElementById('mapNaver');
+  if (nLink) nLink.href = naverMapUrl(lm);
+  const kLink = document.getElementById('mapKakao');
+  if (kLink) kLink.href = kakaoMapUrl(lm);
+
+  renderQuiz(lm);
+  updateCourseStopState();
+  renderList();
+  syncPlayerToPlace(lm);
+}
+
+function fmtNum(n) {
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+function updateBadges(filtered) {
+  const total = ALL_PLACES.length;
+  const totalHeard = getHeardCount(ALL_PLACES);
+  document.getElementById('progressBadge').textContent = '전국 ' + totalHeard + '/' + fmtNum(total);
+  const stars = LANDMARKS.filter(l => isQuizSolved(l.id)).length;
+  const starBadge = document.getElementById('starBadge');
+  if (starBadge) starBadge.textContent = '★ ' + fmtNum(stars);
+  const footCount = document.getElementById('footCount');
+  if (footCount) footCount.textContent = fmtNum(total);
+  const odiiCount = document.getElementById('odiiCount');
+  if (odiiCount) odiiCount.textContent = fmtNum(ODII_PLACES.length);
+  const items = filtered || getFiltered();
+  const q = state.query.trim();
+  const course = getCourse(state.courseId);
+  let heading;
+  if (q) heading = '검색 “' + q + '” · ' + fmtNum(items.length) + '곳';
+  else if (course) heading = course.title + ' 코스 · ' + items.length + '곳';
+  else heading = state.filterRegion + ' 표지판 ' + fmtNum(items.length) + '곳';
+  document.getElementById('listHeading').textContent = heading;
+  document.getElementById('heardSummary').textContent = getHeardCount(items) + '곳 청취 완료';
+}
+
+/* ---------- Passport ---------- */
+function renderPassportGrid() {
+  const grid = document.getElementById('passportGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  for (const r of REGIONS) {
+    const list = LANDMARKS.filter(l => l.region === r);
+    const total = list.length;
+    const stamped = list.filter(isStamped).length;
+    const stars = list.filter(l => isQuizSolved(l.id)).length;
+    const pct = total ? Math.round(stamped * 100 / total) : 0;
+    const full = total > 0 && stamped >= total;
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'passport-card' + (full ? ' complete' : '');
+    card.dataset.region = r;
+    card.setAttribute('aria-current', String(!state.courseId && state.filterRegion === r));
+    card.setAttribute('aria-label', r + ' ' + total + '곳 중 ' + stamped + '곳 수집' + (full ? ', 완주' : ''));
+    card.innerHTML =
+      '<div class="passport-top"><strong>' + escapeHtml(r) + '</strong><span class="passport-count">' + stamped + '/' + total + '</span></div>' +
+      '<div class="passport-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + stamped + '"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="passport-foot">' +
+        (stamped > 0
+          ? '<span class="seal' + (full ? ' complete' : '') + '">' + escapeHtml(REGION_SHORT[r] || r) + '</span>'
+          : '<span class="seal empty">빈 도장</span>') +
+        '<span class="passport-stars">★ ' + stars + '</span>' +
+      '</div>';
+    card.addEventListener('click', () => {
+      if (state.query) {
+        state.query = '';
+        const si = document.getElementById('searchInput');
+        if (si) si.value = '';
+        const sc = document.getElementById('searchClear');
+        if (sc) sc.hidden = true;
+      }
+      if (state.courseId) { state.courseId = null; updateCourseUI(); }
+      setRegion(r);
+      const firstCurated = LANDMARKS.find(l => l.region === r);
+      const first = firstCurated || ALL_PLACES.find(l => l.region === r);
+      if (first) updateActiveSign(first, true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    grid.appendChild(card);
+  }
+  updateQuizSummary();
+}
+
+function updateQuizSummary() {
+  const el = document.getElementById('quizSummary');
+  if (!el) return;
+  const stars = LANDMARKS.filter(l => isQuizSolved(l.id)).length;
+  const stamped = LANDMARKS.filter(isStamped).length;
+  el.textContent = '별 스탬프 ' + fmtNum(stars) + '개 · 여권 도장 ' + fmtNum(stamped) + '/' + fmtNum(LANDMARKS.length);
+}
+
+/* ---------- Learning courses ---------- */
+function renderCourseStrip() {
+  const strip = document.getElementById('courseStrip');
+  if (!strip) return;
+  strip.innerHTML = '';
+  for (const c of COURSES) {
+    const places = c.stops.map(id => PLACE_BY_ID.get(id)).filter(Boolean);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'course-card';
+    btn.dataset.course = c.id;
+    btn.setAttribute('aria-pressed', String(state.courseId === c.id));
+    const dots = places.map(() => '<i></i>').join('');
+    const firstShort = places.length ? places[0].name.replace(/\s*\(.*\)\s*$/, '') : '';
+    btn.innerHTML =
+      '<span class="course-card-sub">' + escapeHtml(c.sub) + '</span>' +
+      '<strong class="course-card-title">' + escapeHtml(c.title) + '</strong>' +
+      '<span class="course-route" aria-hidden="true">' + dots + '</span>' +
+      '<span class="course-card-meta">' + places.length + '곳 · ' + escapeHtml(firstShort) + '부터</span>';
+    btn.addEventListener('click', () => toggleCourse(c.id));
+    strip.appendChild(btn);
+  }
+}
+
+function toggleCourse(id) {
+  if (state.courseId === id) { exitCourse(); return; }
+  const c = getCourse(id);
+  if (!c) return;
+  state.courseId = id;
+  state.query = '';
+  searchInput.value = '';
+  searchClear.hidden = true;
+  state.filterRegion = '전국';
+  state.filterCat = '전체';
+  state.simIndex = 0;
+  state.limit = PAGE_SIZE;
+  document.querySelectorAll('.region-chip').forEach(ch =>
+    ch.setAttribute('aria-pressed', String(ch.dataset.region === '전국'))
+  );
+  document.querySelectorAll('.cat-chip').forEach(ch =>
+    ch.setAttribute('aria-pressed', String(ch.dataset.cat === '전체'))
+  );
+  const stops = getCoursePlaces();
+  if (stops[0]) updateActiveSign(stops[0], true);
+  updateCourseUI();
+  const box = document.getElementById('landmarkList');
+  if (box) box.scrollTop = 0;
+  setStatus('', '「' + c.title + '」 학습 코스를 시작해요 · [가상 주행 테스트]를 누르면 코스 순서대로 안내해요.');
+}
+
+function exitCourse() {
+  if (!state.courseId) return;
+  state.courseId = null;
+  state.simIndex = 0;
+  state.limit = PAGE_SIZE;
+  updateCourseUI();
+  renderList();
+}
+
+function updateCourseUI() {
+  const strip = document.getElementById('courseStrip');
+  if (strip) Array.from(strip.children).forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.course === state.courseId))
+  );
+  const banner = document.getElementById('courseBanner');
+  if (!banner) return;
+  const c = getCourse(state.courseId);
+  if (!c) { banner.hidden = true; return; }
+  banner.hidden = false;
+  document.getElementById('courseBannerTitle').textContent = c.title;
+  document.getElementById('courseBannerSub').textContent = c.sub + ' · ' + c.stops.length + '곳';
+  const stopsBox = document.getElementById('courseStops');
+  stopsBox.innerHTML = '';
+  getCoursePlaces().forEach((p, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'course-stop' + (p.id === state.selectedId ? ' active' : '');
+    b.dataset.placeId = p.id;
+    b.setAttribute('aria-current', p.id === state.selectedId ? 'true' : 'false');
+    b.innerHTML = '<span class="course-stop-num">' + (i + 1) + '</span>' + escapeHtml(p.name);
+    b.addEventListener('click', () => {
+      updateActiveSign(p, true);
+      if (state.autoSpeak) speakLandmark(p);
+    });
+    stopsBox.appendChild(b);
+  });
+  updateProCards();
+}
+
+function updateCourseStopState() {
+  const stopsBox = document.getElementById('courseStops');
+  if (!stopsBox || !state.courseId) return;
+  Array.from(stopsBox.children).forEach(b => {
+    const on = b.dataset.placeId === state.selectedId;
+    b.className = 'course-stop' + (on ? ' active' : '');
+    b.setAttribute('aria-current', on ? 'true' : 'false');
+  });
+}
+
+/* ---------- Quiz ---------- */
+function quizHash(s) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return h;
+}
+
+function getQuiz(lm) {
+  if (QUIZ_BANK[lm.id]) return QUIZ_BANK[lm.id];
+  const others = REGIONS.filter(r => r !== lm.region);
+  const start = quizHash(lm.id) % others.length;
+  const wrongs = [];
+  for (let i = 0; i < 3; i++) wrongs.push(others[(start + i) % others.length]);
+  const pos = quizHash(lm.id + 'p') % 4;
+  const opts = wrongs.slice();
+  opts.splice(pos, 0, lm.region);
+  return {
+    q: '「' + lm.name + '」이 속한 권역은 어디일까요?',
+    options: opts,
+    answer: lm.region,
+    why: lm.region + ' · ' + lm.addr + ' 에 있어요.'
+  };
+}
+
+function renderQuiz(lm) {
+  const card = document.getElementById('quizCard');
+  if (!card) return;
+  const show = state.mode === 'family' && !lm.odii;
+  card.hidden = !show;
+  if (!show) return;
+  const quiz = getQuiz(lm);
+  const solved = isQuizSolved(lm.id);
+  state.quizPlaceId = lm.id;
+  const body = document.getElementById('quizBody');
+  const toggle = document.getElementById('quizToggle');
+  body.hidden = true;
+  toggle.setAttribute('aria-expanded', 'false');
+  document.getElementById('quizToggleState').textContent = solved ? '별 스탬프 완료 · 다시 보기' : '탭해서 열기';
+  document.getElementById('quizQuestion').textContent = quiz.q;
+  const fb = document.getElementById('quizFeedback');
+  fb.textContent = solved ? '이미 별 스탬프를 받은 명소예요. 문제와 해설을 다시 볼 수 있어요.' : '';
+  fb.className = 'quiz-feedback' + (solved ? ' done' : '');
+  const star = document.getElementById('quizStar');
+  star.hidden = true;
+  star.className = 'quiz-star';
+  const box = document.getElementById('quizOptions');
+  box.innerHTML = '';
+  quiz.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'quiz-opt' + (solved && opt === quiz.answer ? ' correct' : '');
+    btn.dataset.option = opt;
+    if (solved) btn.disabled = true;
+    btn.innerHTML = '<span class="quiz-opt-idx">' + 'ABCD'.charAt(i) + '</span><span>' + escapeHtml(opt) + '</span>';
+    btn.addEventListener('click', () => onQuizAnswer(btn, opt, quiz, lm));
+    box.appendChild(btn);
+  });
+}
+
+function onQuizAnswer(btn, opt, quiz, lm) {
+  const fb = document.getElementById('quizFeedback');
+  const box = document.getElementById('quizOptions');
+  if (opt === quiz.answer) {
+    Array.from(box.children).forEach(c => {
+      c.disabled = true;
+      if (c.dataset.option === quiz.answer && c.className.indexOf('correct') === -1) c.className += ' correct';
+    });
+    const fresh = !isQuizSolved(lm.id);
+    if (fresh) markQuiz(lm.id);
+    const star = document.getElementById('quizStar');
+    if (star) {
+      star.hidden = false;
+      star.className = 'quiz-star pop';
+    }
+    fb.textContent = '정답이에요! ' + quiz.why + (fresh ? ' 별 스탬프 +1을 받았어요.' : '');
+    fb.className = 'quiz-feedback correct';
+    document.getElementById('quizToggleState').textContent = '별 스탬프 완료 · 다시 보기';
+    updateBadges();
+    renderPassportGrid();
+  } else {
+    if (btn.className.indexOf('wrong') === -1) btn.className += ' wrong';
+    btn.disabled = true;
+    fb.textContent = '아쉬워요! 다른 보기를 다시 골라 보세요.';
+    fb.className = 'quiz-feedback wrong';
+  }
+}
+
+function toggleQuizOpen() {
+  const body = document.getElementById('quizBody');
+  const toggle = document.getElementById('quizToggle');
+  const open = body.hidden;
+  body.hidden = !open;
+  toggle.setAttribute('aria-expanded', String(open));
+}
+
+/* ---------- List ---------- */
+function setRegion(r) {
+  state.filterRegion = r;
+  state.simIndex = 0;
+  state.limit = PAGE_SIZE;
+  document.querySelectorAll('.region-chip').forEach(c =>
+    c.setAttribute('aria-pressed', String(c.dataset.region === r))
+  );
+  renderList();
+  const box = document.getElementById('landmarkList');
+  if (box) box.scrollTop = 0;
+}
+
+function setCategory(cat) {
+  if (state.courseId) { state.courseId = null; updateCourseUI(); }
+  state.filterCat = cat;
+  state.simIndex = 0;
+  state.limit = PAGE_SIZE;
+  document.querySelectorAll('.cat-chip').forEach(c =>
+    c.setAttribute('aria-pressed', String(c.dataset.cat === cat))
+  );
+  renderList();
+  const box = document.getElementById('landmarkList');
+  if (box) box.scrollTop = 0;
+}
+
+function renderList() {
+  const box = document.getElementById('landmarkList');
+  const items = getFiltered();
+  const prevScroll = box.scrollTop;
+  const coursePlaces = state.courseId ? getCoursePlaces() : null;
+
+  box.innerHTML = '';
+  if (items.length === 0) {
+    const empty = document.createElement('div');
+    empty.style.cssText = 'padding:18px;text-align:center;color:var(--ink-muted);font-size:13px;';
+    empty.textContent = '이 조건에 맞는 표지판이 없습니다. 검색어나 권역·분류를 바꿔 보세요.';
+    box.appendChild(empty);
+  } else {
+    const shown = items.slice(0, state.limit);
+    for (const lm of shown) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'item' + (lm.id === state.selectedId ? ' selected' : '');
+      const dist = (state.userLat != null && state.userLng != null)
+        ? fmtDist(haversineMeters(state.userLat, state.userLng, lm.lat, lm.lng))
+        : '';
+      const heard = isHeard(lm.id);
+      const sub = lm.odii
+        ? (lm.region + ' · 오디 공식' + (lm.theme ? ' · ' + lm.theme : '') + ' · ' + lm.addr)
+        : (lm.region + ' · ' + lm.cat + ' · ' + lm.addr);
+      const stopIdx = coursePlaces ? coursePlaces.findIndex(p => p.id === lm.id) : -1;
+
+      btn.innerHTML =
+        '<div class="item-left">' +
+          '<div class="item-title">' +
+            (stopIdx >= 0 ? '<span class="item-stop">' + (stopIdx + 1) + '</span>' : '') +
+            '<span>' + escapeHtml(lm.name) + '</span>' +
+          '</div>' +
+          '<div class="item-sub">' + escapeHtml(sub) + '</div>' +
+        '</div>' +
+        '<div class="item-right">' +
+          (heard ? '<span class="heard-mark">들음</span>' : '') +
+          (dist ? '<span class="item-dist">' + dist + '</span>' : '') +
+        '</div>';
+
+      btn.addEventListener('click', () => {
+        updateActiveSign(lm, true);
+        if (state.autoSpeak) speakLandmark(lm);
+      });
+      box.appendChild(btn);
+    }
+    if (items.length > shown.length) {
+      const remain = items.length - shown.length;
+      const more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'more-btn';
+      more.textContent = '더 보기 (+' + Math.min(PAGE_SIZE, remain) + ') · 남은 ' + fmtNum(remain) + '곳';
+      more.addEventListener('click', () => {
+        state.limit += PAGE_SIZE;
+        renderList();
+      });
+      box.appendChild(more);
+    }
+  }
+  box.scrollTop = prevScroll;
+  updateBadges(items);
+  renderPassportGrid();
+  updateProCards();
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+
+/* ---------- Speech: ① 오디 성우 CDN 스트리밍 → ② 내장 AI 음성 → ③ 기기 TTS → ④ 텍스트 해설 ---------- */
+function speakLandmark(lm) {
+  const note = document.getElementById('ttsNote');
+  if (autoOn) markDrivePlayed(lm.id);
+
+  stopSpeaking();
+  if (note) { note.hidden = true; note.textContent = ''; }
+
+  const src = audioSourceFor(lm);
+  if (src && audioEl) { playAudioSource(lm, src); return; }
+
+  if (hasTts()) {
+    if (note) {
+      note.hidden = false;
+      note.textContent = '이 명소는 공식 녹음 파일이 없어 기기 음성(TTS)으로 읽어 드려요. 소리가 들리지 않으면 아래 텍스트 해설을 읽어 주세요.';
+    }
+    startTts(lm);
+    return;
+  }
+
+  setSpeakLabel('해설 듣기', false);
+  if (note) {
+    note.hidden = false;
+    note.textContent = '이 명소는 공식 녹음 파일이 없어 텍스트 해설로 안내합니다.';
+  }
+}
+
+/* ---------- v5.2 자동재생 주행 모드 (핸즈프리) ---------- */
+const DRIVE_COOLDOWN_MS = 10 * 60 * 1000;
+const SILENT_WAV_URI = 'data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YaAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+let driveUnlocked = false;       // 숨은 무음 WAV 재생으로 <audio> 자동재생 권한이 열렸는지
+let autoOn = false;              // 주행 모드(자동 음성) 켜짐 여부
+let driveWakeLock = null;        // 화면 꺼짐 방지 Wake Lock 센티널
+let driveUnlockCtx = null;       // AudioContext 언락용
+let driveZone = new Set();       // 직전 GPS 측정에서 반경 안에 있던 명소 id
+const sessionPlayed = new Map(); // id -> timestamp(ms), 10분 쿨다운 (메모리 전용)
+
+function fmtRadius(m) {
+  return m >= 1000 ? (m / 1000) + 'km' : m + 'm';
+}
+
+function canDrivePlay(id) {
+  const t = sessionPlayed.get(id);
+  if (t == null) return true;
+  return (Date.now() - t) >= DRIVE_COOLDOWN_MS;
+}
+
+function markDrivePlayed(id) {
+  sessionPlayed.set(id, Date.now());
+}
+
+function setAutoSpeak(on) {
+  state.autoSpeak = !!on;
+  const b = document.getElementById('autoSpeakBtn');
+  if (b) b.setAttribute('aria-pressed', String(state.autoSpeak));
+  const s = document.getElementById('autoSpeakState');
+  if (s) s.textContent = state.autoSpeak ? 'ON' : 'OFF';
+}
+
+function setDriveUI(on) {
+  const btn = document.getElementById('driveBtn');
+  const live = document.getElementById('driveLive');
+  const end = document.getElementById('driveEndBtn');
+  const note = document.getElementById('driveNote');
+  const qb = document.getElementById('quickBar');
+  if (btn) btn.hidden = on;
+  if (qb) qb.setAttribute('data-driving', on ? 'true' : 'false');
+  if (note) note.hidden = on;
+  if (live) live.hidden = !on;
+  if (end) end.hidden = !on;
+  const bar = document.getElementById('driveBar');
+  if (bar) bar.setAttribute('data-driving', on ? 'true' : 'false');
+}
+
+/* 사용자 탭(제스처) 안에서 1회 실행: 숨은 무음 WAV + AudioContext로 <audio> 자동재생 잠금 해제 */
+function unlockAudio() {
+  if (driveUnlocked) return Promise.resolve(true);
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) {
+      if (!driveUnlockCtx) driveUnlockCtx = new AC();
+      if (driveUnlockCtx.state === 'suspended' && driveUnlockCtx.resume) {
+        const rp = driveUnlockCtx.resume();
+        if (rp && typeof rp.catch === 'function') rp.catch(() => {});
+      }
+    }
+  } catch (e) {}
+  const uel = document.getElementById('unlockAudioEl');
+  if (!uel) return Promise.resolve(false);
+  let pr = null;
+  let threw = false;
+  try {
+    if (uel.getAttribute('data-ready') !== '1') {
+      uel.setAttribute('src', SILENT_WAV_URI);
+      uel.setAttribute('data-ready', '1');
+      if (typeof uel.load === 'function') { try { uel.load(); } catch (e) {} }
+    }
+    try { uel.muted = false; uel.volume = 1; } catch (e) {}
+    pr = uel.play();
+  } catch (e) { threw = true; }
+  if (pr && typeof pr.then === 'function') {
+    return pr.then(
+      () => { driveUnlocked = true; return true; },
+      () => { return false; }
+    );
+  }
+  if (!threw) { driveUnlocked = true; return Promise.resolve(true); }
+  return Promise.resolve(false);
+}
+
+function requestDriveWakeLock() {
+  try {
+    if (!navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') return;
+    const rp = navigator.wakeLock.request('screen');
+    if (rp && typeof rp.then === 'function') {
+      rp.then(sentinel => {
+        if (!autoOn) {
+          try { if (sentinel && sentinel.release) sentinel.release(); } catch (e) {}
+          return;
+        }
+        driveWakeLock = sentinel || null;
+        if (driveWakeLock && typeof driveWakeLock.addEventListener === 'function') {
+          try {
+            driveWakeLock.addEventListener('release', () => {
+              if (driveWakeLock === sentinel) driveWakeLock = null;
+            });
+          } catch (e) {}
+        }
+      }).catch(() => {});
+    }
+  } catch (e) {}
+}
+
+function releaseDriveWakeLock() {
+  const wl = driveWakeLock;
+  driveWakeLock = null;
+  if (wl && typeof wl.release === 'function') {
+    try {
+      const rp = wl.release();
+      if (rp && typeof rp.catch === 'function') rp.catch(() => {});
+    } catch (e) {}
+  }
+}
+
+function isNarrationActive() {
+  if (state.speakingId == null) return false;
+  if (audioState.blocked) return false;
+  if (audioState.mode === 'tts') return !!audioState.ttsActive;
+  if (audioEl && audioEl.ended) return false;
+  return true;
+}
+
+function findNearestPlace(lat, lng) {
+  let place = null;
+  let dist = Infinity;
+  for (const lm of ALL_PLACES) {
+    const d = haversineMeters(lat, lng, lm.lat, lm.lng);
+    if (d < dist) { dist = d; place = lm; }
+  }
+  return { place: place, dist: dist };
+}
+
+function computeDriveZone(lat, lng) {
+  const zone = new Set();
+  for (const lm of ALL_PLACES) {
+    if (haversineMeters(lat, lng, lm.lat, lm.lng) <= state.radiusM) zone.add(lm.id);
+  }
+  return zone;
+}
+
+function pickDriveTarget(lat, lng, opts) {
+  const o = opts || {};
+  const onlyIds = o.onlyIds || null;
+  let best = null;
+  let bestD = Infinity;
+  for (const lm of ALL_PLACES) {
+    if (onlyIds && !onlyIds.has(lm.id)) continue;
+    if (o.excludeId && lm.id === o.excludeId) continue;
+    if (o.excludeName && normAudioTitle(lm.name) === o.excludeName) continue;
+    if (!canDrivePlay(lm.id)) continue;
+    const d = haversineMeters(lat, lng, lm.lat, lm.lng);
+    if (d > state.radiusM) continue;
+    if (d < bestD) { bestD = d; best = lm; }
+  }
+  return best ? { place: best, dist: bestD } : null;
+}
+
+function playDrivePlace(lm, dist) {
+  markDrivePlayed(lm.id);
+  updateActiveSign(lm, true);
+  setStatus('live', '주행 자동 안내 · [' + lm.region + '] ' + lm.name + ' 반경 진입 (' + fmtDist(dist) + ')');
+  if (state.autoSpeak) speakLandmark(lm);
+}
+
+function evaluateDriveAtPosition() {
+  if (!autoOn || state.simTimer) return;
+  if (state.userLat == null || state.userLng == null) return;
+  const near = findNearestPlace(state.userLat, state.userLng);
+  const nearest = near.place;
+  const nearestD = near.dist;
+  if (!nearest) return;
+
+  const zone = computeDriveZone(state.userLat, state.userLng);
+  const newlyEntered = new Set();
+  for (const id of zone) { if (!driveZone.has(id)) newlyEntered.add(id); }
+  driveZone = zone;
+
+  if (isNarrationActive()) {
+    // 재생 중에도 반경에 새로 들어온 미재생 명소가 있으면 그 명소로 곧바로 전환
+    const next = newlyEntered.size ? pickDriveTarget(state.userLat, state.userLng, { onlyIds: newlyEntered }) : null;
+    if (next) { playDrivePlace(next.place, next.dist); return; }
+    const cur = getLandmark(state.speakingId);
+    setStatus('live', '주행 중 · ' + cur.name + ' 해설 재생 중 (' + fmtDist(nearestD) + ' 거리 명소)');
+    return;
+  }
+
+  if (nearestD <= state.radiusM) {
+    const target = pickDriveTarget(state.userLat, state.userLng, null);
+    if (target) { playDrivePlace(target.place, target.dist); return; }
+    setStatus('live', '주행 중 · 근처 명소 안내 완료 (' + nearest.name + ', ' + fmtDist(nearestD) + '). 10분 뒤 다시 지나가면 또 들려드려요.');
+    return;
+  }
+
+  setStatus('live', '주행 중 · 반경 ' + fmtRadius(state.radiusM) + ' 밖 · 가장 가까운 명소: ' + nearest.region + ' ' + nearest.name + ' (' + fmtDist(nearestD) + ')');
+}
+
+/* 해설이 끝났을 때: 근처에 아직 재생하지 않은 명소가 있으면 이어서 자동 안내 */
+function onNarrationEnded(finishedId) {
+  if (!autoOn || state.simTimer) return;
+  if (state.watchId == null) return;
+  if (state.userLat == null || state.userLng == null) return;
+  if (isNarrationActive()) return;
+  const finished = finishedId ? PLACE_BY_ID.get(finishedId) : null;
+  const opts = { excludeId: finishedId || null, excludeName: finished ? normAudioTitle(finished.name) : null };
+  const target = pickDriveTarget(state.userLat, state.userLng, opts);
+  if (target) {
+    playDrivePlace(target.place, target.dist);
+  } else {
+    setStatus('live', '주행 중 · 근처에 이어 들을 명소가 없어요. 이동하면 가까운 명소를 자동으로 안내해요.');
+  }
+}
+
+function startDrive() {
+  if (autoOn) return;
+  // 반드시 클릭(사용자 제스처) 안에서 호출: 숨은 무음 WAV로 오디오 잠금 해제
+  const unlockP = unlockAudio();
+  autoOn = true;
+  setAutoSpeak(true);
+  stopSim();
+  stopSpeaking();
+  driveZone = new Set();
+  setDriveUI(true);
+  requestDriveWakeLock();
+  if (navigator.geolocation) {
+    setStatus('live', '주행 모드 시작 · 위치 권한을 확인하고 있어요…');
+    beginGpsWatch();
+  } else {
+    setStatus('', '주행 모드 · 이 환경에서는 GPS 위치 기능을 사용할 수 없어요.');
+  }
+  if (state.userLat != null && state.userLng != null) evaluateDriveAtPosition();
+  if (unlockP && typeof unlockP.then === 'function') {
+    unlockP.then(ok => {
+      if (!autoOn) return;
+      if (!ok) setStatus('live', '주행 모드 · 소리 자동재생 권한을 받지 못했어요. [해설 듣기] 버튼을 한 번 누르면 소리가 재생돼요.');
+    });
+  }
+}
+
+function endDrive(showStatus) {
+  const wasOn = autoOn;
+  autoOn = false;
+  driveUnlocked = false;
+  driveZone = new Set();
+  stopGps();
+  releaseDriveWakeLock();
+  stopSpeaking();
+  setDriveUI(false);
+  if (wasOn && showStatus !== false) setStatus('', '주행 모드를 종료했습니다.');
+}
+
+/* ---------- GPS & simulation ---------- */
+function onPosition(pos) {
+  state.userLat = pos.coords.latitude;
+  state.userLng = pos.coords.longitude;
+  const near = findNearestPlace(state.userLat, state.userLng);
+  const nearest = near.place;
+  const nearestD = near.dist;
+
+  if (nearest) {
+    const current = getLandmark(state.selectedId);
+    const curD = haversineMeters(state.userLat, state.userLng, current.lat, current.lng);
+    document.getElementById('activeDist').textContent = fmtDist(curD);
+    renderList();
+
+    if (autoOn) { evaluateDriveAtPosition(); return; }
+
+    setStatus('live', 'GPS 수신 중 · 가장 가까운 명소: ' + nearest.region + ' ' + nearest.name + ' (' + fmtDist(nearestD) + ')');
+
+    if (nearestD <= state.radiusM && !state.triggeredInSession.has(nearest.id)) {
+      state.triggeredInSession.add(nearest.id);
+      updateActiveSign(nearest, true);
+      if (state.autoSpeak) speakLandmark(nearest);
+    }
+  }
+}
+
+function stopGps() {
+  if (state.watchId != null && navigator.geolocation) {
+    navigator.geolocation.clearWatch(state.watchId);
+  }
+  state.watchId = null;
+  const b = document.getElementById('gpsBtn');
+  b.classList.remove('warn');
+  b.classList.add('primary');
+  document.getElementById('gpsBtnLabel').textContent = '내 위치 추적';
+}
+
+function beginGpsWatch() {
+  if (!navigator.geolocation) return false;
+  if (state.watchId != null) {
+    try { navigator.geolocation.clearWatch(state.watchId); } catch (e) {}
+    state.watchId = null;
+  }
+  state.triggeredInSession.clear();
+  try {
+    state.watchId = navigator.geolocation.watchPosition(
+      onPosition,
+      err => {
+        const msg = (err && err.message) || '권한 거부';
+        if (autoOn) {
+          endDrive(false);
+          setStatus('live', '주행 모드 · 위치를 가져오지 못했습니다 (' + msg + '). 위치 권한을 확인해 주세요.');
+        } else {
+          stopGps();
+          setStatus('', '위치를 가져오지 못했습니다 (' + msg + ').');
+        }
+      },
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+    );
+  } catch (e) {
+    state.watchId = null;
+    return false;
+  }
+  const b = document.getElementById('gpsBtn');
+  if (b) {
+    b.classList.remove('primary');
+    b.classList.add('warn');
+  }
+  const lbl = document.getElementById('gpsBtnLabel');
+  if (lbl) lbl.textContent = '위치 추적 중지';
+  return true;
+}
+
+function toggleGps() {
+  if (state.watchId != null) {
+    if (autoOn) { endDrive(); return; }
+    stopGps();
+    setStatus('', '위치 추적을 중지했습니다.');
+    return;
+  }
+  stopSim();
+  if (!navigator.geolocation) {
+    setStatus('', '이 환경에서는 GPS 위치 기능을 사용할 수 없습니다.');
+    return;
+  }
+  unlockAudio(); // 탭 제스처로 위치 추적 자동 해설도 소리가 나도록 미리 권한 해제
+  setStatus('live', '위치 권한을 확인하고 있어요…');
+  beginGpsWatch();
+}
+
+function stopSim() {
+  if (state.simTimer) { clearInterval(state.simTimer); state.simTimer = null; }
+  document.getElementById('simBtn').classList.remove('active-sim');
+  document.getElementById('simBtnLabel').textContent = '가상 주행 테스트';
+}
+
+function runSimStep() {
+  const pool = getFiltered();
+  const list = pool.length ? pool : ALL_PLACES;
+  const lm = list[state.simIndex % list.length];
+  state.simIndex = (state.simIndex + 1) % list.length;
+  state.userLat = null;
+  state.userLng = null;
+  updateActiveSign(lm, true);
+  setStatus('sim', '가상 주행 중 · [' + lm.region + '] "' + lm.name + '" 표지판 통과 감지!');
+  if (state.autoSpeak) speakLandmark(lm);
+}
+
+function toggleSim() {
+  if (state.simTimer) {
+    stopSim();
+    stopSpeaking();
+    setStatus('', '가상 주행을 멈췄습니다.');
+    return;
+  }
+  if (autoOn) endDrive(false);
+  stopGps();
+  // 탭 제스처 안에서 미리 잠금 해제 → 12초마다 넘어가는 명소도 실제 소리로 자동 재생
+  const unlockP = unlockAudio();
+  document.getElementById('simBtn').classList.add('active-sim');
+  document.getElementById('simBtnLabel').textContent = '가상 주행 중지';
+  runSimStep();
+  state.simTimer = setInterval(runSimStep, 12000);
+  if (unlockP && typeof unlockP.then === 'function') {
+    unlockP.then(ok => {
+      if (!ok && state.simTimer) setStatus('sim', '가상 주행 중 · 소리 자동재생 권한을 받지 못했어요. [해설 듣기] 버튼을 한 번 누르면 소리가 재생돼요.');
+    });
+  }
+}
+
+/* ---------- Share / copy ---------- */
+let toastTimer = null;
+function showToast(msg) {
+  const toast = document.getElementById('copyToast');
+  toast.textContent = msg;
+  toast.hidden = false;
+  toast.className = 'toast';
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.hidden = true; }, 2600);
+}
+
+function fallbackCopy(text) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+/* 한 줄 공유: navigator.share 우선, 안 되면 클립보드 복사 폴백 */
+function shareApp() {
+  const url = String(location.href || '').split('#')[0];
+  const title = '로슨트 — 길위의 도슨트';
+  const text = '주행 중 지나치는 전국 2,354곳 명소를 차 안에서 들려주는 길 위의 도슨트, 로슨트. 한번 켜 두고 드라이브해 보세요!';
+  if (navigator.share) {
+    try {
+      const r = navigator.share({ title: title, text: text, url: url });
+      if (r && typeof r.catch === 'function') r.catch(() => {});
+      return;
+    } catch (e) {}
+  }
+  const full = text + ' ' + url;
+  copyText(full, '링크가 복사됐어요! 카톡에 붙여 넣어 보세요', '복사가 어려워요. 주소창의 링크를 복사해 주세요.');
+}
+
+function sharePlace(lm) {
+  if (!lm) return;
+  const url = String(location.href || '').split('#')[0];
+  const title = '로슨트 · ' + lm.name;
+  const text = '[' + lm.name + '] ' + lm.story;
+  if (navigator.share) {
+    try {
+      const r = navigator.share({ title: title, text: text, url: url });
+      if (r && typeof r.catch === 'function') r.catch(() => {});
+      return;
+    } catch (e) {}
+  }
+  const full = text + ' ' + url;
+  copyText(full, '명소 소개가 복사됐어요! 카톡에 붙여 넣어 보세요', '복사가 어려워요. 해설을 길게 눌러 복사해 주세요.');
+}
+
+function copyText(text, okMsg, failMsg) {
+  const done = () => showToast(okMsg || '복사됐어요! 카톡에 붙여 넣어 보세요');
+  const fail = () => {
+    selectQuoteText();
+    showToast(failMsg || '복사가 어려워요. 아래 문구를 길게 눌러 복사해 주세요.');
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      navigator.clipboard.writeText(text).then(done).catch(() => {
+        if (fallbackCopy(text)) done(); else fail();
+      });
+    } catch (e) {
+      if (fallbackCopy(text)) done(); else fail();
+    }
+  } else if (fallbackCopy(text)) {
+    done();
+  } else {
+    fail();
+  }
+}
+
+function copyShareText() {
+  copyText(SHARE_TEXT, '복사됐어요! 카톡에 붙여 넣어 보세요', '복사가 어려워요. 아래 문구를 길게 눌러 복사해 주세요.');
+}
+
+function selectQuoteText() {
+  try {
+    const el = document.getElementById('shareQuote');
+    if (el && document.createRange && window.getSelection) {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+  } catch (e) {}
+}
+
+/* ---------- Wiring ---------- */
+document.getElementById('gpsBtn').addEventListener('click', toggleGps);
+document.getElementById('simBtn').addEventListener('click', toggleSim);
+document.getElementById('driveBtn').addEventListener('click', startDrive);
+document.getElementById('driveEndBtn').addEventListener('click', () => endDrive());
+
+// 첫 화면 빠른 시작: 대표 명소(경복궁) 바로 듣기 · 한 줄 공유
+document.getElementById('quickListenBtn').addEventListener('click', () => {
+  const lm = getLandmark('gbg');
+  updateActiveSign(lm, true);
+  speakLandmark(lm);
+  try {
+    const sign = document.querySelector('.sign-outer');
+    if (sign && typeof sign.scrollIntoView === 'function') sign.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) {}
+});
+document.getElementById('quickShareBtn').addEventListener('click', shareApp);
+document.getElementById('storyShareBtn').addEventListener('click', () => {
+  sharePlace(getLandmark(state.selectedId));
+});
+
+document.getElementById('autoSpeakBtn').addEventListener('click', () => {
+  setAutoSpeak(!state.autoSpeak);
+});
+
+document.getElementById('radiusSel').addEventListener('change', e => {
+  state.radiusM = Number(e.target.value);
+  state.triggeredInSession.clear();
+  driveZone = new Set();
+  if (autoOn && state.userLat != null) evaluateDriveAtPosition();
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && autoOn && !driveWakeLock) requestDriveWakeLock();
+});
+
+document.getElementById('rateSel').addEventListener('change', e => {
+  applyRate(e.target.value);
+});
+
+document.getElementById('speakBtn').addEventListener('click', () => {
+  const lm = getLandmark(state.selectedId);
+  if (state.speakingId === lm.id) {
+    if (audioState.mode === 'tts') { stopSpeaking(); return; }
+    if (audioState.mode === 'odii' || audioState.mode === 'local') { toggleAudioPlay(); return; }
+  }
+  speakLandmark(lm);
+});
+
+document.querySelectorAll('.speed-btn').forEach(btn => {
+  btn.addEventListener('click', () => applyRate(btn.dataset.rate));
+});
+document.getElementById('audioToggle').addEventListener('click', onAudioToggleClick);
+bindSeekBar();
+bindAudioEvents();
+
+document.getElementById('nextBtn').addEventListener('click', () => {
+  const pool = getFiltered();
+  const list = pool.length ? pool : ALL_PLACES;
+  const idx = list.findIndex(l => l.id === state.selectedId);
+  const next = list[(idx + 1) % list.length];
+  updateActiveSign(next, true);
+  if (state.autoSpeak) speakLandmark(next);
+});
+
+document.getElementById('quizToggle').addEventListener('click', toggleQuizOpen);
+document.getElementById('courseExitBtn').addEventListener('click', () => {
+  exitCourse();
+  setStatus('', '학습 코스를 나왔어요.');
+});
+document.getElementById('shareCopyBtn').addEventListener('click', copyShareText);
+
+document.getElementById('proRider').addEventListener('click', () => setCategory('라이더 성지'));
+document.getElementById('proFood').addEventListener('click', () => setCategory('맛집·카페'));
+
+document.querySelectorAll('.mode-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    const m = tab.dataset.mode;
+    if (m === state.mode) return;
+    if (m === 'pro') {
+      if (state.courseId) { state.courseId = null; updateCourseUI(); }
+      setCategory('라이더 성지');
+    } else if (state.filterCat === '라이더 성지' || state.filterCat === '맛집·카페') {
+      setCategory('전체');
+    }
+    setMode(m);
+  });
+});
+
+const searchInput = document.getElementById('searchInput');
+const searchClear = document.getElementById('searchClear');
+
+function applySearch(q) {
+  state.query = q;
+  state.simIndex = 0;
+  state.limit = PAGE_SIZE;
+  if (q.trim()) {
+    if (state.courseId) { state.courseId = null; updateCourseUI(); }
+    state.filterRegion = '전국';
+    document.querySelectorAll('.region-chip').forEach(c =>
+      c.setAttribute('aria-pressed', String(c.dataset.region === '전국'))
+    );
+  }
+  searchClear.hidden = !q;
+  renderList();
+  document.getElementById('landmarkList').scrollTop = 0;
+}
+
+searchInput.addEventListener('input', () => {
+  applySearch(searchInput.value);
+});
+
+searchClear.addEventListener('click', () => {
+  searchInput.value = '';
+  applySearch('');
+  searchInput.focus();
+});
+
+document.querySelectorAll('.region-chip').forEach(ch => {
+  ch.addEventListener('click', () => {
+    if (state.query) {
+      state.query = '';
+      searchInput.value = '';
+      searchClear.hidden = true;
+    }
+    if (state.courseId) { state.courseId = null; updateCourseUI(); }
+    setRegion(ch.dataset.region);
+    const pool = getFiltered();
+    if (pool[0]) updateActiveSign(pool[0], true);
+  });
+});
+
+document.querySelectorAll('.cat-chip').forEach(ch => {
+  ch.addEventListener('click', () => setCategory(ch.dataset.cat));
+});
+
+/* ---------- Init ---------- */
+document.getElementById('shareQuote').textContent = SHARE_TEXT;
+document.getElementById('proRiderCount').textContent = fmtNum(countCat('라이더 성지')) + '곳';
+document.getElementById('proFoodCount').textContent = fmtNum(countCat('맛집·카페')) + '곳';
+if (ODII_AUDIO && ODII_AUDIO.counts) {
+  const ac = document.getElementById('audioCount');
+  if (ac) {
+    let n = 0;
+    for (const lm of ALL_PLACES) { if (odiiAudioEntry(lm)) n++; }
+    ac.textContent = fmtNum(n || ODII_AUDIO.counts.places || 0);
+  }
+}
+const lac = document.getElementById('localAudioCount');
+if (lac) lac.textContent = fmtNum(Object.keys(LOCAL_AUDIO).length);
+applyRate(state.rate);
+renderCourseStrip();
+updateActiveSign(getLandmark(state.selectedId), false);
+setDriveUI(false);
+
+let initialMode = 'family';
+try {
+  const savedMode = sessionStorage.getItem('rocent_mode');
+  if (savedMode === 'pro') initialMode = 'pro';
+} catch (e) {}
+if (initialMode === 'pro') setCategory('라이더 성지');
+setMode(initialMode);
+
+/* ---------- PWA: 홈 화면에 추가 한 줄 안내 + 서비스워커 등록 ---------- */
+let deferredInstallPrompt = null;
+function isStandaloneMode() {
+  try {
+    if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+    if (navigator.standalone === true) return true;
+    if (document.referrer && document.referrer.indexOf('android-app://') === 0) return true;
+  } catch (e) {}
+  return false;
+}
+function initInstallBanner() {
+  const banner = document.getElementById('installBanner');
+  const hint = document.getElementById('installHint');
+  const btn = document.getElementById('installBtn');
+  const close = document.getElementById('installBannerClose');
+  if (!banner) return;
+  let dismissed = false;
+  try { dismissed = localStorage.getItem('rocent_install_dismissed') === '1'; } catch (e) {}
+  if (dismissed || isStandaloneMode()) { banner.hidden = true; return; }
+  banner.hidden = false;
+  try {
+    const ua = navigator.userAgent || '';
+    if (/iphone|ipad|ipod/i.test(ua)) {
+      if (hint) hint.textContent = '공유 → [홈 화면에 추가]로 앱처럼 열려요';
+    } else if (hint && deferredInstallPrompt) {
+      hint.textContent = '로슨트를 홈 화면에 추가해 앱처럼 열어 보세요';
+    }
+  } catch (e) {}
+  if (btn) {
+    btn.hidden = !deferredInstallPrompt;
+    btn.addEventListener('click', () => {
+      const p = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      btn.hidden = true;
+      if (!p) return;
+      try {
+        const r = p.prompt();
+        if (r && typeof r.catch === 'function') r.catch(() => {});
+        if (p.userChoice && typeof p.userChoice.then === 'function') {
+          p.userChoice.then(() => { banner.hidden = true; }).catch(() => {});
+        }
+      } catch (e) {}
+    });
+  }
+  if (close) {
+    close.addEventListener('click', () => {
+      banner.hidden = true;
+      try { localStorage.setItem('rocent_install_dismissed', '1'); } catch (e) {}
+    });
+  }
+}
+window.addEventListener('beforeinstallprompt', e => {
+  try { e.preventDefault(); } catch (err) {}
+  deferredInstallPrompt = e;
+  const btn = document.getElementById('installBtn');
+  const hint = document.getElementById('installHint');
+  if (btn) btn.hidden = false;
+  if (hint) hint.textContent = '로슨트를 홈 화면에 추가해 앱처럼 열어 보세요';
+});
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  const banner = document.getElementById('installBanner');
+  if (banner) banner.hidden = true;
+});
+initInstallBanner();
+
+// 서비스워커: HTTPS·localhost에서만 등록 (그 밖의 환경에서는 조용힐 건너뜀)
+try {
+  if ('serviceWorker' in navigator && /^https?:$/.test(String(location.protocol || ''))) {
+    window.addEventListener('load', () => {
+      try { navigator.serviceWorker.register('./sw.js').catch(() => {}); } catch (e) {}
+    });
+  }
+} catch (e) {}
+</script>
+</body>
+</html>

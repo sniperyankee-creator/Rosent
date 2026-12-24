@@ -1,0 +1,91 @@
+/* 로슨트 PWA 서비스워커
+   - 정적 쉘(index.html · odii-data.js · odii-audio.js · manifest · 아이콘)과 내장 오디오(audio/*.mp3)를 캐싱
+   - 외부 오디 CDN(ktcdn.co.kr) 스트리밍은 가로채지 않고 네트워크로 그대로 통과시킴
+   - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
+const CACHE = 'rocent-pwa-v1';
+
+const LOCAL_AUDIO_FILES = [
+  'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',
+  'audio/gbg.mp3', 'audio/bulguksa.mp3', 'audio/seongsan.mp3', 'audio/hwaseong.mp3',
+  'audio/ojukheon.mp3', 'audio/sinheungsa.mp3', 'audio/gyeonggijeon.mp3', 'audio/hahoe.mp3'
+];
+
+const SHELL = [
+  './', './index.html', './manifest.json',
+  './odii-data.js', './odii-audio.js',
+  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
+  './icons/apple-touch-icon-180.png', './icons/og-image.png'
+].concat(LOCAL_AUDIO_FILES.map(f => './' + f));
+
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(CACHE)
+      .then(cache => Promise.allSettled(SHELL.map(url =>
+        cache.add(new Request(url, { cache: 'reload' })).catch(() => {})
+      )))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('message', event => {
+  if (event.data === 'SKIP_WAITING') self.skipWaiting();
+});
+
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+
+  let url;
+  try { url = new URL(req.url); } catch (e) { return; }
+
+  // 외부 오디 CDN(성우 음원) 등 다른 출처 요청은 서비스워커가 건드리지 않고 네트워크로 통과
+  if (url.origin !== self.location.origin) return;
+
+  // 페이지 이동: 네트워크 우선 → 오프라인일 때 캐시 폴백
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req)
+        .then(res => {
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(CACHE).then(c => c.put('./index.html', copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match('./index.html').then(r => r || caches.match('./')))
+    );
+    return;
+  }
+
+  // Range 요청(오디오 부분 로딩): 온라인에서는 그대로 통과, 오프라인에서만 캐시 응답
+  if (req.headers.get('range')) {
+    event.respondWith(
+      fetch(req).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || Response.error()))
+    );
+    return;
+  }
+
+  // 정적 파일·내장 오디오: 캐시 우선 + 백그라운드 갱신(stale-while-revalidate)
+  event.respondWith(
+    caches.match(req, { ignoreSearch: true }).then(cached => {
+      const network = fetch(req)
+        .then(res => {
+          if (res && res.status === 200 && res.type === 'basic') {
+            const copy = res.clone();
+            caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => cached);
+      return cached || network;
+    })
+  );
+});
