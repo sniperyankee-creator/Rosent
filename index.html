@@ -55,6 +55,7 @@
   --surface-3: #E9E9E5;
   --ink: #111113;
   --ink-muted: #66666E;
+  --muted: #66666E;
   --line: rgba(0, 0, 0, 0.08);
   --line-strong: rgba(0, 0, 0, 0.16);
   --accent: #1E3A5F;
@@ -105,6 +106,7 @@
     --surface-3: #232730;
     --ink: #F5F5F7;
     --ink-muted: #9A9AA2;
+    --muted: #9A9AA2;
     --line: rgba(255, 255, 255, 0.10);
     --line-strong: rgba(255, 255, 255, 0.20);
     --accent: #7AB0FF;
@@ -141,6 +143,7 @@
   --surface-3: #232730;
   --ink: #F5F5F7;
   --ink-muted: #9A9AA2;
+  --muted: #9A9AA2;
   --line: rgba(255, 255, 255, 0.10);
   --line-strong: rgba(255, 255, 255, 0.20);
   --accent: #7AB0FF;
@@ -237,6 +240,7 @@ button { cursor: pointer; }
   flex-shrink: 0;
 }
 .brand-mark svg { width: 20px; height: 20px; }
+.brand-text { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; white-space: nowrap; }
 .brand-text h1 {
   margin: 0;
   font-size: 17px;
@@ -244,6 +248,14 @@ button { cursor: pointer; }
   letter-spacing: -0.03em;
   line-height: 1;
 }
+/* v8.0 브랜드 태그라인 — 워드마크 옆 인라인 텍스트 (배지·박스 없음) */
+.brand-tag {
+  display: inline-flex; align-items: baseline; gap: 4px;
+  padding: 0; border: 0; background: transparent;
+  font-size: 12.5px; font-weight: 500; color: var(--muted);
+  letter-spacing: -0.01em; line-height: 1; white-space: nowrap;
+}
+.brand-tag-dot { color: var(--muted); }
 .brand-text p { display: none; }
 .trial-pill { display: none; }
 .top-right { display: none; }
@@ -548,12 +560,16 @@ body[data-tab="nav"] .wrap { padding-bottom: 0; }
 }
 .nav-pin-start span { background: #1E3A5F; font-size: 13px; }
 .nav-pin-end span { background: #111113; font-size: 13px; }
-.nav-pin-place span { background: #1E3A5F; }
+.nav-pin-place span { background: var(--accent); color: var(--accent-ink); }
 .nav-pin-festival span { background: #111113; }
 .nav-pin-rider span { background: #3B3B44; }
 .nav-pin-ice span { background: #1E3A5F; font-size: 13px; }
 .nav-pin-public span { background: #4B5563; }
 .nav-pin-me span { width: 20px; height: 20px; background: #111113; font-size: 10px; }
+/* v8.0 들은 핀 회색 디밍 (Autio 패턴) — 이미 들은 곳은 차분한 회색·낮은 불투명도, 안 들은 곳은 액센트 컬러 */
+.nav-map-pin.is-heard span { background: var(--muted); color: var(--ink); opacity: 0.5; box-shadow: none; }
+.nav-pin-item.is-heard { opacity: 0.55; }
+.nav-pin-item.is-heard .nav-pin-badge { background: var(--muted); }
 
 /* ---------- Folded info (details) ---------- */
 details.fold { border-top: 1px solid var(--line); padding-top: 10px; }
@@ -578,8 +594,8 @@ details.fold > *:not(summary) { margin-top: 8px; }
   z-index: 800;
   width: min(640px, calc(100% - 24px));
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "info toggle" "seek seek";
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: "info back toggle" "seek seek seek";
   align-items: center;
   gap: 4px 10px;
   padding: 10px 12px 9px 12px;
@@ -603,6 +619,15 @@ body:not([data-tab="nav"]) .mini-player { display: none; }
 .mini-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .mini-title { font-size: 14px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.02em; }
 .mini-meta { font-size: 11.5px; font-weight: 500; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-back {
+  grid-area: back;
+  width: 36px; height: 36px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--ink);
+  display: inline-grid; place-items: center;
+  font-size: 10px; font-weight: 700; letter-spacing: -0.02em; line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.mini-back:active { background: var(--surface-3); }
 .mini-toggle {
   grid-area: toggle;
   width: 42px; height: 42px; border-radius: 999px;
@@ -975,10 +1000,11 @@ body[data-drawer="open"] .menu-scrim { opacity: 1; pointer-events: auto; }
 }
 .btn .glyph { width: 16px; height: 16px; color: var(--accent); }
 .btn.primary, .btn.warn, .btn.active-sim { border-radius: 0; }
-.menu-toggle { width: 100%; border: 0; border-radius: 0; background: transparent; min-height: 48px; padding: 10px 14px; text-align: left; justify-content: flex-start; font-size: 13.5px; }
+.menu-toggle { width: 100%; border: 0; border-radius: 0; background: transparent; min-height: 48px; padding: 10px 14px; text-align: left; justify-content: flex-start; gap: 6px; font-size: 13.5px; }
 .toggle-chip.menu-toggle[aria-pressed="true"] { background: transparent; color: var(--accent); }
-.toggle-chip.menu-toggle[aria-pressed="true"]::after { content: '켜짐'; margin-left: auto; font-size: 11.5px; font-weight: 600; color: var(--ink-muted); }
-.toggle-chip.menu-toggle[aria-pressed="false"]::after { content: '꺼짐'; margin-left: auto; font-size: 11.5px; font-weight: 500; color: var(--ink-muted); }
+/* v8.0 드로어 토글 상태 간격 — '내 위치 고정 · 켜짐' 처럼 라벨과 상태를 분리 */
+.toggle-chip.menu-toggle[aria-pressed="true"]::after { content: '· 켜짐'; margin-left: auto; padding-left: 8px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.toggle-chip.menu-toggle[aria-pressed="false"]::after { content: '· 꺼짐'; margin-left: auto; padding-left: 8px; font-size: 11.5px; font-weight: 500; color: var(--muted); }
 .install-line { display: flex; align-items: center; gap: 8px; padding: 10px 14px; font-size: 12px; font-weight: 500; color: var(--ink-muted); border-top: 1px solid var(--line); }
 .install-line-text { flex: 1; }
 .install-line-btn { min-height: 30px; padding: 4px 10px; border-radius: 999px; border: 0; background: var(--accent); color: var(--accent-ink); font-size: 11.5px; font-weight: 600; }
@@ -1038,9 +1064,84 @@ body[data-mode="pro"] .panel, body[data-mode="pro"] .pro-card { border-color: va
 .sign-btn.speaking { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .nav-hud.is-driving .nav-hud-item strong.nav-hud-primary { color: var(--accent); }
 
+/* ---------- v8.0 오디오 컴패니언 피벗 ---------- */
+/* ② 조용한 라이브 레이더 상태 라인 — 미니 플레이어 바로 위 1줄 */
+.companion-radar {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--tabs-h) + 20px + 90px + var(--safe-bottom));
+  z-index: 790;
+  width: min(640px, calc(100% - 24px));
+  display: flex; align-items: center; gap: 6px;
+  min-height: 26px; padding: 4px 12px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid var(--line); border-radius: 999px;
+  font-size: 11.5px; font-weight: 600; color: var(--muted);
+  line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+body:not([data-tab="nav"]) .companion-radar { display: none; }
+.companion-radar .radar-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--muted); flex-shrink: 0; }
+.companion-radar.is-live .radar-dot { background: var(--accent); }
+.companion-radar.is-live { color: var(--ink); }
+/* ④ 상용 내비 바로 실행 런처 — 슬림 1줄 칩 (접힘 없음) */
+.nav-launcher { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 2px; }
+.nav-launcher-note { font-size: 11.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.nav-launcher-chips { display: flex; align-items: center; gap: 6px; margin-left: auto; min-width: 0; }
+.nav-launch-chip {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 30px; padding: 4px 11px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+  font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap;
+}
+.nav-launch-chip:active { background: var(--surface-2); }
+/* 2-모드 첫 방문 선택 화면 (#modeIntroSheet) — 차분한 2-카드 */
+.mode-intro {
+  position: fixed; inset: 0; z-index: 1600;
+  display: grid; place-items: center;
+  padding: 20px;
+  background: var(--bg);
+  overflow-y: auto;
+}
+.mode-intro[hidden] { display: none; }
+.mode-intro-panel { width: min(440px, 100%); display: grid; gap: 14px; }
+.mode-intro-eyebrow { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--muted); letter-spacing: 0.01em; }
+.mode-intro-panel h2 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.3; word-break: keep-all; }
+.mode-intro-lead { margin: 0; font-size: 13px; font-weight: 500; color: var(--muted); line-height: 1.55; }
+.mode-intro-cards { display: grid; gap: 10px; margin-top: 4px; }
+.mode-intro-card {
+  display: grid; gap: 4px; text-align: left;
+  padding: 18px; border-radius: 20px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  box-shadow: var(--shadow);
+}
+.mode-intro-card:active { background: var(--surface-2); }
+.mode-intro-card .mic-title { font-size: 12px; font-weight: 600; color: var(--accent); letter-spacing: 0.01em; }
+.mode-intro-card .mic-sub { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+.mode-intro-card .mic-desc { font-size: 12.5px; font-weight: 500; color: var(--muted); line-height: 1.55; word-break: keep-all; }
+
 </style>
 
 <body data-mode="family" data-tab="nav">
+
+<!-- v8.0 첫 방문 2-모드 선택 화면 (1회 선택 · localStorage rocent_mode_picked 자동 기억) -->
+<div class="mode-intro" id="modeIntroSheet" role="dialog" aria-modal="true" aria-labelledby="modeIntroTitle" aria-hidden="true" hidden>
+  <div class="mode-intro-panel">
+    <p class="mode-intro-eyebrow">로슨트 · 길 위의 도슨트</p>
+    <h2 id="modeIntroTitle">어떤 길 위에서 들을까요?</h2>
+    <p class="mode-intro-lead">한 번 고르면 기억해 둘게요. ☰ 설정에서 언제든 바꿀 수 있어요.</p>
+    <div class="mode-intro-cards" role="group" aria-label="이용 모드 선택">
+      <button type="button" class="mode-intro-card" id="modeIntroFamily" data-mode-choice="family">
+        <span class="mic-title">Educational</span>
+        <span class="mic-sub">교육·가족 모드</span>
+        <span class="mic-desc">지역 역사·문화·명소 이야기, 가족 드라이브</span>
+      </button>
+      <button type="button" class="mode-intro-card" id="modeIntroPro" data-mode-choice="pro">
+        <span class="mic-title">Rider · Expert</span>
+        <span class="mic-sub">라이더·전문가 모드</span>
+        <span class="mic-desc">라이딩 스팟·고갯길·겨울 결빙 구간·핵심 정보</span>
+      </button>
+    </div>
+  </div>
+</div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
@@ -1073,6 +1174,7 @@ body[data-mode="pro"] .panel, body[data-mode="pro"] .pro-card { border-color: va
       </div>
       <div class="brand-text">
         <h1>로슨트</h1>
+        <span class="brand-tag" id="brandTagline"><span class="brand-tag-dot" aria-hidden="true">·</span><span>길 위의 도슨트</span></span>
         <p>길 위의 도슨트 <span class="trial-pill" id="trialPill">공공데이터 활용 민간 시범 서비스</span></p>
       </div>
     </div>
@@ -1176,6 +1278,16 @@ body[data-mode="pro"] .panel, body[data-mode="pro"] .pro-card { border-color: va
           </div>
         </div>
 
+        <!-- v8.0 ④ 상용 내비 바로 실행 런처 (Companion-First) — 내비와 함께 켜 두세요 -->
+        <div class="nav-launcher" id="navLauncher" aria-label="상용 내비와 함께 켜 두세요">
+          <span class="nav-launcher-note" id="navLauncherNote">내비와 함께 켜 두세요</span>
+          <div class="nav-launcher-chips" role="group" aria-label="상용 내비 바로 실행">
+            <a class="nav-launch-chip" id="launchTmap" href="#" data-deeplink="tmap://" data-weblink="#" target="_blank" rel="noopener noreferrer">티맵</a>
+            <a class="nav-launch-chip" id="launchKakao" href="#" data-deeplink="kakaonavi://" data-weblink="#" target="_blank" rel="noopener noreferrer">카카오내비</a>
+            <a class="nav-launch-chip" id="launchNaver" href="#" data-deeplink="nmap://" data-weblink="#" target="_blank" rel="noopener noreferrer">네이버지도</a>
+          </div>
+        </div>
+
         <div class="nav-pins-wrap" id="navPinsWrap" hidden>
           <p class="nav-pins-head" id="navPinsHead">경로 주변 안내 (도로 회랑 기준)</p>
           <div class="nav-pins" id="navPins" aria-label="경로 주변 명소·축제·라이더·블랙아이스 목록"></div>
@@ -1204,6 +1316,12 @@ body[data-mode="pro"] .panel, body[data-mode="pro"] .pro-card { border-color: va
       </div>
     </section>
 
+    <!-- v8.0 ② 조용한 라이브 레이더 상태 라인 (GuideAlong 패턴) -->
+    <div class="companion-radar" id="companionRadar" role="status" aria-live="polite">
+      <span class="radar-dot" aria-hidden="true"></span>
+      <span id="companionRadarText">오디오 컴패니언 대기 · 시작을 눌러 켜세요</span>
+    </div>
+
     <!-- v7.0 슬림 하단 미니 플레이어 (탭하면 상세 바텀 시트) -->
     <div class="mini-player" id="miniPlayer" aria-label="오디오 미니 플레이어">
       <button type="button" class="mini-open" id="miniOpenBtn" aria-label="상세 해설 열기">
@@ -1213,6 +1331,7 @@ body[data-mode="pro"] .panel, body[data-mode="pro"] .pro-card { border-color: va
           <span class="mini-meta" id="miniMeta">세종·충청 · 미리보기</span>
         </span>
       </button>
+      <button type="button" class="mini-back" id="miniBack15" aria-label="15초 되감기">-15s</button>
       <button type="button" class="mini-toggle" id="audioToggle" aria-label="재생"><span id="audioToggleIcon" aria-hidden="true">▶</span></button>
       <div class="mini-seek" id="playerSeekWrap">
         <div class="player-seek" id="audioSeek" role="slider" tabindex="0" aria-label="재생 위치 (좌우 방향키로 5초 이동)" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0:00 / 0:00">
@@ -4029,6 +4148,9 @@ function markHeardIfFresh(id) {
   if (!id || isHeard(id)) return;
   markHeard(id);
   renderList();
+  if (typeof refreshHeardMapPins === 'function') refreshHeardMapPins();
+  if (typeof navRenderPins === 'function' && navState.route) navRenderPins();
+  if (typeof updateCompanionRadar === 'function') updateCompanionRadar();
 }
 
 function bindAudioEvents() {
@@ -4411,6 +4533,7 @@ function setMode(mode) {
   state.mode = mode;
   document.body.dataset.mode = mode;
   try { sessionStorage.setItem('rocent_mode', mode); } catch (e) {}
+  try { localStorage.setItem('rocent_mode_saved', mode); } catch (e) {}
   const fam = mode === 'family';
   document.querySelectorAll('.mode-tab').forEach(t =>
     t.setAttribute('aria-selected', String(t.dataset.mode === mode))
@@ -5042,6 +5165,7 @@ function setDriveUI(on) {
   }
   const bar = document.getElementById('driveBar');
   if (bar) bar.setAttribute('data-driving', on ? 'true' : 'false');
+  if (typeof updateCompanionRadar === 'function') updateCompanionRadar();
 }
 
 /* v6.2 자동 재생 차단 안내 — 화면 하단 원탭 복구 칩 */
@@ -5394,6 +5518,7 @@ function endDrive(showStatus) {
 function onPosition(pos) {
   state.userLat = pos.coords.latitude;
   state.userLng = pos.coords.longitude;
+  if (typeof updateCompanionRadar === 'function') updateCompanionRadar();
   const near = findNearestPlace(state.userLat, state.userLng);
   const nearest = near.place;
   const nearestD = near.dist;
@@ -5431,6 +5556,7 @@ function stopGps() {
   b.classList.remove('is-stop');
   b.classList.add('primary');
   document.getElementById('gpsBtnLabel').textContent = '내 위치 추적';
+  if (typeof updateCompanionRadar === 'function') updateCompanionRadar();
 }
 
 function beginGpsWatch() {
@@ -5468,6 +5594,7 @@ function beginGpsWatch() {
   }
   const lbl = document.getElementById('gpsBtnLabel');
   if (lbl) lbl.textContent = '위치 추적 중지';
+  updateCompanionRadar();
   return true;
 }
 
@@ -5494,6 +5621,7 @@ function stopSim() {
   document.getElementById('simBtn').classList.remove('active-sim');
   document.getElementById('simBtn').classList.remove('is-stop');
   document.getElementById('simBtnLabel').textContent = '가상 주행 테스트';
+  if (typeof updateCompanionRadar === 'function') updateCompanionRadar();
 }
 
 function runSimStep() {
@@ -5544,6 +5672,7 @@ function toggleSim() {
   document.getElementById('simBtnLabel').textContent = '가상 주행 중지';
   runSimStep();
   state.simTimer = setInterval(runSimStep, 12000);
+  updateCompanionRadar();
   if (unlockP && typeof unlockP.then === 'function') {
     unlockP.then(ok => {
       if (!ok && state.simTimer) setStatus('sim', '가상 주행 중 · 소리가 차단됐어요 — 화면 아래 [소리가 차단됐어요 — 여기를 한 번 눌러 켜주세요]를 한 번 누르면 소리가 재생돼요.');
@@ -6284,7 +6413,7 @@ function navRenderPins() {
   list.forEach(item => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'nav-pin-item nav-kind-' + item.kind;
+    btn.className = 'nav-pin-item nav-kind-' + item.kind + (isHeard(item.lm.id) ? ' is-heard' : '');
     btn.setAttribute('data-nav-id', item.lm.id);
     btn.setAttribute('data-nav-kind', item.kind);
     btn.setAttribute('aria-label', navKindLabel(item.kind, item.lm) + ' ' + item.lm.name + ' · 표지판과 해설 재생');
@@ -6323,12 +6452,14 @@ function navUpdateExternalLinks() {
     if (t) t.setAttribute('href', '#');
     if (n) n.setAttribute('href', '#');
     if (k) k.setAttribute('href', '#');
+    if (typeof navUpdateLauncherLinks === 'function') navUpdateLauncherLinks();
     return;
   }
   const enc = encodeURIComponent;
   if (t) t.setAttribute('href', 'https://tmap.life/route?rGoName=' + enc(d.name) + '&rGoX=' + Number(d.lng).toFixed(6) + '&rGoY=' + Number(d.lat).toFixed(6));
   if (n) n.setAttribute('href', naverMapUrl(d));
   if (k) k.setAttribute('href', 'https://map.kakao.com/link/to/' + enc(d.name) + ',' + Number(d.lat).toFixed(6) + ',' + Number(d.lng).toFixed(6));
+  if (typeof navUpdateLauncherLinks === 'function') navUpdateLauncherLinks();
 }
 
 /* ---------- Leaflet 지도 ---------- */
@@ -6444,13 +6575,15 @@ function navClearRouteLayers() {
   (L.pins || []).forEach(navRemoveLayer);
   L.route = []; L.start = null; L.end = null; L.pins = [];
 }
-function navAddMarker(latlng, label, kind, title) {
+function navAddMarker(latlng, label, kind, title, opts) {
   if (!navState.map || !navHasLeaflet() || typeof window.L.marker !== 'function') return null;
+  const o = opts || {};
   const isMe = kind === 'me';
+  const heardCls = (o.id && isHeard(o.id)) ? ' is-heard' : '';
   let icon = null;
   if (typeof window.L.divIcon === 'function') {
     icon = window.L.divIcon({
-      className: 'nav-map-pin nav-pin-' + kind,
+      className: 'nav-map-pin nav-pin-' + kind + heardCls,
       html: '<span>' + label + '</span>',
       iconSize: isMe ? [22, 22] : [30, 30],
       iconAnchor: isMe ? [11, 11] : [15, 15],
@@ -6464,8 +6597,24 @@ function navAddMarker(latlng, label, kind, title) {
       try { mk.bindPopup(escapeHtml(title)); } catch (e) {}
     }
     if (mk && typeof mk.addTo === 'function') mk.addTo(navState.map);
+    if (mk) { mk._rocentId = o.id || ''; mk._rocentKind = kind; mk._rocentLabel = label; }
   } catch (e) { mk = null; }
   return mk;
+}
+/* v8.0 들은 핀 회색 디밍 — 해설이 실제 재생되면 지도 핀도 즉시 회색으로 */
+function refreshHeardMapPins() {
+  const pins = (navState.layers && navState.layers.pins) || [];
+  for (let i = 0; i < pins.length; i++) {
+    const mk = pins[i];
+    if (!mk || !mk._rocentId || !mk._rocentKind) continue;
+    const cls = 'nav-map-pin nav-pin-' + mk._rocentKind + (isHeard(mk._rocentId) ? ' is-heard' : '');
+    if (mk._opts && mk._opts.icon) mk._opts.icon.className = cls;
+    if (typeof mk.setIcon === 'function' && typeof window.L !== 'undefined' && window.L && typeof window.L.divIcon === 'function') {
+      try {
+        mk.setIcon(window.L.divIcon({ className: cls, html: '<span>' + mk._rocentLabel + '</span>', iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14] }));
+      } catch (e) {}
+    }
+  }
 }
 function navRenderRouteOnMap() {
   const route = navState.route;
@@ -6493,7 +6642,7 @@ function navRenderRouteOnMap() {
     navState.layers.end = navAddMarker([d.lat, d.lng], 'E', 'end', '도착 · ' + d.name);
     navState.layers.pins = [];
     navState.corridor.forEach(it => {
-      const mk = navAddMarker([it.lm.lat, it.lm.lng], navKindBadge(it.kind, it.lm), it.kind, it.lm.name + ' · ' + navKindLabel(it.kind, it.lm));
+      const mk = navAddMarker([it.lm.lat, it.lm.lng], navKindBadge(it.kind, it.lm), it.kind, it.lm.name + ' · ' + navKindLabel(it.kind, it.lm), { id: it.lm.id });
       if (mk) navState.layers.pins.push(mk);
     });
     if (navState.pos) navUpdateMeMarker(navState.pos.lat, navState.pos.lng);
@@ -6621,6 +6770,7 @@ function navUpdateNavButtons() {
   const pb = document.getElementById('navPublicToggle');
   if (pb) pb.setAttribute('aria-pressed', String(navPublicIncluded()));
   navUpdateGuide();
+  if (typeof updateCompanionRadar === 'function') updateCompanionRadar();
 }
 function navStopNav(showNotice) {
   if (navState.watchId != null && navigator.geolocation) {
@@ -6707,6 +6857,7 @@ function navOnModeChange(mode) {
 }
 function navHandlePosition(lat, lng, source) {
   navState.pos = { lat: lat, lng: lng };
+  if (typeof updateCompanionRadar === 'function') updateCompanionRadar();
   const route = navState.route;
   if (!route) return;
   const sample = route.sample || navRouteSampler(route);
@@ -6928,6 +7079,164 @@ function setSheetOpen(open) {
   if (document.body && document.body.dataset) document.body.dataset.sheet = open ? 'open' : '';
 }
 
+/* ---------- v8.0 오디오 컴패니언 피벗: 레이더 상태 라인 · 첫 방문 2-모드 · -15s · 상용 내비 런처 ---------- */
+let radarNearestPlaceId = null;
+function radarIsActive() {
+  return !!(autoOn || navState.active || navState.simulating || state.simTimer || state.watchId != null);
+}
+function radarPosition() {
+  if (state.userLat != null && state.userLng != null) return { lat: state.userLat, lng: state.userLng };
+  if (navState.pos && navState.pos.lat != null && navState.pos.lng != null) return navState.pos;
+  return null;
+}
+function radarNextDestination(pos) {
+  let best = null, bestD = Infinity;
+  const scan = (list, skipHeard) => {
+    for (let i = 0; i < list.length; i++) {
+      const lm = list[i];
+      if (!lm || lm.lat == null || lm.lng == null) continue;
+      if (skipHeard && isHeard(lm.id)) continue;
+      const d = haversineMeters(pos.lat, pos.lng, lm.lat, lm.lng);
+      if (d < bestD) { bestD = d; best = lm; }
+    }
+  };
+  if (navState.route && navState.corridor && navState.corridor.length) {
+    const corridorPlaces = navState.corridor.map(it => it && it.lm).filter(Boolean);
+    scan(corridorPlaces, true);
+    if (!best) scan(corridorPlaces, false);
+  }
+  if (!best) { scan(ALL_PLACES, true); if (!best) scan(ALL_PLACES, false); }
+  return best ? { place: best, dist: bestD } : null;
+}
+function updateCompanionRadar() {
+  const box = document.getElementById('companionRadar');
+  const txt = document.getElementById('companionRadarText');
+  if (!box || !txt) return;
+  const active = radarIsActive();
+  box.classList.toggle('is-live', active);
+  if (!active) {
+    radarNearestPlaceId = null;
+    txt.textContent = '오디오 컴패니언 대기 · 시작을 눌러 켜세요';
+    return;
+  }
+  const pos = radarPosition();
+  if (!pos) { txt.textContent = '감지 중 · 위치를 확인하고 있어요'; return; }
+  const next = radarNextDestination(pos);
+  radarNearestPlaceId = next ? next.place.id : null;
+  if (!next) { txt.textContent = '감지 중 · 다음 명소를 찾는 중'; return; }
+  const km = Math.max(0, next.dist / 1000).toFixed(1);
+  txt.textContent = '감지 중 · 다음 명소 약 ' + km + ' km';
+}
+
+/* 2-모드 첫 방문 선택 화면 — 1회 선택 후 localStorage rocent_mode_picked 로 기억 */
+const MODE_PICKED_KEY = 'rocent_mode_picked';
+const MODE_SAVED_KEY = 'rocent_mode_saved';
+function setModeIntroOpen(open) {
+  const el = document.getElementById('modeIntroSheet');
+  if (!el) return;
+  el.hidden = !open;
+  el.classList.toggle('is-open', !!open);
+  el.setAttribute('aria-hidden', String(!open));
+  if (document.body && document.body.dataset) document.body.dataset.modeIntro = open ? 'open' : '';
+  if (open) {
+    const first = document.getElementById('modeIntroFamily');
+    if (first && typeof first.focus === 'function') { try { first.focus(); } catch (e) {} }
+  }
+}
+function openModeIntroIfFirst() {
+  let picked = false;
+  try { picked = localStorage.getItem(MODE_PICKED_KEY) === '1'; } catch (e) {}
+  if (picked) { setModeIntroOpen(false); return false; }
+  setModeIntroOpen(true);
+  return true;
+}
+function chooseModeFromIntro(mode) {
+  const m = mode === 'pro' ? 'pro' : 'family';
+  if (m === 'pro') {
+    if (state.courseId) { state.courseId = null; updateCourseUI(); }
+    setCategory('라이더 성지');
+  } else if (state.filterCat === '라이더 성지' || state.filterCat === '맛집·카페') {
+    setCategory('전체');
+  }
+  setMode(m);
+  try { localStorage.setItem(MODE_PICKED_KEY, '1'); localStorage.setItem(MODE_SAVED_KEY, m); } catch (e) {}
+  setModeIntroOpen(false);
+  if (m === 'family' && state.tab === 'rider') setTab('nav');
+  updateCompanionRadar();
+}
+
+/* ③ 미니 플레이어 -15초 되감기 — HTML5 audio 는 15초 전으로, TTS 폴백은 처음부터 다시 */
+function rewind15() {
+  unlockAudio();
+  if (audioState.mode === 'tts' || (audioState.ttsActive && !audioState.lmId)) {
+    const ttsLm = getLandmark(state.speakingId || audioState.lmId || state.selectedId);
+    if (ttsLm && (audioState.ttsActive || state.speakingId === ttsLm.id)) {
+      stopSpeaking();
+      speakLandmark(ttsLm, { userInitiated: true });
+    }
+    return;
+  }
+  if (!audioEl) return;
+  const cur = isFinite(audioEl.currentTime) ? audioEl.currentTime : 0;
+  try { audioEl.currentTime = Math.max(0, cur - 15); } catch (e) {}
+  updatePlayerProgress();
+  if ((audioState.mode === 'odii' || audioState.mode === 'local') && audioEl.paused && !audioEl.ended && audioEl.getAttribute('data-src') === audioState.url) {
+    try {
+      const p = audioEl.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (e) {}
+  }
+}
+
+/* ④ 상용 내비 바로 실행 런처 — 모바일 딥링크 + 웹 폴백 */
+function navLaunchConfig(kind, d) {
+  const enc = encodeURIComponent;
+  const lat = d ? Number(d.lat).toFixed(6) : '';
+  const lng = d ? Number(d.lng).toFixed(6) : '';
+  const name = d ? enc(d.name) : '';
+  if (kind === 'tmap') {
+    return {
+      deep: d ? ('tmap://route?goalname=' + name + '&goalx=' + lng + '&goaly=' + lat) : 'tmap://',
+      web: d ? ('https://tmap.life/route?rGoName=' + name + '&rGoX=' + lng + '&rGoY=' + lat) : 'https://tmap.life/'
+    };
+  }
+  if (kind === 'kakao') {
+    return {
+      deep: d ? ('kakaonavi://route?ep=' + name + '&x=' + lng + '&y=' + lat) : 'kakaonavi://',
+      web: d ? ('https://map.kakao.com/link/to/' + name + ',' + lat + ',' + lng) : 'https://map.kakao.com/'
+    };
+  }
+  return {
+    deep: d ? ('nmap://route/car?dlat=' + lat + '&dlng=' + lng + '&dname=' + name + '&appname=kr.rocent.pwa') : 'nmap://',
+    web: d ? ('https://map.naver.com/p/directions/-/' + lng + ',' + lat + ',' + name + '/-/car') : 'https://map.naver.com/'
+  };
+}
+function navUpdateLauncherLinks() {
+  const d = navState.dest;
+  [['launchTmap', 'tmap'], ['launchKakao', 'kakao'], ['launchNaver', 'naver']].forEach(pair => {
+    const a = document.getElementById(pair[0]);
+    if (!a) return;
+    const c = navLaunchConfig(pair[1], d);
+    a.setAttribute('href', c.web);
+    a.setAttribute('data-weblink', c.web);
+    a.setAttribute('data-deeplink', c.deep);
+  });
+}
+function navLaunchApp(kind, ev) {
+  const c = navLaunchConfig(kind, navState.dest);
+  const ua = (navigator && navigator.userAgent) || '';
+  const mobile = /android|iphone|ipad|ipod/i.test(ua);
+  if (!mobile) return;   // 데스크톱·웹은 href 의 웹 지도로 새 창 열림
+  if (ev && ev.preventDefault) ev.preventDefault();
+  try { window.location.href = c.deep; } catch (e) {}
+  setTimeout(() => {
+    try {
+      const hidden = (typeof document.hidden === 'boolean') ? document.hidden : false;
+      if (!hidden && typeof window.open === 'function') window.open(c.web, '_blank', 'noopener');
+    } catch (e) {}
+  }, 1200);
+}
+
 /* ---------- Wiring ---------- */
 document.getElementById('gpsBtn').addEventListener('click', toggleGps);
 document.getElementById('simBtn').addEventListener('click', toggleSim);
@@ -6959,6 +7268,17 @@ document.querySelectorAll('.theme-opt').forEach(b => b.addEventListener('click',
   try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
   applyTheme(t);
 }));
+/* v8.0 첫 방문 2-모드 선택 · -15s 되감기 · 상용 내비 런처 */
+['modeIntroFamily', 'modeIntroPro'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('click', () => chooseModeFromIntro(el.getAttribute('data-mode-choice')));
+});
+const miniBack15El = document.getElementById('miniBack15');
+if (miniBack15El) miniBack15El.addEventListener('click', rewind15);
+[['launchTmap', 'tmap'], ['launchKakao', 'kakao'], ['launchNaver', 'naver']].forEach(pair => {
+  const a = document.getElementById(pair[0]);
+  if (a) a.addEventListener('click', ev => navLaunchApp(pair[1], ev));
+});
 ['quickListenBtn', 'driveBtn', 'gpsBtn', 'simBtn'].forEach(id => {
   const el = document.getElementById(id);
   if (el) el.addEventListener('click', () => { if (document.body.dataset.drawer === 'open') setDrawerOpen(false); });
@@ -7067,6 +7387,7 @@ document.querySelectorAll('.mode-tab').forEach(tab => {
       setCategory('전체');
     }
     setMode(m);
+    try { localStorage.setItem(MODE_PICKED_KEY, '1'); localStorage.setItem(MODE_SAVED_KEY, m); } catch (e) {}
     if (m === 'family' && state.tab === 'rider') setTab('nav');
   });
 });
@@ -7184,7 +7505,7 @@ setDriveUI(false);
 
 let initialMode = 'family';
 try {
-  const savedMode = sessionStorage.getItem('rocent_mode');
+  const savedMode = sessionStorage.getItem('rocent_mode') || localStorage.getItem(MODE_SAVED_KEY);
   if (savedMode === 'pro') initialMode = 'pro';
 } catch (e) {}
 if (initialMode === 'pro') setCategory('라이더 성지');
@@ -7200,6 +7521,10 @@ setTab(initialTab);
 initTheme();
 setDrawerOpen(false);
 setSheetOpen(false);
+/* v8.0: 첫 방문 2-모드 선택(미선택 시 1회) · 레이더 상태 라인 초기화 */
+navUpdateLauncherLinks();
+openModeIntroIfFirst();
+updateCompanionRadar();
 
 /* ---------- PWA: 홈 화면에 추가 한 줄 안내 + 서비스워커 등록 ---------- */
 let deferredInstallPrompt = null;
