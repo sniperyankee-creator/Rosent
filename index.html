@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>로슨트 — 길위의 도슨트</title>
-<meta name="description" content="주행 중 지나치는 전국 2,354곳 명소의 이야기를 들려주는 길 위의 도슨트, 로슨트. 한국관광공사 오디 공식 성우 해설 스트리밍 + 내장 AI 음성 + 한 줄 역사 퀴즈 + 권역별 여행 여권.">
+<meta name="description" content="주행 중 지나치는 전국 2,354곳 명소의 이야기를 들려주는 길 위의 도슨트, 로슨트. 오디 공식 성우 녹음 1,101곳 스트리밍 + 내장 AI 음성 5곳 + 나머지 1,248곳은 자연스러운 구어체 도슨트 TTS + 한 줄 역사 퀴즈 + 권역별 여행 여권.">
 <meta name="theme-color" content="#4A3121">
 <meta name="color-scheme" content="light dark">
 <meta name="mobile-web-app-capable" content="yes">
@@ -21,14 +21,14 @@
 <meta property="og:site_name" content="로슨트 — 길위의 도슨트">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="로슨트 — 길위의 도슨트">
-<meta property="og:description" content="주행 중 지나치는 전국 2,354곳 명소의 이야기를 차 안에서. 오디 공식 성우 해설 1,100곳+ 스트리밍 · 내장 AI 음성 12곳 · 한 줄 역사 퀴즈 · 권역별 여행 여권.">
+<meta property="og:description" content="주행 중 지나치는 전국 2,354곳 명소의 이야기를 차 안에서. 실제 MP3 해설 1,106곳(오디 공식 성우 녹음 1,101곳 + 내장 AI 음성 5곳), 나머지 1,248곳은 구어체 도슨트 TTS · 한 줄 역사 퀴즈 · 권역별 여행 여권.">
 <meta property="og:image" content="https://sniperyankee-creator.github.io/Rosent/icons/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="갈색 관광지 표지판 도안의 로슨트 — 길위의 도슨트">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="로슨트 — 길위의 도슨트">
-<meta name="twitter:description" content="전국 2,354곳 명소를 지날 때마다 들려주는 차 안의 역사 도슨트. 오디 성우 해설 + AI 음성 + 한 줄 퀴즈.">
+<meta name="twitter:description" content="전국 2,354곳 명소를 지날 때마다 들려주는 차 안의 역사 도슨트. 오디 성우 해설 1,101곳 스트리밍과 구어체 도슨트 TTS, 한 줄 퀴즈.">
 <meta name="twitter:image" content="https://sniperyankee-creator.github.io/Rosent/icons/og-image.png">
 <style>
 /*
@@ -721,6 +721,111 @@ body[data-mode="pro"] .drive-end { min-height: 52px; font-size: 15px; }
   font-size: 12px;
   color: var(--ink-muted);
   line-height: 1.5;
+}
+
+/* ---------- 이달의 축제 (festivals.js · 매월 1일 갱신) ---------- */
+.section-head .festival-head-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 7px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--gold-tint);
+  border: 1px solid var(--gold-line);
+  color: var(--gold-ink);
+  font-family: Pretendard, -apple-system, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.festival-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(232px, 1fr);
+  gap: 10px;
+  overflow-x: auto;
+  padding: 2px 2px 5px;
+  margin: 0 -2px;
+  min-width: 0;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+
+@media (min-width: 760px) {
+  .festival-strip {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: visible;
+  }
+}
+
+.festival-card {
+  scroll-snap-align: start;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  padding: 13px 14px 12px;
+  display: grid;
+  gap: 5px;
+  align-content: start;
+  cursor: pointer;
+  font-family: inherit;
+  min-height: 150px;
+  transition: transform 0.08s ease, border-color 0.15s ease;
+}
+.festival-card:active { transform: scale(0.985); }
+.festival-card.now { border-color: var(--gold-line); }
+
+.festival-badge {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--gold-tint);
+  border: 1px solid var(--gold-line);
+  color: var(--gold-ink);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.festival-name {
+  font-family: Hahmlet, Pretendard, serif;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+}
+
+.festival-meta {
+  font-size: 11.5px;
+  color: var(--forest-ink);
+  font-weight: 700;
+}
+
+.festival-desc {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.festival-go {
+  margin-top: 2px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--gold-ink);
 }
 
 /* ---------- Pro collection (라이더·전문가) ---------- */
@@ -2129,6 +2234,15 @@ body[data-mode="pro"] .pro-count { font-size: 32px; }
     <p class="section-request-note">학습 코스와 명소는 계속 늘려 갈 예정이에요 · 오디 공식 관광지 2,242곳은 목록에서 바로 찾을 수 있어요.</p>
   </section>
 
+  <section class="section" id="festivalSection" aria-label="이달의 축제" hidden>
+    <div class="section-head">
+      <h2>이달의 축제 <span class="festival-head-badge" id="festivalBadge">이달의 축제</span></h2>
+      <span id="festivalUpdated">매월 1일 갱신</span>
+    </div>
+    <div class="festival-strip" id="festivalStrip"></div>
+    <p class="section-request-note">이달과 다음 달에 열리는 검증된 지역축제만 담았어요 · 카드를 누르면 지도와 도슨트 해설로 이어집니다.</p>
+  </section>
+
   <section class="section" id="proPanel" hidden aria-label="라이더·전문가 컬렉션">
     <div class="section-head">
       <h2>라이더·전문가 컬렉션</h2>
@@ -2305,13 +2419,14 @@ body[data-mode="pro"] .pro-count { font-size: 32px; }
 
   <p class="foot-note">
     안내: 이 화면이 켜져 있을 때 GPS 감지 및 음성 해설이 동작합니다. [주행 시작 (자동 음성 켜기)]을 누르면 화면 꺼짐 방지와 자동 재생 권한을 함께 켜요.<br>
-    모든 좌표는 Google Maps·Kakao Map 검증 데이터 기준 · 웹앱(PWA) · 자동재생 주행 모드 (전국 <span id="footCount">2,354</span>곳 = 큐레이션 112 + 오디 공식 <span id="odiiCount">2,242</span>곳 · 오디 성우 녹음 <span id="audioCount">1,101</span>곳 스트리밍 + 내장 AI 음성 <span id="localAudioCount">12</span>곳)
+    모든 좌표는 Google Maps·Kakao Map 검증 데이터 기준 · 웹앱(PWA) · 자동재생 주행 모드 (전국 <span id="footCount">2,354</span>곳 = 큐레이션 112 + 오디 공식 <span id="odiiCount">2,242</span>곳 · 실제 MP3 해설 <span id="mp3Count">1,106</span>곳 = 오디 성우 녹음 <span id="audioCount">1,101</span>곳 스트리밍 + 내장 AI 음성 <span id="localAudioCount">5</span>곳 · 나머지 <span id="ttsCount">1,248</span>곳은 자연스러운 구어체 도슨트 TTS로 안내)
     <span class="source-note">본 서비스는 한국관광공사 '관광지 오디오 가이드(오디)' 공공데이터를 활용합니다. (CC-Zero)</span>
   </p>
 </div>
 
 <script src="odii-data.js"></script>
 <script src="odii-audio.js"></script>
+<script src="festivals.js"></script>
 <script>
 const REGIONS = ['수도권', '강원', '세종·충청', '전라', '경상', '제주'];
 const REGION_SHORT = { '수도권': '수도', '강원': '강원', '세종·충청': '충청', '전라': '전라', '경상': '경상', '제주': '제주' };
@@ -3304,12 +3419,80 @@ const SHARE_TEXT = '이번 주말 드라이브 때 이거 켜고 가자! 지나�
 
 const ODII_RAW = Array.isArray(window.ODII_PLACES) ? window.ODII_PLACES : [];
 
-function odiiStoryText(name, theme, addr) {
-  let s = '한국관광공사 오디(Odii) 공식 관광지 ' + name + '입니다.';
-  if (theme) s += ' 「' + theme + '」 이야기 코스에 들어 있는 명소예요.';
-  if (addr) s += ' 위치는 ' + addr + ' 일대입니다.';
-  s += ' [해설 듣기]를 누르면 오디 공식 성우 녹음을 바로 들려드려요.';
+/* ===== v5.3 자연스러운 구어체 도슨트 대본 도우미 ===== */
+function cleanDocentText(input) {
+  let s = String(input == null ? '' : input);
+  s = s.replace(/[\(\[]\s*[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF·\s]+\s*[\)\]]/g, ' ');   // 괄호 한자 정리
+  s = s.replace(/[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]+/g, ' ');                       // 남은 한자 제거
+  s = s.replace(/[「」『』《》〈〉\[\]{}<>]/g, ' ');
+  s = s.replace(/[★☆♥♡※#*_`|\\]/g, ' ');
+  s = s.replace(/[·•]/g, ', ');
+  s = s.replace(/([0-9A-Za-z가-힣])\s*[~～]\s*(?=[0-9A-Za-z가-힣])/g, '$1에서 ');
+  s = s.replace(/[-–—]+/g, ' ');
+  s = s.replace(/\s*,\s*/g, ', ');
+  s = s.replace(/\s+([,.!?])/g, '$1');
+  s = s.replace(/([,.])\s*(?=[,.])/g, '$1');
+  s = s.replace(/\s+/g, ' ').trim();
+  s = s.replace(/^[,\s]+|[,\s]+$/g, '');
   return s;
+}
+
+function cleanDocentName(name) {
+  let s = String(name == null ? '' : name);
+  s = s.replace(/[\(\[]\s*[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF·\s]+\s*[\)\]]/g, ' ');
+  s = s.replace(/[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]+/g, ' ');
+  // 괄호 안 다른 이름은 쉼표로 자연스럽게: "이응다리 (금강보행교)" → "이응다리, 금강보행교"
+  s = s.replace(/\s*[\(\[]\s*([^\)\]]+?)\s*[\)\]]/g, (m, inner) => (inner ? ', ' + inner : ' '));
+  s = s.replace(/[「」『』《》〈〉\[\]{}<>★☆♥♡※#*_`|\\]/g, ' ');
+  s = s.replace(/[-–—~～]+/g, ' ');
+  s = s.replace(/[·•]/g, ' ');
+  s = s.replace(/\s*,\s*/g, ', ');
+  s = s.replace(/\s+/g, ' ').trim();
+  s = s.replace(/^[,\s]+|[,\s]+$/g, '');
+  return s;
+}
+
+function splitDocentSentences(text) {
+  const t = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!t) return [];
+  return t.split(/(?<=[.!?])\s+/);
+}
+
+/* 같은 문장이 겹치지 않게 정리하고, 마침표 없는 문장에는 마침표를 붙여 호흡을 맞춤 */
+function dedupeDocentSentences(text) {
+  const seen = new Set();
+  const out = [];
+  const sents = splitDocentSentences(text);
+  for (let i = 0; i < sents.length; i++) {
+    let s = sents[i].trim();
+    if (!s) continue;
+    if (!/[.!?]$/.test(s)) s += '.';
+    const key = s.replace(/[\s.,!?'"“”‘’()]/g, '');
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(s);
+  }
+  return out.join(' ');
+}
+
+const DOCENT_CLOSINGS = [
+  '함께 둘러보실까요?',
+  '천천히 둘러보셔도 좋겠습니다.',
+  '잠시 여유를 즐겨 보세요.',
+  '이어서 둘러보시죠.'
+];
+
+/* 오디 공식 관광지의 해설 안내 문구 — 기계적인 나열 대신 라디오 도슨트 어투로 */
+function odiiStoryText(name, theme, addr, hasAudio) {
+  const cleanName = cleanDocentName(name);
+  const cleanTheme = cleanDocentText(theme || '');
+  const cleanAddr = cleanDocentText(addr || '');
+  const parts = ['지금 지나시는 곳은 ' + cleanName + '입니다.'];
+  if (cleanTheme) parts.push(cleanTheme + ' 이야기 코스에 담긴 명소인데요.');
+  if (cleanAddr) parts.push('위치는 ' + cleanAddr + ' 일대입니다.');
+  if (hasAudio) parts.push('잠시 후 공식 성우의 해설이 이어집니다.');
+  parts.push('함께 둘러보실까요?');
+  return dedupeDocentSentences(parts.join(' '));
 }
 
 const ODII_PLACES = ODII_RAW.map(row => {
@@ -3336,6 +3519,117 @@ const ODII_PLACES = ODII_RAW.map(row => {
 const ALL_PLACES = LANDMARKS.concat(ODII_PLACES);
 const PLACE_BY_ID = new Map(ALL_PLACES.map(p => [p.id, p]));
 const PAGE_SIZE = 80;
+
+/* ===== v5.3 이달의 축제 (festivals.js · 매월 1일 갱신) ===== */
+const FESTIVAL_RAW = Array.isArray(window.ROCENT_FESTIVALS) ? window.ROCENT_FESTIVALS : [];
+const FESTIVAL_UPDATED = window.ROCENT_FESTIVALS_UPDATED || '';
+
+function parseFestivalDate(str) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str || ''));
+  if (!m) return null;
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+}
+function festivalToday() {
+  const n = new Date();
+  return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+}
+function fmtFestivalPeriod(f) {
+  const s = parseFestivalDate(f.start), e = parseFestivalDate(f.end);
+  if (!s || !e) return '';
+  const md = d => (d.getMonth() + 1) + '.' + d.getDate();
+  return md(s) + '~' + md(e);
+}
+function fmtFestivalPeriodSpeech(f) {
+  const s = parseFestivalDate(f.start), e = parseFestivalDate(f.end);
+  if (!s || !e) return '';
+  return (s.getMonth() + 1) + '월 ' + s.getDate() + '일부터 ' + (e.getMonth() + 1) + '월 ' + e.getDate() + '일까지';
+}
+function festivalStatus(f) {
+  const start = parseFestivalDate(f.start), end = parseFestivalDate(f.end), today = festivalToday();
+  if (!start || !end || isNaN(start.getTime()) || isNaN(end.getTime())) return { key: 'open', label: '이달의 축제' };
+  if (today < start) {
+    const d = Math.ceil((start - today) / 86400000);
+    return { key: 'soon', label: 'D-' + d + ' 개막' };
+  }
+  if (today > end) return { key: 'over', label: '종료' };
+  const left = Math.round((end - today) / 86400000);
+  return { key: 'now', label: left === 0 ? '오늘 마감' : '진행 중 · D-' + left };
+}
+function festivalToPlace(f) {
+  const lat = Number(f.lat), lng = Number(f.lng);
+  const periodSpeech = fmtFestivalPeriodSpeech(f);
+  return {
+    id: 'festival_' + f.id,
+    festival: true,
+    region: f.region,
+    cat: '이달의 축제',
+    name: f.name,
+    addr: f.addr || f.area || f.region || '',
+    lat: lat, lng: lng,
+    theme: f.area || '',
+    story: String(f.desc || '') + (periodSpeech ? ' 축제 기간은 ' + periodSpeech + '입니다.' : ''),
+    tip: [f.tip, f.source ? '출처: ' + f.source : ''].filter(Boolean).join(' · '),
+    mapsUrl: 'https://maps.google.com/?q=' + lat.toFixed(6) + ',' + lng.toFixed(6)
+  };
+}
+const FESTIVAL_BY_ID = new Map(FESTIVAL_RAW.map(f => ['festival_' + f.id, festivalToPlace(f)]));
+
+/* 종료된 축제는 자동으로 숨기고, 진행 중 → 개막 임박 순으로 정렬 */
+function getActiveFestivals() {
+  const today = festivalToday();
+  return FESTIVAL_RAW.filter(f => {
+    const end = parseFestivalDate(f.end);
+    return !!(end && today <= end);
+  }).slice().sort((a, b) => {
+    const sa = festivalStatus(a).key === 'now' ? 0 : 1;
+    const sb = festivalStatus(b).key === 'now' ? 0 : 1;
+    if (sa !== sb) return sa - sb;
+    return String(a.start).localeCompare(String(b.start));
+  });
+}
+
+function renderFestivalStrip() {
+  const strip = document.getElementById('festivalStrip');
+  const section = document.getElementById('festivalSection');
+  if (!strip || !section) return;
+  const list = getActiveFestivals();
+  const badge = document.getElementById('festivalBadge');
+  const upd = document.getElementById('festivalUpdated');
+  if (upd) upd.textContent = FESTIVAL_UPDATED ? (FESTIVAL_UPDATED.replace(/-/g, '.') + ' 갱신') : '매월 1일 갱신';
+  if (!list.length) { section.hidden = true; strip.innerHTML = ''; return; }
+  section.hidden = state.mode === 'pro';
+  strip.innerHTML = '';
+  if (badge) badge.textContent = '이달의 축제 ' + list.length + '곳';
+  for (const f of list) {
+    const st = festivalStatus(f);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'festival-card' + (st.key === 'now' ? ' now' : '');
+    btn.dataset.festival = f.id;
+    btn.setAttribute('aria-label', '이달의 축제 ' + f.name + ' · ' + st.label + ' · 지도와 해설 열기');
+    btn.innerHTML =
+      '<span class="festival-badge">이달의 축제 · ' + escapeHtml(st.label) + '</span>' +
+      '<strong class="festival-name">' + escapeHtml(f.name) + '</strong>' +
+      '<span class="festival-meta">' + escapeHtml(fmtFestivalPeriod(f)) + ' · ' + escapeHtml(f.area || f.region) + '</span>' +
+      '<span class="festival-desc">' + escapeHtml(f.desc || '') + '</span>' +
+      '<span class="festival-go">지도 보기 · 도슨트 해설 듣기 →</span>';
+    btn.addEventListener('click', () => openFestival(f.id));
+    strip.appendChild(btn);
+  }
+}
+
+/* 축제 카드 탭: 지도·해설 대상을 축제장으로 옮기고 차임벨과 함께 도슨트 해설을 재생 */
+function openFestival(id) {
+  const lm = FESTIVAL_BY_ID.get('festival_' + id);
+  if (!lm) return;
+  updateActiveSign(lm, true);
+  setStatus('live', '이달의 축제 · ' + lm.name + ' (' + (lm.theme || lm.region) + ')');
+  speakLandmark(lm, { userInitiated: true });
+  try {
+    const sign = document.querySelector('.sign-outer');
+    if (sign && typeof sign.scrollIntoView === 'function') sign.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) {}
+}
 
 /* ===== v5.1 음성 해설 플레이어: ① 오디 공식 성우 MP3 → ② 내장 AI 음성 → ③ 기기 TTS ===== */
 const ODII_AUDIO = (window.ODII_AUDIO && window.ODII_AUDIO.items) ? window.ODII_AUDIO : null;
@@ -3369,6 +3663,79 @@ let playAttemptId = 0;       // 재생 시도 토큰 — 오래된 비동기 콜
 let loadWatchdogTimer = null;
 let ttsStartTimer = null;
 let ttsEndTimer = null;
+let narrationSeq = 0;        // 차임벨 대기 중 다른 재생 요청이 들어오면 취소하는 토큰
+
+/* ===== v5.3 도슨트 차임벨(딩동) — Web Audio API 2음 안내음 (외부 파일 없이 오프라인 동작) ===== */
+const DOCENT_CHIME = {
+  notes: [523.25, 659.25],   // 도(C5) → 미(E5)
+  duration: 0.45,            // 전체 약 0.45초
+  gain: 0.16,
+  enabled: true
+};
+let docentChimeCtx = null;
+
+function isChimeMuted() {
+  if (!DOCENT_CHIME.enabled) return true;
+  if (state && state.muted) return true;
+  if (audioEl && audioEl.muted) return true;
+  return false;
+}
+
+function getDocentChimeCtx() {
+  if (docentChimeCtx) return docentChimeCtx;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    docentChimeCtx = new AC();
+  } catch (e) { docentChimeCtx = null; }
+  return docentChimeCtx;
+}
+
+/* 해설 시작 직전 차임벨 재생. 끝나면(또는 건너뛰면) resolve.
+   사용자 음소거 · 오디오 미언락(AudioContext suspended) · 미지원 환경에서는 조용히 스킵 */
+function playDocentChime() {
+  if (isChimeMuted()) return Promise.resolve(false);
+  const ctx = getDocentChimeCtx();
+  if (!ctx || typeof ctx.createOscillator !== 'function') return Promise.resolve(false);
+  const ready = (ctx.state === 'running')
+    ? Promise.resolve(true)
+    : new Promise(resolve => {
+        let done = false;
+        const finish = ok => { if (!done) { done = true; resolve(ok); } };
+        try {
+          if (typeof ctx.resume === 'function') {
+            const rp = ctx.resume();
+            if (rp && typeof rp.then === 'function') rp.then(() => finish(ctx.state === 'running')).catch(() => finish(false));
+          }
+        } catch (e) { finish(false); }
+        setTimeout(() => finish(ctx.state === 'running'), 120);   // 제스처 밖이면 resume()이 끝나지 않으므로 조용히 스킵
+      });
+  return ready.then(ok => {
+    if (!ok) return false;
+    try {
+      const t0 = ctx.currentTime + 0.02;
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(DOCENT_CHIME.gain, t0);
+      master.gain.exponentialRampToValueAtTime(0.0001, t0 + DOCENT_CHIME.duration);
+      master.connect(ctx.destination);
+      DOCENT_CHIME.notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        const start = t0 + i * 0.16;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, start);
+        g.gain.setValueAtTime(0.0001, start);
+        g.gain.exponentialRampToValueAtTime(1, start + 0.03);       // 부드러운 어택
+        g.gain.exponentialRampToValueAtTime(0.0001, start + 0.28);  // 부드러운 감쇠
+        osc.connect(g);
+        g.connect(master);
+        osc.start(start);
+        osc.stop(start + 0.32);
+      });
+    } catch (e) { return false; }
+    return new Promise(resolve => setTimeout(() => resolve(true), Math.round(DOCENT_CHIME.duration * 1000)));
+  });
+}
 
 function normAudioTitle(t) {
   return String(t || '')
@@ -3402,6 +3769,73 @@ function audioSourceFor(lm) {
     return { mode: 'odii', url: AUDIO_BASE + e[0], badge: '오디 성우 녹음', title: title, seconds: Number(e[1]) || 0 };
   }
   return localSourceFor(lm);
+}
+
+/* 오디 공식 성우 녹음이 있는 곳은 '재생 직전 안내'에 성우 해설 안내를 자연스럽게 덧붙임 */
+ODII_PLACES.forEach(lm => {
+  if (audioSourceFor(lm)) lm.story = odiiStoryText(lm.name, lm.theme, lm.addr, true);
+});
+
+/* 라디오 도슨트 어투의 구어체 대본 — 오디 성우 MP3가 없는 명소의 폴백 TTS와 해설 안내에 사용 */
+function buildDocentScript(lm, opts) {
+  const o = opts || {};
+  if (!lm) return '';
+  const mode = o.mode || 'tts';   // 'tts' = 폴백 TTS 전체 해설 · 'intro' = 재생 직전 짧은 안내
+  const region = String(lm.region || '').replace(/[·•]/g, ' ').replace(/\s+/g, ' ').trim() || '이곳';
+  const name = cleanDocentName(lm.name);
+  const addr = cleanDocentText(lm.addr || '');
+  const theme = cleanDocentText(lm.theme || '');
+  const parts = ['지금 지나시는 곳은 ' + region + '의 ' + name + '입니다.'];
+
+  if (mode === 'intro') {
+    if (theme) parts.push(theme + ' 이야기 코스에 담긴 곳이에요.');
+    if (addr) parts.push('위치는 ' + addr + ' 일대입니다.');
+    parts.push('잠시 후 도슨트 해설과 함께 둘러보실까요?');
+    return dedupeDocentSentences(parts.join(' '));
+  }
+
+  // 오디 공식 관광지(lm.odii)는 안내 문구가 아니라 이름·테마·위치로 해설 대본을 새로 만듭니다.
+  const story = lm.odii ? '' : cleanDocentText(lm.story || '');
+  if (story) {
+    parts.push(story);
+  } else {
+    if (theme) parts.push(theme + ' 이야기 코스에 들어 있는 명소인데요.');
+    if (addr) parts.push('위치는 ' + addr + ' 일대입니다.');
+    parts.push('한국관광공사 오디에 소개된 관광지입니다.');
+  }
+
+  // 팁은 퀴즈·화면 안내 문구를 빼고 짧은 이야기만 덧붙임
+  const tipRaw = String(lm.tip || '');
+  if (!lm.odii && !lm.festival && tipRaw && !/^아이와\s*퀴즈/.test(tipRaw) && tipRaw.indexOf('[') === -1) {
+    const tip = cleanDocentText(tipRaw);
+    if (tip) parts.push(tip);
+  }
+
+  // 부드러운 마무리 (명소마다 같은 문장이 반복되지 않게 결정적으로 선택)
+  const closing = DOCENT_CLOSINGS[quizHash(String(lm.id || name)) % DOCENT_CLOSINGS.length];
+  parts.push(closing);
+  return dedupeDocentSentences(parts.join(' '));
+}
+
+/* 기기 speechSynthesis 음성 고르기 — 한국어 자연 음성을 우선 (Natural / Neural / Wavenet / Google 한국의 / Yuna / Sora / Samsung 등) */
+const KO_VOICE_PRIORITY = [
+  /natural/i, /neural/i, /wavenet/i, /google\s*한국/i, /yuna/i, /sora/i, /samsung/i,
+  /premium/i, /enhanced/i, /korean/i, /한국/i
+];
+function pickKoreanVoice() {
+  if (!hasTts() || typeof window.speechSynthesis.getVoices !== 'function') return null;
+  let voices = [];
+  try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { voices = []; }
+  const ko = voices.filter(v => v && v.lang && /^ko([-_]|$)/i.test(String(v.lang)));
+  if (!ko.length) return null;
+  for (let i = 0; i < KO_VOICE_PRIORITY.length; i++) {
+    const re = KO_VOICE_PRIORITY[i];
+    for (let j = 0; j < ko.length; j++) {
+      const v = ko[j];
+      if (re.test(String(v.name || '') + ' ' + String(v.voiceURI || ''))) return v;
+    }
+  }
+  return ko[0];
 }
 
 function hasTts() {
@@ -3548,6 +3982,8 @@ function setLoadWatchdog(attempt, lm) {
 
 function stopSpeaking() {
   playAttemptId++;                 // 진행 중인 재생 시도·비동기 콜백·타이머를 모두 무효화
+  narrationSeq++;                  // 차임벨 대기 중이던 다음 해설 시작도 취소
+  state.narrationPending = false;
   clearLoadWatchdog();
   clearTtsTimers();
   audioState.ttsActive = false;
@@ -3558,6 +3994,7 @@ function stopSpeaking() {
   }
   const hadAudio = audioState.lmId;
   state.speakingId = null;
+  state.pendingId = null;
   audioState.lmId = null;
   audioState.mode = null;
   audioState.url = '';
@@ -3891,12 +4328,14 @@ function startTts(lm) {
   audioState.fallbackNote = '';
   state.speakingId = lm.id;
 
-  const utter = new SpeechSynthesisUtterance(lm.region + ' ' + lm.name + '. ' + lm.story);
+  const utter = new SpeechSynthesisUtterance(buildDocentScript(lm));
   utter.lang = 'ko-KR';
-  utter.rate = clampRate(state.rate);
+  // 안정적·온화한 톤: 기본 0.94배속 · 피치 1.02 (사용자 속도 설정은 곱해서 반영)
+  utter.rate = Math.max(0.5, Math.min(1.5, 0.94 * clampRate(state.rate)));
+  utter.pitch = 1.02;
 
-  const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-  const ko = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ko'));
+  // 한국어 자연 음성 우선 선택 (Natural / Neural / Wavenet / Google 한국의 / Yuna / Sora / Samsung 등)
+  const ko = pickKoreanVoice();
   if (ko) utter.voice = ko;
   audioState.utter = utter;
 
@@ -3996,7 +4435,7 @@ function syncPlayerToPlace(lm) {
   if (note) {
     note.hidden = false;
     note.textContent = hasTts()
-      ? '이 명소는 공식 녹음 파일이 없어 [해설 듣기]를 누르면 기기 음성(TTS)으로 읽어 드려요.'
+      ? '이 명소는 공식 녹음 파일이 없어 [해설 듣기]를 누르면 자연스러운 도슨트 음성(TTS)으로 들려드려요.'
       : '이 명소는 공식 녹음 파일이 없어 텍스트 해설로 안내합니다.';
   }
 }
@@ -4016,6 +4455,8 @@ const state = {
   simTimer: null,
   simIndex: 0,
   speakingId: null,
+  pendingId: null,
+  narrationPending: false,
   triggeredInSession: new Set(),
   mode: 'family',
   courseId: null,
@@ -4069,7 +4510,7 @@ function fmtDist(m) {
 }
 
 function getLandmark(id) {
-  return PLACE_BY_ID.get(id) || ALL_PLACES[0];
+  return PLACE_BY_ID.get(id) || FESTIVAL_BY_ID.get(id) || ALL_PLACES[0];
 }
 
 function getCourse(id) {
@@ -4152,6 +4593,8 @@ function setMode(mode) {
   document.getElementById('proNotice').hidden = fam;
   document.getElementById('proPanel').hidden = fam;
   document.getElementById('courseSection').hidden = !fam;
+  const festSection = document.getElementById('festivalSection');
+  if (festSection) festSection.hidden = !fam || !getActiveFestivals().length;
   document.getElementById('passportSection').hidden = !fam;
   document.getElementById('shareSection').hidden = !fam;
   const lm = getLandmark(state.selectedId);
@@ -4186,7 +4629,7 @@ function updateActiveSign(lm, persist = false) {
     ? ('오디 공식' + (lm.theme ? ' · ' + lm.theme : ''))
     : (lm.partner ? (lm.cat + ' · 로컬 파트너') : lm.cat);
   const storyLabel = document.getElementById('storyLabel');
-  if (storyLabel) storyLabel.textContent = lm.odii ? '오디 공식 안내' : '표지판 25초 해설';
+  if (storyLabel) storyLabel.textContent = lm.odii ? '오디 공식 안내' : (lm.festival ? '이달의 축제 안내' : '표지판 25초 해설');
   document.getElementById('activeTitle').textContent = lm.name;
   document.getElementById('activeAddr').textContent = lm.odii
     ? (lm.addr + ' · ' + lm.lat.toFixed(5) + ', ' + lm.lng.toFixed(5))
@@ -4393,7 +4836,7 @@ function updateCourseUI() {
     b.innerHTML = '<span class="course-stop-num">' + (i + 1) + '</span>' + escapeHtml(p.name);
     b.addEventListener('click', () => {
       updateActiveSign(p, true);
-      if (state.autoSpeak) speakLandmark(p);
+      if (state.autoSpeak) speakLandmark(p, { userInitiated: true });
     });
     stopsBox.appendChild(b);
   });
@@ -4573,7 +5016,7 @@ function renderList() {
 
       btn.addEventListener('click', () => {
         updateActiveSign(lm, true);
-        if (state.autoSpeak) speakLandmark(lm);
+        if (state.autoSpeak) speakLandmark(lm, { userInitiated: true });
       });
       box.appendChild(btn);
     }
@@ -4603,20 +5046,72 @@ function escapeHtml(s) {
 }
 
 /* ---------- Speech: ① 오디 성우 CDN 스트리밍 → ② 내장 AI 음성 → ③ 기기 TTS → ④ 텍스트 해설 ---------- */
-function speakLandmark(lm) {
+/* 문장 끊김 방지 큐잉 — 가까운 명소가 연달아 들어올 때 앞 해설이 끝난 뒤 차임벨과 함께 이어서 재생 */
+const NARRATION_QUEUE_MAX = 2;
+let narrationQueue = [];     // [{ lm, dist }]
+
+function clearNarrationQueue() {
+  narrationQueue = [];
+}
+
+function enqueueNarration(lm, dist) {
+  if (!lm) return false;
+  if (state.speakingId === lm.id) return false;
+  if (narrationQueue.some(q => q.lm.id === lm.id)) return false;
+  if (narrationQueue.length >= NARRATION_QUEUE_MAX) narrationQueue.shift();   // 오래된 대기 항목을 밀어내고 최신 유지
+  narrationQueue.push({ lm: lm, dist: dist });
+  return true;
+}
+
+function drainNarrationQueue() {
+  if (!narrationQueue.length) return false;
+  const next = narrationQueue.shift();
+  if (!next || !next.lm) return false;
+  if (state.simTimer) {
+    updateActiveSign(next.lm, true);
+    setStatus('sim', '가상 주행 중 · [' + next.lm.region + '] "' + next.lm.name + '" 표지판 통과 감지!');
+  } else if (autoOn) {
+    markDrivePlayed(next.lm.id);
+    updateActiveSign(next.lm, true);
+    setStatus('live', '주행 자동 안내 · [' + next.lm.region + '] ' + next.lm.name + (next.dist != null ? ' 반경 진입 (' + fmtDist(next.dist) + ')' : '') + ' · 대기열에서 이어서 안내');
+  } else {
+    updateActiveSign(next.lm, true);
+  }
+  if (state.autoSpeak) speakLandmark(next.lm);
+  return true;
+}
+
+function speakLandmark(lm, opts) {
+  if (!lm) return;
+  const o = opts || {};
+  if (o.userInitiated) clearNarrationQueue();   // 사용자가 직접 고르면 대기열을 비우고 즉시 전환
   const note = document.getElementById('ttsNote');
   if (autoOn) markDrivePlayed(lm.id);
 
   stopSpeaking();
+  state.narrationPending = true;
+  state.pendingId = lm.id;
+  const seq = ++narrationSeq;
   if (note) { note.hidden = true; note.textContent = ''; }
 
+  // 해설 시작 직전 부드러운 2음 차임벨(딩동) — 음소거·오디오 미언락이면 조용히 건너뜀
+  playDocentChime().then(() => {
+    if (seq !== narrationSeq) return;   // 차임벨 사이 다른 재생 요청이 들어옴
+    state.narrationPending = false;
+    state.pendingId = null;
+    beginNarration(lm);
+  });
+}
+
+function beginNarration(lm) {
+  const note = document.getElementById('ttsNote');
   const src = audioSourceFor(lm);
   if (src && audioEl) { playAudioSource(lm, src); return; }
 
   if (hasTts()) {
     if (note) {
       note.hidden = false;
-      note.textContent = '이 명소는 공식 녹음 파일이 없어 기기 음성(TTS)으로 읽어 드려요. 소리가 들리지 않으면 아래 텍스트 해설을 읽어 주세요.';
+      note.textContent = '이 명소는 공식 녹음 파일이 없어 자연스러운 도슨트 음성(TTS)으로 들려드려요. 소리가 들리지 않으면 아래 텍스트 해설을 읽어 주세요.';
     }
     startTts(lm);
     return;
@@ -4689,6 +5184,14 @@ function unlockAudio() {
       }
     }
   } catch (e) {}
+  // 도슨트 차임벨용 AudioContext도 같은 제스처 안에서 미리 깨워 둠
+  try {
+    const cc = getDocentChimeCtx();
+    if (cc && cc.state === 'suspended' && typeof cc.resume === 'function') {
+      const rp = cc.resume();
+      if (rp && typeof rp.catch === 'function') rp.catch(() => {});
+    }
+  } catch (e) {}
   const uel = document.getElementById('unlockAudioEl');
   if (!uel) return Promise.resolve(false);
   let pr = null;
@@ -4747,6 +5250,7 @@ function releaseDriveWakeLock() {
 }
 
 function isNarrationActive() {
+  if (state.narrationPending) return true;
   if (state.speakingId == null) return false;
   if (audioState.blocked) return false;
   if (audioState.mode === 'tts') return !!audioState.ttsActive;
@@ -4790,6 +5294,15 @@ function pickDriveTarget(lat, lng, opts) {
 }
 
 function playDrivePlace(lm, dist) {
+  // 앞선 해설이 재생 중이면 뚝 끊지 않고 대기열(최대 2건)에 넣었다가 종료 후 차임벨과 함께 이어서 재생
+  if (isNarrationActive()) {
+    const queued = enqueueNarration(lm, dist);
+    const cur = getLandmark(state.speakingId || state.pendingId);
+    if (queued) {
+      setStatus('live', '주행 중 · ' + cur.name + ' 해설이 끝나면 ' + lm.name + ' 해설을 이어서 들려드려요 (대기 ' + narrationQueue.length + '건)');
+    }
+    return;
+  }
   markDrivePlayed(lm.id);
   updateActiveSign(lm, true);
   setStatus('live', '주행 자동 안내 · [' + lm.region + '] ' + lm.name + ' 반경 진입 (' + fmtDist(dist) + ')');
@@ -4810,10 +5323,15 @@ function evaluateDriveAtPosition() {
   driveZone = zone;
 
   if (isNarrationActive()) {
-    // 재생 중에도 반경에 새로 들어온 미재생 명소가 있으면 그 명소로 곧바로 전환
+    // 재생 중에도 반경에 새로 들어온 미재생 명소가 있으면 대기열에 넣어 해설이 끝난 뒤 자연스럽게 이어서 안내
     const next = newlyEntered.size ? pickDriveTarget(state.userLat, state.userLng, { onlyIds: newlyEntered }) : null;
-    if (next) { playDrivePlace(next.place, next.dist); return; }
-    const cur = getLandmark(state.speakingId);
+    if (next) {
+      const queued = enqueueNarration(next.place, next.dist);
+      const cur = getLandmark(state.speakingId || state.pendingId);
+      if (queued) setStatus('live', '주행 중 · ' + cur.name + ' 해설이 끝나면 ' + next.place.name + ' 해설을 이어서 들려드려요 (대기 ' + narrationQueue.length + '건)');
+      return;
+    }
+    const cur = getLandmark(state.speakingId || state.pendingId);
     setStatus('live', '주행 중 · ' + cur.name + ' 해설 재생 중 (' + fmtDist(nearestD) + ' 거리 명소)');
     return;
   }
@@ -4828,8 +5346,11 @@ function evaluateDriveAtPosition() {
   setStatus('live', '주행 중 · 반경 ' + fmtRadius(state.radiusM) + ' 밖 · 가장 가까운 명소: ' + nearest.region + ' ' + nearest.name + ' (' + fmtDist(nearestD) + ')');
 }
 
-/* 해설이 끝났을 때: 근처에 아직 재생하지 않은 명소가 있으면 이어서 자동 안내 */
+/* 해설이 끝났을 때: 대기열이 있으면 차임벨과 함께 이어서 재생, 없으면 근처에 아직 재생하지 않은 명소를 자동 안내 */
 function onNarrationEnded(finishedId) {
+  if (narrationQueue.length && state.autoSpeak) {
+    if (drainNarrationQueue()) return;
+  }
   if (!autoOn || state.simTimer) return;
   if (state.watchId == null) return;
   if (state.userLat == null || state.userLng == null) return;
@@ -4875,6 +5396,7 @@ function endDrive(showStatus) {
   autoOn = false;
   driveUnlocked = false;
   driveZone = new Set();
+  clearNarrationQueue();
   stopGps();
   releaseDriveWakeLock();
   stopSpeaking();
@@ -4902,8 +5424,13 @@ function onPosition(pos) {
 
     if (nearestD <= state.radiusM && !state.triggeredInSession.has(nearest.id)) {
       state.triggeredInSession.add(nearest.id);
-      updateActiveSign(nearest, true);
-      if (state.autoSpeak) speakLandmark(nearest);
+      if (isNarrationActive() && state.autoSpeak) {
+        // 앞선 해설을 끊지 않고 대기열에 넣었다가 이어서 안내
+        enqueueNarration(nearest, nearestD);
+      } else {
+        updateActiveSign(nearest, true);
+        if (state.autoSpeak) speakLandmark(nearest);
+      }
     }
   }
 }
@@ -4925,6 +5452,7 @@ function beginGpsWatch() {
     try { navigator.geolocation.clearWatch(state.watchId); } catch (e) {}
     state.watchId = null;
   }
+  clearNarrationQueue();
   state.triggeredInSession.clear();
   try {
     state.watchId = navigator.geolocation.watchPosition(
@@ -4974,6 +5502,7 @@ function toggleGps() {
 
 function stopSim() {
   if (state.simTimer) { clearInterval(state.simTimer); state.simTimer = null; }
+  clearNarrationQueue();
   document.getElementById('simBtn').classList.remove('active-sim');
   document.getElementById('simBtnLabel').textContent = '가상 주행 테스트';
 }
@@ -4985,6 +5514,12 @@ function runSimStep() {
   state.simIndex = (state.simIndex + 1) % list.length;
   state.userLat = null;
   state.userLng = null;
+  if (isNarrationActive() && state.autoSpeak) {
+    // 앞선 해설을 뚝 끊지 않고 대기열(최대 2건)에 넣었다가 끝난 뒤 차임벨과 함께 이어서 안내
+    const queued = enqueueNarration(lm, null);
+    if (queued) setStatus('sim', '가상 주행 중 · [' + lm.region + '] "' + lm.name + '" 대기열 추가 (앞 해설이 끝나면 이어서 안내)');
+    return;
+  }
   updateActiveSign(lm, true);
   setStatus('sim', '가상 주행 중 · [' + lm.region + '] "' + lm.name + '" 표지판 통과 감지!');
   if (state.autoSpeak) speakLandmark(lm);
@@ -5122,7 +5657,7 @@ document.getElementById('driveEndBtn').addEventListener('click', () => endDrive(
 document.getElementById('quickListenBtn').addEventListener('click', () => {
   const lm = getLandmark('gbg');
   updateActiveSign(lm, true);
-  speakLandmark(lm);
+  speakLandmark(lm, { userInitiated: true });
   try {
     const sign = document.querySelector('.sign-outer');
     if (sign && typeof sign.scrollIntoView === 'function') sign.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -5158,7 +5693,7 @@ document.getElementById('speakBtn').addEventListener('click', () => {
     if (audioState.mode === 'tts') { stopSpeaking(); return; }
     if (audioState.mode === 'odii' || audioState.mode === 'local') { toggleAudioPlay(); return; }
   }
-  speakLandmark(lm);
+  speakLandmark(lm, { userInitiated: true });
 });
 
 document.querySelectorAll('.speed-btn').forEach(btn => {
@@ -5174,7 +5709,7 @@ document.getElementById('nextBtn').addEventListener('click', () => {
   const idx = list.findIndex(l => l.id === state.selectedId);
   const next = list[(idx + 1) % list.length];
   updateActiveSign(next, true);
-  if (state.autoSpeak) speakLandmark(next);
+  if (state.autoSpeak) speakLandmark(next, { userInitiated: true });
 });
 
 document.getElementById('quizToggle').addEventListener('click', toggleQuizOpen);
@@ -5252,18 +5787,27 @@ document.querySelectorAll('.cat-chip').forEach(ch => {
 document.getElementById('shareQuote').textContent = SHARE_TEXT;
 document.getElementById('proRiderCount').textContent = fmtNum(countCat('라이더 성지')) + '곳';
 document.getElementById('proFoodCount').textContent = fmtNum(countCat('맛집·카페')) + '곳';
-if (ODII_AUDIO && ODII_AUDIO.counts) {
-  const ac = document.getElementById('audioCount');
-  if (ac) {
-    let n = 0;
-    for (const lm of ALL_PLACES) { if (odiiAudioEntry(lm)) n++; }
-    ac.textContent = fmtNum(n || ODII_AUDIO.counts.places || 0);
+/* 실제 MP3 해설 커버리지 그대로 계산 — 오디 성우 녹음 1,101곳 + 내장 AI 음성(오디와 겹치지 않는 5곳) = 1,106곳,
+   나머지는 구어체 도슨트 TTS로 안내 (과장 없이 투명하게 표시) */
+(function initAudioCoverage() {
+  let odiiN = 0, localOnlyN = 0;
+  for (const lm of ALL_PLACES) {
+    const hasOdii = !!odiiAudioEntry(lm);
+    const hasLocal = !!LOCAL_AUDIO[lm.id];
+    if (hasOdii) odiiN++;
+    if (!hasOdii && hasLocal) localOnlyN++;
   }
-}
-const lac = document.getElementById('localAudioCount');
-if (lac) lac.textContent = fmtNum(Object.keys(LOCAL_AUDIO).length);
+  const mp3N = odiiN + localOnlyN;
+  const ttsN = ALL_PLACES.length - mp3N;
+  const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = fmtNum(v); };
+  setTxt('audioCount', odiiN || (ODII_AUDIO && ODII_AUDIO.counts ? ODII_AUDIO.counts.places : 0));
+  setTxt('localAudioCount', localOnlyN);
+  setTxt('mp3Count', mp3N);
+  setTxt('ttsCount', ttsN);
+})();
 applyRate(state.rate);
 renderCourseStrip();
+renderFestivalStrip();
 updateActiveSign(getLandmark(state.selectedId), false);
 setDriveUI(false);
 
