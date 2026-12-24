@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>로슨트 — 길위의 도슨트</title>
-<meta name="description" content="주행 중 지나치는 전국 2,354곳 명소의 이야기를 들려주는 길 위의 도슨트, 로슨트. 오디 공식 성우 녹음 1,101곳 스트리밍 + 내장 AI 음성 5곳 + 구어체 도슨트 TTS + 전국 박물관·미술관 300곳·전통시장 200곳·체험농장 57곳 공공데이터 통합 탐색. 공공데이터 활용 민간 시범 서비스.">
+<meta name="description" content="주행 중 지나치는 전국 2,354곳 명소의 이야기를 들려주는 길 위의 도슨트, 로슨트. 오디 공식 성우 녹음 1,101곳 스트리밍 + 내장 AI 음성 5곳 + 구어체 도슨트 TTS + 전국 박물관·미술관 300곳·전통시장 200곳·체험농장 81곳 공공데이터 통합 탐색 · 유튜브·인스타 화제 명소 24곳. 공공데이터 활용 민간 시범 서비스.">
 <meta name="theme-color" content="#F7F7F5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B0C0E" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#F7F7F5">
@@ -895,7 +895,7 @@ body[data-sheet="open"] .detail-sheet,
   .pub-strip, .rider-strip, .course-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .festival-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.pub-card, .festival-card, .rider-card, .theme-card, .ice-card, .course-card {
+.pub-card, .hot-card, .festival-card, .rider-card, .theme-card, .ice-card, .course-card {
   display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
   width: 100%; text-align: left; padding: 14px;
   border-radius: 16px; border: 1px solid var(--line);
@@ -1524,6 +1524,25 @@ body[data-mode="pro"] .panel, body[data-mode="pro"] .pro-card { border-color: va
 
   <!-- ── 탭 2 · 탐색 ───────────────────────────────────────────── -->
   <div class="tab-view" id="viewExplore" data-view="explore" role="tabpanel" aria-label="탐색">
+      <section class="section public-section" id="hotSection" aria-label="화제의 명소 — 유튜브·인스타 고평점">
+        <div class="section-head">
+          <h2>화제의 명소 <span class="pub-head-badge" id="hotBadge">전망대·자연 · 카페·베이커리 · 가족·나들이</span></h2>
+          <span id="hotUpdated">2026.12.24 갱신</span>
+        </div>
+        <div class="filters" role="group" aria-label="화제의 명소 종류 필터" id="hotKindFilters">
+          <button type="button" class="chip hot-kind-chip" data-hkind="전체" aria-pressed="true">전체</button>
+          <button type="button" class="chip hot-kind-chip" data-hkind="view" aria-pressed="false">전망대·자연</button>
+          <button type="button" class="chip hot-kind-chip" data-hkind="cafe" aria-pressed="false">카페·베이커리</button>
+          <button type="button" class="chip hot-kind-chip" data-hkind="family" aria-pressed="false">가족·나들이</button>
+        </div>
+        <div class="pub-strip" id="hotStrip"></div>
+        <button type="button" class="more-btn pub-more-btn" id="hotMoreBtn" hidden>더 보기</button>
+        <details class="fold">
+          <summary>화제의 명소 안내</summary>
+          <p class="section-request-note" id="hotNote">유튜브·인스타그램·네이버 후기에서 자주 언급되는 고평점 명소를 Google Maps로 영업 상태·평점·좌표를 확인해 정리했어요(2026.12.24 기준) · 운영시간·입장료·주차는 바뀔 수 있으니 방문 전에 확인하세요.</p>
+        </details>
+      </section>
+
       <section class="section public-section" id="publicSection" aria-label="전국 공공데이터 통합 탐색">
         <div class="section-head">
           <h2>공공데이터 탐색 <span class="pub-head-badge" id="publicBadge">박물관·미술관 · 전통시장 · 체험농장</span></h2>
@@ -1539,7 +1558,7 @@ body[data-mode="pro"] .panel, body[data-mode="pro"] .pro-card { border-color: va
         <button type="button" class="more-btn pub-more-btn" id="publicMoreBtn" hidden>더 보기</button>
         <details class="fold">
           <summary>공공데이터 안내</summary>
-          <p class="section-request-note" id="publicNote">공공데이터포털 표준데이터(전국박물관미술관정보 · 전국전통시장 · 전국농어촌체험휴양마을)에서 정리한 참고 정보예요 · 운영시간·휴관·장날·수확 시기는 바뀔 수 있으니 방문 전에 지도 앱에서 확인하세요.</p>
+          <p class="section-request-note" id="publicNote">공공데이터포털 표준데이터(전국박물관미술관정보 · 전국전통시장 · 전국농어촌체험휴양마을)에서 정리한 참고 정보예요 · 2026.12.24에는 웹 검색·Google Maps로 확인한 인기 과수원·체험농장 24곳을 더했어요 · 운영시간·휴관·장날·수확 시기는 바뀔 수 있으니 방문 전에 지도 앱에서 확인하세요.</p>
         </details>
       </section>
 
@@ -1904,6 +1923,7 @@ body[data-mode="pro"] .panel, body[data-mode="pro"] .pro-card { border-color: va
 <script src="rider-themes.js"></script>
 <script src="public-places.js"></script>
 <script src="civic-places.js"></script>
+<script src="hot-places.js"></script>
 <!-- v6.0 실제 도로 내비: Leaflet 1.9.4 공식 CDN(unpkg). 실패 시 인라인 스크립트가 jsdelivr·cdnjs 로 폴백 로드 -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
@@ -3314,9 +3334,10 @@ function publicStory(p) {
     return parts.join(' ');
   }
   if (p.kind === 'farm') {
-    const parts = ['지금 지나시는 곳은 ' + where + '의 ' + p.name + ' 체험마을입니다.'];
+    const parts = ['지금 지나시는 곳은 ' + where + '의 ' + p.name + ' 체험농장입니다.'];
     if (Array.isArray(p.fruits) && p.fruits.length) parts.push(p.fruits.join(', ') + ' 수확 체험을 할 수 있는 곳이에요.');
     if (p.prog) parts.push(p.prog + ' 같은 프로그램을 운영합니다.');
+    if (p.desc) parts.push(String(p.desc));
     parts.push('수확 시기와 운영 일정은 날씨에 따라 달라질 수 있으니 방문 전에 확인하세요.');
     return parts.join(' ');
   }
@@ -3336,8 +3357,9 @@ function publicTip(p) {
   } else if (p.kind === 'farm') {
     if (Array.isArray(p.fruits) && p.fruits.length) bits.push(p.fruits.join('·') + ' 수확 체험');
     if (p.prog) bits.push(p.prog);
+    if (p.rating) bits.push('평점 ' + Number(p.rating).toFixed(1) + (p.reviews ? ' (' + fmtNum(p.reviews) + ')' : ''));
   }
-  bits.push('출처: ' + PUBLIC_SOURCE + ' · ' + (PUBLIC_KIND_LABEL[p.kind] || '공공데이터'));
+  bits.push('출처: ' + (p.source || PUBLIC_SOURCE) + ' · ' + (PUBLIC_KIND_LABEL[p.kind] || '공공데이터'));
   return bits.filter(Boolean).join(' · ');
 }
 function publicToPlace(p) {
@@ -3386,6 +3408,139 @@ const CIVIC_BY_ID = new Map(CIVIC_PLACES.map(p => [p.id, p]));
 function fmtCivicDate(iso) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
   return m ? (Number(m[1]) + '.' + Number(m[2]) + '.' + Number(m[3])) : '';
+}
+
+/* =========================================================================
+   v8.3 화제의 명소 — 유튜브·인스타그램·네이버 후기 화제 고평점 명소·전망대·카페
+   (hot-places.js · 2026-12-24 · Google Maps 영업 상태·평점·좌표 확인)
+   ========================================================================= */
+const HOT_RAW = Array.isArray(window.ROCENT_HOT_PLACES) ? window.ROCENT_HOT_PLACES : [];
+const HOT_META = window.ROCENT_HOT_PLACES_META || {};
+const HOT_UPDATED = window.ROCENT_HOT_PLACES_UPDATED || '';
+const HOT_KIND_LABEL = { view: '전망대·자연', cafe: '카페·베이커리', family: '가족·나들이' };
+const HOT_SOURCE = '유튜브·인스타·네이버 후기 화제 · Google Maps 확인';
+const HOT_PAGE_SIZE = 24;
+let hotKind = '전체';
+let hotLimit = HOT_PAGE_SIZE;
+function hotStory(h) {
+  const where = String(h.region || '전국').replace(/·/g, ' ').trim() + ' ' + String(h.area || '').trim();
+  const parts = ['지금 지나시는 곳은 ' + where + '의 ' + h.name + '입니다.'];
+  if (h.desc) parts.push(String(h.desc));
+  if (h.rating) parts.push('구글 지도 평점 ' + Number(h.rating).toFixed(1) + (h.reviews ? ' · 후기 ' + fmtNum(h.reviews) + '개' : '') + '로 많은 분이 찾는 곳입니다.');
+  parts.push('운영 시간과 주차 정보는 방문 전에 확인하세요.');
+  return parts.join(' ');
+}
+function hotTip(h) {
+  const bits = [];
+  if (h.rating) bits.push('평점 ' + Number(h.rating).toFixed(1) + (h.reviews ? ' (' + fmtNum(h.reviews) + ')' : ''));
+  if (h.tip) bits.push(h.tip);
+  bits.push('출처: ' + (h.source || HOT_SOURCE));
+  return bits.filter(Boolean).join(' · ');
+}
+function hotToPlace(h) {
+  const lat = Number(h.lat), lng = Number(h.lng);
+  return Object.assign({}, h, {
+    hotPlace: true,
+    hotKind: h.kind,
+    cat: h.cat || HOT_KIND_LABEL[h.kind] || '화제 명소',
+    sub: h.rating ? ('평점 ' + Number(h.rating).toFixed(1) + (h.reviews ? ' · 후기 ' + fmtNum(h.reviews) : '')) : '',
+    theme: h.area || '',
+    story: hotStory(h),
+    tip: hotTip(h),
+    mapsUrl: 'https://maps.google.com/?q=' + lat.toFixed(6) + ',' + lng.toFixed(6)
+  });
+}
+const HOT_PLACES = HOT_RAW.map(hotToPlace);
+const HOT_BY_ID = new Map(HOT_PLACES.map(p => [p.id, p]));
+function getHotFiltered() {
+  const tokens = searchTokens(state.query);
+  const region = state.filterRegion;
+  return HOT_PLACES.filter(p => {
+    if (hotKind !== '전체' && p.hotKind !== hotKind) return false;
+    if (!tokens.length && region !== '전국' && p.region !== region) return false;
+    if (tokens.length) {
+      const hay = (p.name + ' ' + p.region + ' ' + (p.area || '') + ' ' + p.addr + ' ' + p.cat + ' ' + (p.sub || '')).toLowerCase();
+      if (!tokens.every(t => hay.indexOf(t) !== -1)) return false;
+    }
+    return true;
+  });
+}
+function updateHotBadge() {
+  const badge = document.getElementById('hotBadge');
+  const upd = document.getElementById('hotUpdated');
+  if (upd) upd.textContent = HOT_UPDATED ? (HOT_UPDATED.replace(/-/g, '.') + ' 갱신') : '';
+  if (badge) {
+    const counts = {};
+    HOT_RAW.forEach(p => { counts[p.kind] = (counts[p.kind] || 0) + 1; });
+    badge.textContent = '전망대·자연 ' + fmtNum(counts.view || 0) + ' · 카페·베이커리 ' + fmtNum(counts.cafe || 0) + ' · 가족·나들이 ' + fmtNum(counts.family || 0);
+  }
+  document.querySelectorAll('.hot-kind-chip').forEach(c => {
+    c.setAttribute('aria-pressed', String(c.dataset.hkind === hotKind));
+  });
+}
+function renderHotStrip() {
+  const strip = document.getElementById('hotStrip');
+  const section = document.getElementById('hotSection');
+  if (!strip || !section) return;
+  const list = getHotFiltered();
+  updateHotBadge();
+  strip.innerHTML = '';
+  if (!list.length) {
+    const empty = document.createElement('p');
+    empty.className = 'pub-empty';
+    empty.textContent = '이 조건에 맞는 화제의 명소가 없어요. 검색어나 권역·종류를 바꿔 보세요.';
+    strip.appendChild(empty);
+  }
+  list.slice(0, hotLimit).forEach(p => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'hot-card';
+    btn.dataset.hot = p.id;
+    btn.dataset.kind = p.hotKind;
+    btn.dataset.region = p.region;
+    btn.setAttribute('aria-label', p.region + ' ' + p.cat + ' ' + p.name + ' · 표지판과 도슨트 해설 열기');
+    const em = document.createElement('span');
+    em.className = 'pub-badge';
+    em.textContent = p.cat + ' · ' + (p.sub || '');
+    const nm = document.createElement('strong');
+    nm.className = 'pub-name';
+    nm.textContent = p.name;
+    const meta = document.createElement('span');
+    meta.className = 'pub-meta';
+    meta.textContent = p.region + ' · ' + (p.area || p.addr);
+    const desc = document.createElement('span');
+    desc.className = 'pub-desc';
+    desc.textContent = p.desc || p.story;
+    const go = document.createElement('span');
+    go.className = 'pub-go';
+    go.textContent = '지도 보기 · 도슨트 해설 듣기 →';
+    btn.appendChild(em); btn.appendChild(nm); btn.appendChild(meta); btn.appendChild(desc); btn.appendChild(go);
+    btn.addEventListener('click', () => openHot(p.id));
+    strip.appendChild(btn);
+  });
+  const more = document.getElementById('hotMoreBtn');
+  if (more) {
+    more.hidden = list.length <= hotLimit;
+    if (!more.hidden) more.textContent = '더 보기 (+' + Math.min(HOT_PAGE_SIZE, list.length - hotLimit) + ') · 남은 ' + fmtNum(list.length - hotLimit) + '곳';
+  }
+}
+function setHotKind(kind) {
+  hotKind = (kind === 'view' || kind === 'cafe' || kind === 'family') ? kind : '전체';
+  hotLimit = HOT_PAGE_SIZE;
+  renderHotStrip();
+}
+/* 카드 탭: 표지판·지도가 그곳으로 옮겨지고 구어체 도슨트 TTS 재생 */
+function openHot(id) {
+  const lm = HOT_BY_ID.get(String(id || ''));
+  if (!lm) return;
+  updateActiveSign(lm, true);
+  setStatus('live', '화제의 명소 · ' + lm.cat + ' · ' + lm.name + ' (' + (lm.area || lm.region) + ')');
+  speakLandmark(lm, { userInitiated: true });
+  setTab('nav');
+  try {
+    const sign = document.querySelector('.sign-outer');
+    if (sign && typeof sign.scrollIntoView === 'function') sign.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) {}
 }
 
 function getPublicKind() {
@@ -3769,7 +3924,7 @@ function localSourceFor(lm) {
 function audioSourceFor(lm) {
   // 테마 코스·겨울 안전 안내는 같은 이름의 오디 관광지가 있어도 공식 성우 녹음을 쓰지 않고
   // 코스 해설·안전 voiceScript 를 구어체 도슨트 TTS 로 들려줌
-  if (lm && (lm.ice || lm.themeCourse || lm.publicPlace || lm.civicPlace)) return null;
+  if (lm && (lm.ice || lm.themeCourse || lm.publicPlace || lm.civicPlace || lm.hotPlace)) return null;
   const e = odiiAudioEntry(lm);
   if (e && e[0]) {
     const raw = e[2] || lm.name;
@@ -3803,6 +3958,12 @@ function buildDocentScript(lm, opts) {
     // v8.2 행정구역·국가 상징 기관: civic-places.js 의 구어체 해설을 그대로 도슨트 대본으로
     const cStory = cleanDocentText(lm.story || '') || ('지금 지나시는 곳은 ' + region + '의 ' + name + '입니다. ' + cleanDocentText(lm.tagline || ''));
     return dedupeDocentSentences(cStory);
+  }
+  if (lm.hotPlace) {
+    // v8.3 화제의 명소: hot-places.js 의 해설을 구어체 도슨트 대본으로
+    const hStory = cleanDocentText(lm.story || '') || ('지금 지나시는 곳은 ' + region + '의 ' + name + '입니다.');
+    const hClosing = DOCENT_CLOSINGS[quizHash(String(lm.id || name)) % DOCENT_CLOSINGS.length];
+    return dedupeDocentSentences([hStory, hClosing].join(' '));
   }
   if (lm.ice) {
     // 겨울철 블랙아이스 안전 안내: 지도 위 지점 안내가 아니라 짧은 경고문 그대로 들려줌
@@ -4560,7 +4721,7 @@ function fmtDist(m) {
 }
 
 function getLandmark(id) {
-  return PLACE_BY_ID.get(id) || FESTIVAL_BY_ID.get(id) || RIDER_BY_ID.get(id) || THEME_BY_ID.get(id) || ICE_BY_ID.get(id) || CIVIC_BY_ID.get(id) || ALL_PLACES[0];
+  return PLACE_BY_ID.get(id) || FESTIVAL_BY_ID.get(id) || RIDER_BY_ID.get(id) || THEME_BY_ID.get(id) || ICE_BY_ID.get(id) || CIVIC_BY_ID.get(id) || HOT_BY_ID.get(id) || ALL_PLACES[0];
 }
 
 function getCourse(id) {
@@ -4599,14 +4760,14 @@ function getFiltered() {
   // 검색·라이더 카페·식당 분류에서는 라이더 카페·식당(rider-spots.js)도 함께 조회
   // 검색어가 있으면 공공데이터 통합 장소(박물관·미술관·전통시장·체험농장)까지 함께 찾음
   const withRiders = tokens.length > 0 || state.filterCat === '라이더 카페·식당';
-  const pool = tokens.length ? ALL_PLACES.concat(RIDER_PLACES, PUBLIC_PLACES, CIVIC_PLACES) : (withRiders ? ALL_PLACES.concat(RIDER_PLACES) : ALL_PLACES);
+  const pool = tokens.length ? ALL_PLACES.concat(RIDER_PLACES, PUBLIC_PLACES, CIVIC_PLACES, HOT_PLACES) : (withRiders ? ALL_PLACES.concat(RIDER_PLACES) : ALL_PLACES);
   let items;
   if (state.courseId && !tokens.length) {
     items = getCoursePlaces();
   } else {
     items = pool.filter(l => {
       const regionOk = tokens.length ? true : (state.filterRegion === '전국' || l.region === state.filterRegion);
-      const catOk = state.filterCat === '전체' || l.cat === state.filterCat || (tokens.length > 0 && !!l.civicPlace);
+      const catOk = state.filterCat === '전체' || l.cat === state.filterCat || (tokens.length > 0 && (!!l.civicPlace || !!l.hotPlace));
       return regionOk && catOk && matchesQuery(l, tokens);
     });
   }
@@ -4684,7 +4845,7 @@ function setMode(mode) {
   document.getElementById('passportSection').hidden = !fam;
   document.getElementById('shareSection').hidden = !fam;
   const lm = getLandmark(state.selectedId);
-  document.getElementById('quizCard').hidden = !fam || !!lm.odii || !!lm.publicPlace || !!lm.civicPlace;
+  document.getElementById('quizCard').hidden = !fam || !!lm.odii || !!lm.publicPlace || !!lm.civicPlace || !!lm.hotPlace;
   updateProCards();
   if (typeof navOnModeChange === 'function') navOnModeChange(mode);
 }
@@ -4717,16 +4878,18 @@ function updateActiveSign(lm, persist = false) {
     ? ('오디 공식' + (lm.theme ? ' · ' + lm.theme : ''))
     : (lm.ice ? lm.cat
       : (lm.civicPlace ? (lm.cat + ' · ' + (lm.sub || '행정구역'))
+      : (lm.hotPlace ? (lm.cat + ' · ' + (lm.sub || '화제 명소'))
       : (lm.publicPlace ? (lm.cat + ' · ' + (lm.sub || '공공데이터'))
         : (lm.themeCourse ? (lm.cat + ' · ' + (lm.kindLabel || THEME_KIND_LABEL[lm.themeKind] || '테마'))
-          : (lm.rider ? (lm.cat + ' · ' + (RIDER_KIND_LABEL[lm.riderKind] || '카페')) : (lm.partner ? (lm.cat + ' · 로컬 파트너') : lm.cat))))));
+          : (lm.rider ? (lm.cat + ' · ' + (RIDER_KIND_LABEL[lm.riderKind] || '카페')) : (lm.partner ? (lm.cat + ' · 로컬 파트너') : lm.cat)))))));
   const storyLabel = document.getElementById('storyLabel');
   if (storyLabel) storyLabel.textContent = lm.odii ? '오디 공식 안내'
     : (lm.festival ? '이달의 축제 안내'
       : (lm.ice ? '겨울 안전 안내'
         : (lm.themeCourse ? '라이더 테마 코스 안내'
           : (lm.rider ? '라이더 카페·식당 안내' : (lm.publicPlace ? '공공데이터 도슨트 안내'
-            : (lm.civicPlace ? (lm.kind === 'national_landmark' ? '국가 상징 기관 안내' : '행정구역 도슨트 안내') : '표지판 25초 해설'))))));
+            : (lm.hotPlace ? '화제 명소 도슨트 안내'
+            : (lm.civicPlace ? (lm.kind === 'national_landmark' ? '국가 상징 기관 안내' : '행정구역 도슨트 안내') : '표지판 25초 해설')))))));
   document.getElementById('activeTitle').textContent = lm.name;
   document.getElementById('activeAddr').textContent = lm.odii
     ? (lm.addr + ' · ' + lm.lat.toFixed(5) + ', ' + lm.lng.toFixed(5))
@@ -5023,7 +5186,7 @@ function getQuiz(lm) {
 function renderQuiz(lm) {
   const card = document.getElementById('quizCard');
   if (!card) return;
-  const show = state.mode === 'family' && !lm.odii && !lm.civicPlace;
+  const show = state.mode === 'family' && !lm.odii && !lm.civicPlace && !lm.publicPlace && !lm.hotPlace;
   card.hidden = !show;
   if (!show) return;
   const quiz = getQuiz(lm);
@@ -5145,11 +5308,13 @@ function renderList() {
         ? (lm.region + ' · 오디 공식' + (lm.theme ? ' · ' + lm.theme : '') + ' · ' + lm.addr)
         : (lm.rider
           ? (lm.region + ' · ' + lm.cat + ' (' + (RIDER_KIND_LABEL[lm.riderKind] || '카페') + ') · ' + lm.addr)
-          : (lm.publicPlace
+          : (lm.hotPlace
+            ? (lm.region + ' · ' + lm.cat + ' · ' + (lm.sub || '') + ' · ' + lm.addr)
+            : (lm.publicPlace
             ? (lm.region + ' · ' + lm.cat + ' · ' + (lm.sub || '') + ' · ' + lm.addr)
             : (lm.civicPlace
               ? (lm.region + ' · ' + lm.cat + ' · ' + (lm.sub || '') + (lm.population != null ? ' · 인구 ' + fmtNum(lm.population) + '명' : '') + ' · ' + lm.addr)
-              : (lm.region + ' · ' + lm.cat + ' · ' + lm.addr))));
+              : (lm.region + ' · ' + lm.cat + ' · ' + lm.addr)))));
       const stopIdx = coursePlaces ? coursePlaces.findIndex(p => p.id === lm.id) : -1;
 
       btn.innerHTML =
@@ -5187,6 +5352,7 @@ function renderList() {
   }
   box.scrollTop = prevScroll;
   renderPublicStrip();
+  renderHotStrip();
   updateBadges(items);
   renderPassportGrid();
   updateProCards();
@@ -6021,6 +6187,7 @@ let navIndexCache = null;
 function navKindLabel(kind, lm) {
   if (kind === 'public') return (lm && lm.cat ? lm.cat : '공공데이터') + ' · 공공데이터';
   if (kind === 'civic') return lm && lm.kind === 'national_landmark' ? '국가 상징 기관' : ('행정구역 · ' + (lm && lm.sub ? lm.sub : '청사'));
+  if (kind === 'hot') return (lm && lm.cat ? lm.cat : '화제 명소') + ' · 화제 명소';
   return kind === 'ice' ? '겨울 안전 · 블랙아이스'
     : kind === 'festival' ? '이달의 축제'
       : kind === 'rider' ? '라이더 카페·식당 (로컬 추천)'
@@ -6031,6 +6198,7 @@ function navKindLabel(kind, lm) {
 function navKindBadge(kind, lm) {
   if (kind === 'public') return lm && lm.publicKind === 'museum' ? '문' : (lm && lm.publicKind === 'market' ? '시' : '농');
   if (kind === 'civic') return lm && lm.kind === 'national_landmark' ? '관' : '청';
+  if (kind === 'hot') return '화';
   return kind === 'ice' ? '❄' : kind === 'festival' ? '축' : kind === 'rider' ? '라' : '명';
 }
 function navSearchIndex() {
@@ -6055,6 +6223,7 @@ function navSearchIndex() {
   ICE_PLACES.forEach(p => push(p, 'ice'));
   PUBLIC_PLACES.forEach(p => push(p, 'public'));
   CIVIC_PLACES.forEach(p => push(p, 'civic'));
+  HOT_PLACES.forEach(p => push(p, 'hot'));
   navIndexCache = idx;
   return idx;
 }
@@ -6082,6 +6251,7 @@ function navSearchPlaces(q, limit) {
     if (e.kind === 'place') score += 8;   // 편집 추천 명소(불국사·수원화성 등)를 오디 일반 목록보다 살짝 앞에
     if (e.kind === 'public') score += 3;  // 공공데이터 통합 장소(박물관·미술관·전통시장·체험농장)
     if (e.kind === 'civic') score += 14;  // v8.2 행정구역·국가 상징 기관
+    if (e.kind === 'hot') score += 12;  // v8.3 화제의 명소(유튜브·인스타 고평점)
     out.push({ lm: e.lm, kind: e.kind, score: score, nameLen: nm.length });
   }
   out.sort((a, b) => (b.score - a.score) || (a.nameLen - b.nameLen) || String(a.lm.name).localeCompare(String(b.lm.name)));
@@ -7938,6 +8108,11 @@ document.querySelectorAll('.pub-kind-chip').forEach(ch => {
 });
 const publicMoreBtn = document.getElementById('publicMoreBtn');
 if (publicMoreBtn) publicMoreBtn.addEventListener('click', () => { publicLimit += PUBLIC_PAGE_SIZE; renderPublicStrip(); });
+document.querySelectorAll('.hot-kind-chip').forEach(ch => {
+  ch.addEventListener('click', () => setHotKind(ch.dataset.hkind));
+});
+const hotMoreBtn = document.getElementById('hotMoreBtn');
+if (hotMoreBtn) hotMoreBtn.addEventListener('click', () => { hotLimit += HOT_PAGE_SIZE; renderHotStrip(); });
 
 /* ---------- Init ---------- */
 document.getElementById('shareQuote').textContent = SHARE_TEXT;
@@ -7968,6 +8143,7 @@ renderRiderStrip();
 renderThemeStrip();
 renderIceStrip();
 renderPublicStrip();
+renderHotStrip();
 initNav();
 updateActiveSign(getLandmark(state.selectedId), false);
 setDriveUI(false);

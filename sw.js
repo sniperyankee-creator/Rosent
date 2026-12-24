@@ -20,8 +20,10 @@
      활성 '감지 중 · 다음 명소 약 X.X km' + '중지' 재탭 → 정지) 반영, 정적 쉘 파일 목록은 v11과 동일(캐시 이름만 상향).
    - v13: v8.2 대한민국 행정구역(광역 17 · 기초 227 · 행정시 2) + 국가 주요 상징 기관(청와대·국회의사당·정부세종청사 등) civic-places.js
      프리캐시 추가 · 미니 플레이어 음소거/처음부터 다시 듣기 · 지도 내 위치 파란 점 · 최하단 실시간 뉴스 티커 · 라이더 탭 1줄 요약 반영
+   - v14: v8.3 새터농원 포함 인기 과수원·체험농장 24곳 public-places.js 추가(체험농장 57→81) · 화제의 명소(유튜브·인스타 고평점)
+     hot-places.js 프리캐시 추가 · 화제의 명소 탐색 섹션 · S-커브 아이콘 미세 보정 반영(정적 쉘 파일 목록은 v13+hot-places.js)
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v13';
+const CACHE = 'rocent-pwa-v14';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',
@@ -31,7 +33,7 @@ const LOCAL_AUDIO_FILES = [
 
 const SHELL = [
   './', './index.html', './manifest.json',
-  './odii-data.js', './odii-audio.js', './festivals.js', './rider-spots.js', './rider-themes.js', './public-places.js', './civic-places.js',
+  './odii-data.js', './odii-audio.js', './festivals.js', './rider-spots.js', './rider-themes.js', './public-places.js', './civic-places.js', './hot-places.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
   './icons/apple-touch-icon-180.png', './icons/og-image.png',
   './icons/favicon.ico', './icons/favicon-32.png', './icons/favicon-16.png'
