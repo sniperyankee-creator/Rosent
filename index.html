@@ -2871,6 +2871,16 @@ body[data-mode="pro"] .tab-btn { min-height: 58px; }
 }
 .trial-note strong { color: var(--blue); font-weight: 800; }
 .trial-pill, .pub-head-badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.install-line { border: 1px solid var(--line); background: var(--card); color: var(--ink-muted); box-shadow: var(--shadow); }
+.install-line-btn { background: var(--blue); }
+.quick-btn { background: var(--card); }
+.quick-btn.primary { background: var(--blue); border-color: var(--blue); color: #FFFFFF; }
+.controls, .nav-card, .panel, .public-section, .sign-outer, .map-card, .quiz-card, .share-card, .course-banner { border-color: var(--line); }
+@media (prefers-color-scheme: dark) {
+  .install-line { background: var(--card); }
+  .quick-btn { background: var(--card-soft); }
+  .quick-btn.primary { background: var(--blue); border-color: var(--blue); }
+}
 
 </style>
 </head>
@@ -4862,7 +4872,7 @@ function getPublicFiltered() {
   const kind = getPublicKind();
   const tokens = searchTokens(state.query);
   const region = state.filterRegion;
-  return PUBLIC_PLACES.filter(p => {
+  const filtered = PUBLIC_PLACES.filter(p => {
     if (kind !== '전체' && p.publicKind !== kind) return false;
     if (!tokens.length && region !== '전국' && p.region !== region) return false;
     if (tokens.length) {
@@ -4871,6 +4881,18 @@ function getPublicFiltered() {
     }
     return true;
   });
+  if (kind === '전체' && !tokens.length) {
+    // 전체 보기는 박물관·미술관 / 전통시장 / 체험농장을 번갈아 섞어 통합 탐색 느낌을 살림
+    const groups = { museum: [], market: [], farm: [] };
+    filtered.forEach(p => { if (groups[p.publicKind]) groups[p.publicKind].push(p); });
+    const out = [];
+    const maxLen = Math.max(groups.museum.length, groups.market.length, groups.farm.length);
+    for (let i = 0; i < maxLen; i++) {
+      ['museum', 'market', 'farm'].forEach(k => { if (groups[k][i]) out.push(groups[k][i]); });
+    }
+    return out;
+  }
+  return filtered;
 }
 function updatePublicBadge() {
   const badge = document.getElementById('publicBadge');
@@ -4917,7 +4939,8 @@ function renderPublicStrip() {
     meta.textContent = p.region + ' · ' + (p.theme || p.addr);
     const desc = document.createElement('span');
     desc.className = 'pub-desc';
-    desc.textContent = p.publicKind === 'museum' ? (p.desc || publicTip(p))
+    desc.textContent = p.publicKind === 'museum'
+      ? (p.desc || ['관람 ' + (p.hours || '정보 없음'), p.closed ? '휴관 ' + p.closed : '', p.fee || ''].filter(Boolean).join(' · '))
       : p.publicKind === 'market' ? ([p.mtype, p.cycle, (p.items || []).join('·')].filter(Boolean).join(' · '))
         : ((p.fruits || []).join('·') + ' 수확 체험 · ' + (p.prog || ''));
     const go = document.createElement('span');
