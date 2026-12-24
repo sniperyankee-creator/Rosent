@@ -6044,6 +6044,8 @@ function navApplyRoute(route) {
   navState.corridor = navBuildCorridor(route, navRiderIncluded());
   const sf = document.getElementById('navSearchFloat');
   if (sf) sf.classList.add('collapsed');
+  const dSug = document.getElementById('navDestSuggest'); if (dSug) dSug.hidden = true;
+  const oSug = document.getElementById('navOriginSuggest'); if (oSug) oSug.hidden = true;
   try { if (document.activeElement && typeof document.activeElement.blur === 'function') document.activeElement.blur(); } catch (e) {}
   navUpdateHud();
   navRenderPins();
