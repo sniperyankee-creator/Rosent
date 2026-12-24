@@ -4,14 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>로슨트 — 길위의 도슨트</title>
-<meta name="description" content="주행 중 지나치는 전국 2,354곳 명소의 이야기를 들려주는 길 위의 도슨트, 로슨트. 오디 공식 성우 녹음 1,101곳 스트리밍 + 내장 AI 음성 5곳 + 나머지 1,248곳은 자연스러운 구어체 도슨트 TTS + 한 줄 역사 퀴즈 + 권역별 여행 여권.">
-<meta name="theme-color" content="#4A3121">
+<meta name="description" content="주행 중 지나치는 전국 2,354곳 명소의 이야기를 들려주는 길 위의 도슨트, 로슨트. 오디 공식 성우 녹음 1,101곳 스트리밍 + 내장 AI 음성 5곳 + 구어체 도슨트 TTS + 전국 박물관·미술관 300곳·전통시장 200곳·체험농장 57곳 공공데이터 통합 탐색. 공공데이터 활용 민간 시범 서비스.">
+<meta name="theme-color" content="#0F3D82">
 <meta name="color-scheme" content="light dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="로슨트">
 <meta name="application-name" content="로슨트">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
@@ -23,7 +25,7 @@
 <meta property="og:site_name" content="로슨트 — 길위의 도슨트">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="로슨트 — 길위의 도슨트">
-<meta property="og:description" content="주행 중 지나치는 전국 2,354곳 명소의 이야기를 차 안에서. 실제 MP3 해설 1,106곳(오디 공식 성우 녹음 1,101곳 + 내장 AI 음성 5곳), 나머지 1,248곳은 구어체 도슨트 TTS · 한 줄 역사 퀴즈 · 권역별 여행 여권.">
+<meta property="og:description" content="주행 중 지나치는 전국 2,354곳 명소의 이야기를 차 안에서. 실제 MP3 해설 1,106곳(오디 공식 성우 녹음 1,101곳 + 내장 AI 음성 5곳), 구어체 도슨트 TTS · 전국 박물관·미술관·전통시장·체험농장 공공데이터 통합 탐색 · 공공데이터 활용 민간 시범 서비스.">
 <meta property="og:image" content="https://sniperyankee-creator.github.io/Rosent/icons/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -42,9 +44,8 @@
   3. A child's travel passport — stitched pages, regional ink seals, star stamps.
 
   Chosen: the docent's heritage field booklet, bound with a brown tourist signboard on its
-  cover. Ground: warm paper #F6F3EE (light) / night-drive slate #111418 (dark). White
-  plates sit on paper; espresso #4A3121 is the cover and primary ink, forest green
-  #1F5E48 is the wayfinding accent, gold #C98A18 is the stamp.
+  cover. v6.0: 맑은 공공 블루·아이스 화이트 팔레트(#F5F8FD · #FFFFFF · #1D56BC · #2563EB · #0EA5E9),
+  로슨트 시그니처 갈색 관광지 표지판(#5C3A21)만 포인트 컬러로 사용. Pretendard Variable 웹폰트.
   v5.0: 가족·교육(기본) / 라이더·전문가 2탭 모드, 추천 학습 코스 4개, 한 줄 역사 퀴즈,
   권역별 여행 여권, 가족 추천 문구 복사. 큐레이션 112곳 + 오디 2,242곳 = 2,354곳.
   v5.1: 실제 소리가 나는 음성 해설 플레이어 — ① 한국관광공사 오디 공식 성우 MP3
@@ -59,74 +60,74 @@
 */
 
 :root {
-  --paper: #F6F3EE;
-  --paper-glow: #FCFAF6;
+  --paper: #F5F8FD;
+  --paper-glow: #EBF3FF;
   --card: #FFFFFF;
-  --card-soft: #F1ECE4;
-  --ink: #231810;
-  --ink-muted: #6B5D52;
-  --line: #E3DBD0;
-  --line-strong: #CFC4B4;
+  --card-soft: #EEF4FC;
+  --ink: #0D1B2E;
+  --ink-muted: #55677F;
+  --line: #E2EAF6;
+  --line-strong: #C3D5EC;
 
-  --espresso: #4A3121;
-  --espresso-deep: #33221A;
-  --sign-bg: #4A3121;
-  --sign-bg-deep: #35221A;
+  --espresso: #0F3D82;
+  --espresso-deep: #0A2E63;
+  --sign-bg: #5C3A21;
+  --sign-bg-deep: #462B16;
   --sign-border: #F7F2E8;
   --sign-ink: #FFFBF4;
-  --sign-muted: #E6D8C7;
+  --sign-muted: #EADCC8;
 
-  --forest: #1F5E48;
-  --forest-ink: #1F5E48;
+  --forest: #1D56BC;
+  --forest-ink: #1D56BC;
   --gold: #C98A18;
   --gold-ink: #855806;
   --gold-line: rgba(201, 138, 24, 0.45);
   --gold-tint: rgba(201, 138, 24, 0.09);
-  --forest-tint: rgba(31, 94, 72, 0.08);
+  --forest-tint: rgba(29, 86, 188, 0.08);
 
   /* 겨울 안전 · 블랙아이스(얼음톤) */
-  --ice-ink: #0F5C8C;
-  --ice-deep: #0B3E60;
-  --ice-line: rgba(56, 152, 214, 0.45);
-  --ice-tint: rgba(56, 152, 214, 0.10);
+  --ice-ink: #0369A1;
+  --ice-deep: #075985;
+  --ice-line: #BAE6FD;
+  --ice-tint: #F0F9FF;
 
   --radius: 20px;
   --radius-sm: 14px;
-  --shadow: 0 1px 2px rgba(52, 35, 20, 0.05), 0 14px 34px -22px rgba(52, 35, 20, 0.38);
+  --shadow: 0 2px 10px rgba(15, 61, 130, 0.05), 0 10px 24px -20px rgba(15, 61, 130, 0.22);
   --sign-shadow: 0 2px 4px rgba(52, 35, 20, 0.1), 0 18px 36px -20px rgba(52, 35, 20, 0.6);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #111418;
-    --paper-glow: #171C21;
-    --card: #1A1F25;
-    --card-soft: #232A31;
-    --ink: #F4F1EC;
-    --ink-muted: #B9B0A6;
-    --line: #2E363F;
-    --line-strong: #3E4854;
+    --paper: #0B1220;
+    --paper-glow: #111C2F;
+    --card: #121D30;
+    --card-soft: #18263D;
+    --ink: #F2F6FC;
+    --ink-muted: #A9BAD3;
+    --line: #26364F;
+    --line-strong: #3A4E6E;
 
-    --espresso: #5A3C28;
-    --espresso-deep: #3F2A1C;
-    --sign-bg: #5A3C28;
-    --sign-bg-deep: #3E291B;
+    --espresso: #1B3F76;
+    --espresso-deep: #122C54;
+    --sign-bg: #5C3A21;
+    --sign-bg-deep: #3F2613;
     --sign-border: #F2E9DC;
     --sign-ink: #FFFBF4;
     --sign-muted: #E5D4C1;
 
-    --forest: #2F8A68;
-    --forest-ink: #6ED3AB;
+    --forest: #5B9BF0;
+    --forest-ink: #8FC0FF;
     --gold: #E0A93B;
     --gold-ink: #E9B44C;
     --gold-line: rgba(224, 169, 59, 0.4);
     --gold-tint: rgba(224, 169, 59, 0.1);
-    --forest-tint: rgba(110, 211, 171, 0.1);
+    --forest-tint: rgba(91, 155, 240, 0.14);
 
-    --ice-ink: #8FD3FF;
-    --ice-deep: #BFE6FF;
-    --ice-line: rgba(120, 200, 255, 0.4);
-    --ice-tint: rgba(120, 200, 255, 0.12);
+    --ice-ink: #7DD3FC;
+    --ice-deep: #BAE6FD;
+    --ice-line: rgba(125, 211, 252, 0.42);
+    --ice-tint: rgba(56, 189, 248, 0.13);
 
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 40px -24px rgba(0, 0, 0, 0.85);
     --sign-shadow: 0 2px 4px rgba(0, 0, 0, 0.45), 0 20px 40px -20px rgba(0, 0, 0, 0.9);
@@ -141,7 +142,7 @@ html, body {
   padding: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
@@ -199,7 +200,7 @@ body {
 
 .brand-text h1 {
   margin: 0;
-  font-family: Hahmlet, Pretendard, serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
   font-size: 25px;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -251,7 +252,7 @@ body {
 
 .hero-title {
   margin: 0;
-  font-family: Hahmlet, Pretendard, serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
   font-size: 23px;
   font-weight: 700;
   line-height: 1.34;
@@ -464,7 +465,7 @@ select {
   min-height: 46px;
   padding: 10px 14px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #2E7D5F 0%, #1F5E48 100%);
+  background: linear-gradient(135deg, #2563EB 0%, #1D56BC 100%);
   border: 1px solid rgba(255, 255, 255, 0.28);
   color: #F6FFF9;
   font-size: 14px;
@@ -530,7 +531,7 @@ body[data-mode="pro"] .drive-end { min-height: 52px; font-size: 15px; }
 
 .section-head h2 {
   margin: 0;
-  font-family: Hahmlet, Pretendard, serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
   font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -593,7 +594,7 @@ body[data-mode="pro"] .drive-end { min-height: 52px; font-size: 15px; }
 }
 
 .course-card-title {
-  font-family: Hahmlet, Pretendard, serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
   font-size: 18px;
   font-weight: 700;
   line-height: 1.28;
@@ -661,7 +662,7 @@ body[data-mode="pro"] .drive-end { min-height: 52px; font-size: 15px; }
 }
 
 .course-banner-head strong {
-  font-family: Hahmlet, Pretendard, serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
   font-size: 16.5px;
   font-weight: 700;
 }
@@ -716,7 +717,7 @@ body[data-mode="pro"] .drive-end { min-height: 52px; font-size: 15px; }
   color: #2B1A04;
   display: inline-grid;
   place-items: center;
-  font-family: "Barlow Condensed", Pretendard, sans-serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif; font-variant-numeric: tabular-nums;
   font-size: 15px;
   font-weight: 700;
   flex-shrink: 0;
@@ -727,7 +728,7 @@ body[data-mode="pro"] .drive-end { min-height: 52px; font-size: 15px; }
   border-color: var(--forest);
   color: #FFFFFF;
 }
-.course-stop.active .course-stop-num { background: #FFFFFF; color: #1F5E48; }
+.course-stop.active .course-stop-num { background: #FFFFFF; color: #1D56BC; }
 
 .course-hint {
   margin: 0;
@@ -746,7 +747,7 @@ body[data-mode="pro"] .drive-end { min-height: 52px; font-size: 15px; }
   background: var(--gold-tint);
   border: 1px solid var(--gold-line);
   color: var(--gold-ink);
-  font-family: Pretendard, -apple-system, sans-serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.01em;
@@ -811,7 +812,7 @@ body[data-mode="pro"] .drive-end { min-height: 52px; font-size: 15px; }
 }
 
 .festival-name {
-  font-family: Hahmlet, Pretendard, serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
   font-size: 17px;
   font-weight: 700;
   line-height: 1.28;
@@ -903,7 +904,7 @@ body[data-mode="pro"] .drive-end { min-height: 52px; font-size: 15px; }
   color: var(--gold-ink);
 }
 .rider-name {
-  font-family: Hahmlet, Pretendard, serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
   font-size: 17px;
   font-weight: 700;
   line-height: 1.28;
@@ -962,7 +963,7 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
   background: var(--ice-tint);
   border: 1px solid var(--ice-line);
   color: var(--ice-ink);
-  font-family: Pretendard, -apple-system, sans-serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.01em;
@@ -1056,13 +1057,13 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
 }
 .pro-card:active { transform: scale(0.985); }
 .pro-card strong {
-  font-family: Hahmlet, Pretendard, serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
   font-size: 19px;
   font-weight: 700;
   line-height: 1.25;
 }
 .pro-count {
-  font-family: "Barlow Condensed", Pretendard, sans-serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif; font-variant-numeric: tabular-nums;
   font-size: 27px;
   font-weight: 700;
   line-height: 1;
@@ -1144,7 +1145,7 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
 }
 
 .sign-dist {
-  font-family: "Barlow Condensed", Pretendard, sans-serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif; font-variant-numeric: tabular-nums;
   font-size: 25px;
   font-weight: 700;
   line-height: 1;
@@ -1159,7 +1160,7 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
 
 .sign-title {
   margin: 6px 0 2px;
-  font-family: Hahmlet, Pretendard, serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
   font-size: 28px;
   font-weight: 700;
   line-height: 1.18;
@@ -1354,7 +1355,7 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
   flex: 0 0 auto;
   min-width: 82px;
   text-align: right;
-  font-family: "Barlow Condensed", Pretendard, sans-serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif; font-variant-numeric: tabular-nums;
   font-size: 15px;
   font-weight: 700;
   color: var(--sign-ink);
@@ -1404,7 +1405,7 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
   border: 1px solid rgba(255, 251, 244, 0.34);
   background: rgba(255, 251, 244, 0.06);
   color: var(--sign-muted);
-  font-family: "Barlow Condensed", Pretendard, sans-serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif; font-variant-numeric: tabular-nums;
   font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.01em;
@@ -1468,7 +1469,7 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
 .quiz-toggle .glyph { color: var(--gold-ink); }
 
 .quiz-toggle-label {
-  font-family: Hahmlet, Pretendard, serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
   font-size: 16.5px;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -1529,7 +1530,7 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
 .quiz-opt:disabled { cursor: default; opacity: 1; }
 
 .quiz-opt-idx {
-  font-family: "Barlow Condensed", Pretendard, sans-serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif; font-variant-numeric: tabular-nums;
   font-size: 16px;
   font-weight: 700;
   color: var(--gold-ink);
@@ -1717,7 +1718,7 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
 
 .panel-head h2 {
   margin: 0;
-  font-family: Hahmlet, Pretendard, serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
   font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -1861,7 +1862,7 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
   color: #2B1A04;
   display: inline-grid;
   place-items: center;
-  font-family: "Barlow Condensed", Pretendard, sans-serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif; font-variant-numeric: tabular-nums;
   font-size: 14px;
   font-weight: 700;
   flex-shrink: 0;
@@ -1878,7 +1879,7 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
 .item-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
 
 .item-dist {
-  font-family: "Barlow Condensed", Pretendard, sans-serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif; font-variant-numeric: tabular-nums;
   font-size: 17px;
   font-weight: 700;
   color: var(--ink-muted);
@@ -1949,13 +1950,13 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
   gap: 6px;
 }
 .passport-top strong {
-  font-family: Hahmlet, Pretendard, serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
   font-size: 15.5px;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
 .passport-count {
-  font-family: "Barlow Condensed", Pretendard, sans-serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif; font-variant-numeric: tabular-nums;
   font-size: 16px;
   font-weight: 700;
   color: var(--ink-muted);
@@ -1995,7 +1996,7 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
   place-items: center;
   border: 2px solid var(--gold);
   color: var(--gold-ink);
-  font-family: Hahmlet, Pretendard, serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
   font-size: 12.5px;
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -2005,7 +2006,7 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
 .seal.empty {
   border: 1.5px dashed var(--line-strong);
   color: var(--ink-muted);
-  font-family: Pretendard, sans-serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
   font-size: 10.5px;
   font-weight: 600;
   transform: none;
@@ -2038,7 +2039,7 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
 
 .share-title {
   margin: 0;
-  font-family: Hahmlet, Pretendard, serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
   font-size: 16.5px;
   font-weight: 700;
   line-height: 1.42;
@@ -2222,7 +2223,7 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
 .quick-btn:active { transform: scale(0.98); }
 .quick-btn.primary {
   border-color: #174A38;
-  background: linear-gradient(135deg, #2A7A5C 0%, #1F5E48 100%);
+  background: linear-gradient(135deg, #1D56BC 0%, #1D56BC 100%);
   color: #FFFFFF;
   box-shadow: 0 10px 22px -14px rgba(31, 94, 72, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
@@ -2262,7 +2263,7 @@ body[data-mode="pro"] {
   --ink-muted: #4A3E33;
   --line: #BDB2A2;
   --line-strong: #9C8F7D;
-  --card-soft: #EDE6DA;
+  --card-soft: #EEF4FC;
   --forest: #154A37;
   --forest-ink: #154A37;
 }
@@ -2275,8 +2276,8 @@ body[data-mode="pro"] {
     --ink-muted: #DDD5CB;
     --line: #4C5866;
     --line-strong: #667485;
-    --forest: #35A07B;
-    --forest-ink: #7FE0BC;
+    --forest: #5B9BF0;
+    --forest-ink: #8FC0FF;
   }
 }
 
@@ -2320,7 +2321,7 @@ body[data-mode="pro"] .pro-count { font-size: 32px; }
   border: 1px solid var(--gold-line);
   background: var(--gold-tint);
   color: var(--gold-ink);
-  font-family: Pretendard, sans-serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0;
@@ -2417,10 +2418,10 @@ body[data-mode="pro"] .pro-count { font-size: 32px; }
   border-radius: 18px;
   overflow: hidden;
   border: 1px solid var(--line-strong);
-  background: #E8E2D6;
+  background: #DCE9F9;
   min-height: 120px;
 }
-.nav-map { width: 100%; height: 440px; background: #E8E2D6; }
+.nav-map { width: 100%; height: 440px; background: #DCE9F9; }
 .nav-map-fallback { padding: 26px 16px; text-align: center; font-size: 13px; line-height: 1.55; color: var(--ink-muted); }
 .nav-map-fallback[hidden] { display: none; }
 .nav-hud {
@@ -2432,7 +2433,7 @@ body[data-mode="pro"] .pro-count { font-size: 32px; }
   padding: 8px 10px 9px;
   border-radius: 15px;
   border: 1px solid var(--line-strong);
-  background: rgba(255, 252, 246, 0.94);
+  background: rgba(255, 255, 255, 0.95);
   color: var(--ink);
   box-shadow: 0 10px 26px -14px rgba(20, 12, 6, 0.6);
   display: grid;
@@ -2445,12 +2446,12 @@ body[data-mode="pro"] .pro-count { font-size: 32px; }
 .nav-hud-item:first-child { border-left: 0; padding-left: 2px; }
 .nav-hud-k { font-size: 10.5px; font-weight: 800; color: var(--ink-muted); letter-spacing: 0.02em; white-space: nowrap; }
 .nav-hud-item strong { font-size: 16.5px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; white-space: nowrap; }
-.nav-hud-item strong.nav-hud-primary { color: #1E63D6; }
+.nav-hud-item strong.nav-hud-primary { color: #1D56BC; }
 .nav-progress {
   position: relative;
   height: 8px;
   border-radius: 999px;
-  background: rgba(74, 49, 33, 0.14);
+  background: rgba(15, 61, 130, 0.12);
   overflow: hidden;
 }
 .nav-progress-fill {
@@ -2458,7 +2459,7 @@ body[data-mode="pro"] .pro-count { font-size: 32px; }
   height: 100%;
   width: 0%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #1E63D6 0%, #1F5E48 100%);
+  background: linear-gradient(90deg, #1D56BC 0%, #0EA5E9 100%);
   transition: width 0.25s linear;
 }
 .nav-hud-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -2517,7 +2518,7 @@ body[data-mode="pro"] .pro-count { font-size: 32px; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #1E63D6;
+  background: #1D56BC;
   color: #FFFFFF;
   font-size: 12px;
   font-weight: 800;
@@ -2544,7 +2545,7 @@ body[data-mode="pro"] .pro-count { font-size: 32px; }
   display: inline-flex;
   align-items: center;
 }
-.nav-ext-btn.tmap { border-color: rgba(30, 99, 214, 0.45); color: #1E63D6; }
+.nav-ext-btn.tmap { border-color: rgba(30, 99, 214, 0.45); color: #1D56BC; }
 .nav-ext-btn.naver { border-color: rgba(3, 199, 90, 0.55); color: #0B7A3E; }
 .nav-ext-btn.kakao { border-color: rgba(60, 30, 30, 0.3); color: #3A1D1D; }
 /* Leaflet divIcon 핀 */
@@ -2558,14 +2559,14 @@ body[data-mode="pro"] .pro-count { font-size: 32px; }
   justify-content: center;
   border: 2px solid #FFFFFF;
   color: #FFFFFF;
-  font-family: Pretendard, sans-serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
   font-size: 12.5px;
   font-weight: 800;
   box-shadow: 0 2px 7px rgba(0, 0, 0, 0.38);
 }
-.nav-pin-start span { background: #1F5E48; font-size: 14px; }
+.nav-pin-start span { background: #1D56BC; font-size: 14px; }
 .nav-pin-end span { background: #C98A18; font-size: 14px; }
-.nav-pin-place span { background: #1E63D6; }
+.nav-pin-place span { background: #1D56BC; }
 .nav-pin-festival span { background: #B5432A; }
 .nav-pin-rider span { background: #6B4A9C; }
 .nav-pin-ice span { background: #0F5C8C; font-size: 14px; }
@@ -2573,7 +2574,7 @@ body[data-mode="pro"] .pro-count { font-size: 32px; }
 .nav-legend { display: flex; flex-wrap: wrap; gap: 5px 10px; font-size: 11.5px; font-weight: 700; color: var(--ink-muted); }
 .nav-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 999px; margin-right: 4px; vertical-align: -1px; }
 .nav-tile-note { margin-left: auto; font-weight: 800; color: var(--forest-ink); }
-.leaflet-container { font-family: Pretendard, sans-serif; }
+.leaflet-container { font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif; }
 @media (min-width: 760px) {
   .nav-search-grid { grid-template-columns: 1fr auto 1fr; align-items: end; }
   .nav-swap-btn { margin-bottom: 2px; }
@@ -2597,9 +2598,283 @@ body[data-mode="pro"] .nav-pin-meta { font-size: 12.5px; }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* =========================================================================
+   v6.0 공공·도로 블루 리뉴얼 · Pretendard Variable · 하단 5탭 내비게이션
+   — 맑은 공공 블루(#1D56BC·#2563EB·#0EA5E9) + 아이스 화이트(#F5F8FD / #FFFFFF)
+     + 로슨트 시그니처 갈색 관광지 표지판(#5C3A21) 포인트.
+   — 공공데이터 활용 민간 시범 서비스(정부·국토교통부의 공식 서비스가 아니며, 정부 상징 미사용).
+   ========================================================================= */
+:root {
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
+  --paper: #F5F8FD;
+  --paper-glow: #EBF3FF;
+  --card: #FFFFFF;
+  --card-soft: #EEF4FC;
+  --ink: #0D1B2E;
+  --ink-muted: #55677F;
+  --line: #E2EAF6;
+  --line-strong: #C3D5EC;
+  --espresso: #0F3D82;
+  --espresso-deep: #0A2E63;
+  --sign-bg: #5C3A21;
+  --sign-bg-deep: #462B16;
+  --sign-border: #F7F2E8;
+  --sign-ink: #FFFBF4;
+  --sign-muted: #EADCC8;
+  --forest: #1D56BC;
+  --forest-ink: #1D56BC;
+  --forest-tint: rgba(29, 86, 188, 0.08);
+  --blue: #1D56BC;
+  --blue-strong: #2563EB;
+  --sky: #0EA5E9;
+  --sky-tint: #EEF4FC;
+  --gold: #C98A18;
+  --gold-ink: #855806;
+  --gold-line: rgba(201, 138, 24, 0.4);
+  --gold-tint: rgba(201, 138, 24, 0.09);
+  --ice-ink: #0369A1;
+  --ice-deep: #075985;
+  --ice-line: #BAE6FD;
+  --ice-tint: #F0F9FF;
+  --radius: 18px;
+  --radius-sm: 13px;
+  --shadow: 0 2px 10px rgba(15, 61, 130, 0.05), 0 10px 24px -20px rgba(15, 61, 130, 0.22);
+  --sign-shadow: 0 2px 4px rgba(52, 35, 20, 0.1), 0 18px 36px -20px rgba(52, 35, 20, 0.55);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0B1220;
+    --paper-glow: #111C2F;
+    --card: #121D30;
+    --card-soft: #18263D;
+    --ink: #F2F6FC;
+    --ink-muted: #A9BAD3;
+    --line: #26364F;
+    --line-strong: #3A4E6E;
+    --espresso: #1B3F76;
+    --espresso-deep: #122C54;
+    --sign-bg: #5C3A21;
+    --sign-bg-deep: #3F2613;
+    --sign-border: #F2E9DC;
+    --sign-ink: #FFFBF4;
+    --sign-muted: #E5D4C1;
+    --forest: #5B9BF0;
+    --forest-ink: #8FC0FF;
+    --forest-tint: rgba(91, 155, 240, 0.14);
+    --blue: #5B9BF0;
+    --blue-strong: #60A5FA;
+    --sky: #38BDF8;
+    --sky-tint: rgba(56, 189, 248, 0.12);
+    --gold: #E0A93B;
+    --gold-ink: #E9B44C;
+    --gold-line: rgba(224, 169, 59, 0.4);
+    --gold-tint: rgba(224, 169, 59, 0.1);
+    --ice-ink: #7DD3FC;
+    --ice-deep: #BAE6FD;
+    --ice-line: rgba(125, 211, 252, 0.42);
+    --ice-tint: rgba(56, 189, 248, 0.13);
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.35), 0 18px 40px -24px rgba(0, 0, 0, 0.8);
+  }
+  body[data-mode="pro"] {
+    --paper: #0A101C; --card: #121D30; --card-soft: #18263D; --ink: #FFFFFF; --ink-muted: #C8D6EA;
+    --line: #31445F; --line-strong: #4B6384; --forest: #5B9BF0; --forest-ink: #8FC0FF;
+  }
+}
+body[data-mode="pro"] { --card-soft: #EEF4FC; }
+
+html, body { font-family: var(--font-sans); }
+body {
+  font-family: var(--font-sans);
+  letter-spacing: -0.02em;
+  line-height: 1.55;
+  background: linear-gradient(180deg, #EBF3FF 0%, #F5F8FD 320px), #F5F8FD;
+  color: var(--ink);
+  padding-bottom: calc(94px + env(safe-area-inset-bottom));
+}
+@media (prefers-color-scheme: dark) {
+  body { background: linear-gradient(180deg, #101E35 0%, var(--paper) 300px), var(--paper); }
+}
+h1, h2, h3, .brand-text h1, .hero-title, .sign-title, .section-head h2, .panel-head h2,
+.rider-name, .pro-card strong, .share-title, .quiz-q, .pub-name, .course-banner-title, .course-card strong {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.sign-title { font-weight: 800; letter-spacing: -0.03em; }
+.hero-title { letter-spacing: -0.03em; line-height: 1.32; }
+.nav-hud-item, .nav-hud-item strong, .sign-dist, .stat-pill, .item-dist, .player-time,
+.nav-pin-meta, .nav-hud-k, #navTotalDist, #navEta, #navRemainDist, #navRemainTime, #navProgressPct {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 컴팩트 헤더 ---------- */
+.topbar {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  padding: 9px 12px;
+  gap: 8px;
+}
+.brand { gap: 9px; }
+.brand-mark {
+  width: 36px; height: 36px; border-radius: 11px;
+  background: var(--sign-bg); color: #FFFBF4;
+  box-shadow: inset 0 0 0 1.5px rgba(247, 242, 232, 0.55), 0 6px 12px -8px rgba(52, 35, 20, 0.6);
+}
+.brand-text h1 { font-size: 19px; line-height: 1.1; letter-spacing: -0.03em; }
+.brand-text p { margin-top: 2px; font-size: 10.5px; font-weight: 700; color: var(--ink-muted); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.trial-pill {
+  display: inline-block; padding: 1px 6px; border-radius: 999px;
+  background: var(--sky-tint); border: 1px solid var(--line); color: var(--blue);
+  font-size: 9.5px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap;
+}
+.top-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.top-stats { flex-direction: row; align-items: center; gap: 4px; }
+.stat-pill { padding: 3px 8px; font-size: 10.5px; }
+.topbar .mode-switch { max-width: none; width: auto; grid-template-columns: auto auto; padding: 3px; border-radius: 13px; gap: 2px; }
+.topbar .mode-tab { min-height: 34px; padding: 0 9px; font-size: 11.5px; font-weight: 800; border-radius: 10px; }
+.mode-tab[aria-selected="true"] { background: var(--blue); color: #FFFFFF; box-shadow: 0 6px 12px -8px rgba(29, 86, 188, 0.7); }
+@media (max-width: 600px) {
+  .topbar { flex-wrap: wrap; }
+  .top-right { width: 100%; justify-content: space-between; }
+  .topbar .mode-switch { flex: 1; grid-template-columns: 1fr 1fr; }
+}
+
+/* ---------- 하단 고정 5탭 ---------- */
+.tab-view { display: none; }
+body[data-tab="nav"] #viewNav,
+body[data-tab="explore"] #viewExplore,
+body[data-tab="festival"] #viewFestival,
+body[data-tab="rider"] #viewRider,
+body[data-tab="passport"] #viewPassport { display: grid; gap: 14px; min-width: 0; }
+@media (min-width: 820px) {
+  body[data-tab="nav"] #viewNav,
+  body[data-tab="explore"] #viewExplore,
+  body[data-tab="festival"] #viewFestival,
+  body[data-tab="rider"] #viewRider,
+  body[data-tab="passport"] #viewPassport { gap: 18px; }
+}
+.nav-sign-wrap { display: grid; gap: 14px; min-width: 0; }
+@media (min-width: 820px) {
+  .nav-sign-wrap { grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr); gap: 18px; align-items: start; }
+}
+.bottom-tabs {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 2000;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px;
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.96);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -8px 24px -18px rgba(15, 61, 130, 0.4);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.tab-btn {
+  border: 0; background: transparent; color: var(--ink-muted);
+  font-family: inherit; display: grid; justify-items: center; gap: 2px;
+  padding: 6px 2px 5px; min-height: 54px; border-radius: 14px;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.08s ease;
+}
+.tab-btn:active { transform: scale(0.97); }
+.tab-btn .tab-ico { width: 22px; height: 22px; display: grid; place-items: center; }
+.tab-btn .tab-ico svg { width: 22px; height: 22px; }
+.tab-btn .tab-label { font-size: 10.5px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+.tab-btn[aria-selected="true"] { color: var(--blue); background: var(--sky-tint); }
+.tab-btn[aria-selected="true"] .tab-label { font-weight: 800; }
+body[data-mode="pro"] .tab-btn { min-height: 58px; }
+@media (min-width: 720px) {
+  .bottom-tabs {
+    left: 50%; right: auto; bottom: 14px; transform: translateX(-50%);
+    width: min(600px, calc(100vw - 32px));
+    border: 1px solid var(--line); border-radius: 22px; padding: 6px;
+    box-shadow: 0 12px 34px -18px rgba(15, 61, 130, 0.45);
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .bottom-tabs { background: rgba(18, 29, 48, 0.96); }
+}
+
+/* ---------- 공공·도로 블루 표면 정리 ---------- */
+.nav-stage { background: #DCE9F9; }
+.nav-map { background: #DCE9F9; }
+.nav-hud { background: rgba(255, 255, 255, 0.95); }
+.nav-progress { background: rgba(15, 61, 130, 0.12); }
+.nav-progress-fill { background: linear-gradient(90deg, #1D56BC 0%, #0EA5E9 100%); }
+.nav-hud-item strong.nav-hud-primary { color: var(--blue); }
+@media (prefers-color-scheme: dark) {
+  .nav-stage, .nav-map { background: #17263C; }
+  .nav-hud { background: rgba(14, 23, 38, 0.94); }
+}
+.ice-card { background: #F0F9FF; border-color: #BAE6FD; color: #0C4A6E; }
+.ice-card .rider-name, .ice-card strong { color: #075985; }
+.ice-card .ice-desc, .ice-card .ice-source { color: #0369A1; }
+.ice-card .ice-badge { background: #E0F2FE; border-color: #BAE6FD; color: #0369A1; }
+.ice-card .rider-meta, .ice-card .rider-go { color: #0369A1; }
+@media (prefers-color-scheme: dark) {
+  .ice-card { background: #0D2135; border-color: #1E4B6B; color: #BAE6FD; }
+  .ice-card .rider-name, .ice-card strong { color: #E0F2FE; }
+  .ice-card .ice-badge { background: #123048; border-color: #1E4B6B; color: #7DD3FC; }
+}
+.pub-cat-chip[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #FFFFFF; }
+.section-request-note { color: var(--ink-muted); }
+
+/* ---------- 전국 공공데이터 통합 탐색 (박물관·미술관 / 전통시장 / 체험농장) ---------- */
+.public-section {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 15px 14px 14px;
+}
+.pub-head-badge {
+  display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: var(--sky-tint); color: var(--blue);
+  font-family: var(--font-sans); font-size: 11px; font-weight: 800; letter-spacing: -0.01em; vertical-align: middle;
+}
+.pub-kind-filters { margin: 0 0 2px; }
+.pub-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(228px, 1fr)); gap: 10px; min-width: 0; }
+.pub-card {
+  text-align: left; border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--card); color: var(--ink); box-shadow: var(--shadow);
+  padding: 12px 13px; display: grid; gap: 4px; align-content: start;
+  cursor: pointer; font-family: inherit; letter-spacing: -0.01em; min-height: 128px;
+  transition: transform 0.08s ease, border-color 0.15s ease;
+}
+.pub-card:active { transform: scale(0.985); }
+.pub-card:hover { border-color: var(--line-strong); }
+.pub-badge {
+  justify-self: start; display: inline-flex; align-items: center; padding: 2px 8px;
+  border-radius: 999px; background: var(--sky-tint); border: 1px solid var(--line-strong);
+  color: var(--blue); font-size: 10.5px; font-weight: 800;
+}
+.pub-card[data-kind="market"] .pub-badge { background: #FFF7E8; border-color: #F3D9A6; color: #855806; }
+.pub-card[data-kind="farm"] .pub-badge { background: #ECFBF1; border-color: #B7E6C8; color: #1B6B41; }
+.pub-name { font-size: 15.5px; font-weight: 800; line-height: 1.28; letter-spacing: -0.03em; }
+.pub-meta { font-size: 11.5px; color: var(--ink-muted); font-weight: 700; }
+.pub-desc { font-size: 12px; color: var(--ink-muted); line-height: 1.48; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pub-go { margin-top: 2px; font-size: 11.5px; font-weight: 800; color: var(--blue); }
+.pub-empty { margin: 4px 0; font-size: 12.5px; color: var(--ink-muted); }
+.pub-more-btn { width: 100%; justify-self: stretch; }
+@media (prefers-color-scheme: dark) {
+  .pub-card[data-kind="market"] .pub-badge { background: rgba(224, 169, 59, 0.14); border-color: rgba(224, 169, 59, 0.35); color: #E9B44C; }
+  .pub-card[data-kind="farm"] .pub-badge { background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.3); color: #6EE7B7; }
+}
+
+/* ---------- 하단 안내(면책·출처) ---------- */
+.foot-note { color: var(--ink-muted); line-height: 1.65; }
+.trial-note {
+  display: block; margin-top: 8px; padding: 9px 12px; border-radius: 12px;
+  background: var(--card); border: 1px solid var(--line); color: var(--ink-muted);
+  font-size: 11.5px; font-weight: 600; line-height: 1.55; word-break: keep-all;
+}
+.trial-note strong { color: var(--blue); font-weight: 800; }
+.trial-pill, .pub-head-badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
 </style>
 </head>
-<body data-mode="family">
+<body data-mode="family" data-tab="nav">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
@@ -2609,6 +2884,11 @@ body[data-mode="pro"] .nav-pin-meta { font-size: 12.5px; }
     <symbol id="glyph-chevron-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="glyph-quiz" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.4 9.2a2.7 2.7 0 1 1 4.1 2.3c-.9.6-1.5 1.1-1.5 2.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="currentColor"/></symbol>
     <symbol id="glyph-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="glyph-tab-nav" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10.5V20h12v-9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 20v-5h4v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="glyph-tab-explore" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="glyph-tab-festival" viewBox="0 0 24 24"><path d="M12 3l2.2 5.2L20 9l-4.2 3.8L17 19l-5-3-5 3 1.2-6.2L4 9l5.8-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="glyph-tab-rider" viewBox="0 0 24 24"><path d="M12 4l7 3v5c0 4.2-2.9 7.3-7 8-4.1-.7-7-3.8-7-8V7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="glyph-tab-passport" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 16.5h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   </defs>
 </svg>
 
@@ -2616,7 +2896,7 @@ body[data-mode="pro"] .nav-pin-meta { font-size: 12.5px; }
   <header class="topbar">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 21V3"/>
           <path d="M6 5.5h10l2.5 2.5L16 10.5H6z"/>
           <path d="M18 13.5H8L5.5 16 8 18.5h10"/>
@@ -2624,439 +2904,500 @@ body[data-mode="pro"] .nav-pin-meta { font-size: 12.5px; }
       </div>
       <div class="brand-text">
         <h1>로슨트</h1>
-        <p>길 위의 도슨트 · 웹앱(PWA) · 자동재생 주행 모드</p>
+        <p>길 위의 도슨트 <span class="trial-pill" id="trialPill">공공데이터 활용 민간 시범 서비스</span></p>
       </div>
     </div>
-    <div class="top-stats">
-      <div class="stat-pill" id="progressBadge">전국 0/2,354</div>
-      <div class="stat-pill gold" id="starBadge">★ 0</div>
+    <div class="top-right">
+      <nav class="mode-switch" role="tablist" aria-label="이용 모드 선택">
+    <button type="button" class="mode-tab" id="modeFamily" role="tab" data-mode="family" aria-selected="true">가족·교육</button>
+    <button type="button" class="mode-tab" id="modePro" role="tab" data-mode="pro" aria-selected="false">라이더·전문가</button>
+  </nav>
+      <div class="top-stats">
+        <div class="stat-pill" id="progressBadge">전국 0/2,354</div>
+        <div class="stat-pill gold" id="starBadge">★ 0</div>
+      </div>
     </div>
   </header>
 
   <div class="install-line" id="installBanner" hidden role="region" aria-label="홈 화면에 추가 안내">
-    <span class="install-line-text" id="installHint">홈 화면에 추가하면 앱처럼 열려요</span>
-    <button type="button" class="install-line-btn" id="installBtn" hidden>추가</button>
-    <button type="button" class="install-line-close" id="installBannerClose" aria-label="안내 닫기">✕</button>
-  </div>
+      <span class="install-line-text" id="installHint">홈 화면에 추가하면 앱처럼 열려요</span>
+      <button type="button" class="install-line-btn" id="installBtn" hidden>추가</button>
+      <button type="button" class="install-line-close" id="installBannerClose" aria-label="안내 닫기">✕</button>
+    </div>
+
+  <!-- ── 탭 1 · 내비 ───────────────────────────────────────────── -->
+  <div class="tab-view" id="viewNav" data-view="nav" role="tabpanel" aria-label="내비">
+  <section class="hero-copy" aria-label="로슨트 소개">
+      <h2 class="hero-title" id="heroTitle">이번 주말 드라이브, 차 안에서 듣는 우리 역사 선생님</h2>
+      <p class="hero-lead" id="heroLead">이동하면서 역사 공부까지, 지나치는 곳마다 들려줘요</p>
+      <p class="hero-sub" id="heroSub">차 안에서 편하게 듣고 퀴즈로 익히는 전국 2,354곳 길 위의 도슨트</p>
+    </section>
 
   <div class="quick-bar" id="quickBar" role="group" aria-label="빠른 시작">
-    <button type="button" class="quick-btn primary" id="driveBtn">
-      <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
-      <span id="driveBtnLabel">주행 시작 · 자동 해설</span>
-    </button>
-    <button type="button" class="quick-btn" id="quickListenBtn">
-      <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
-      <span>대표 명소 듣기</span>
-    </button>
-    <button type="button" class="quick-btn" id="quickShareBtn">
-      <svg class="glyph" aria-hidden="true"><use href="#glyph-copy"></use></svg>
-      <span>공유</span>
-    </button>
-  </div>
-  <div class="drive-bar" id="driveBar" data-driving="false">
-    <div class="drive-live" id="driveLive" hidden>
-      <span class="drive-badge" id="driveBadge" role="status" aria-live="polite"><span class="drive-pulse" aria-hidden="true"></span><span id="driveBadgeText">주행 중 · 명소 접근 시 자동 재생</span></span>
-      <button type="button" class="drive-end" id="driveEndBtn" hidden>주행 종료</button>
+      <button type="button" class="quick-btn primary" id="driveBtn">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+        <span id="driveBtnLabel">주행 시작 · 자동 해설</span>
+      </button>
+      <button type="button" class="quick-btn" id="quickListenBtn">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+        <span>대표 명소 듣기</span>
+      </button>
+      <button type="button" class="quick-btn" id="quickShareBtn">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-copy"></use></svg>
+        <span>공유</span>
+      </button>
     </div>
-    <p class="drive-note" id="driveNote">누르면 자동 재생 권한·위치 추적이 켜지고, 반경 안 명소에 들어올 때 자동으로 해설해요. 화면 꺼짐도 막아줘요.</p>
-  </div>
 
-  <section class="hero-copy" aria-label="로슨트 소개">
-    <h2 class="hero-title" id="heroTitle">이번 주말 드라이브, 차 안에서 듣는 우리 역사 선생님</h2>
-    <p class="hero-lead" id="heroLead">이동하면서 역사 공부까지, 지나치는 곳마다 들려줘요</p>
-    <p class="hero-sub" id="heroSub">차 안에서 편하게 듣고 퀴즈로 익히는 전국 2,354곳 길 위의 도슨트</p>
-  </section>
-
-  <nav class="mode-switch" role="tablist" aria-label="이용 모드 선택">
-    <button type="button" class="mode-tab" id="modeFamily" role="tab" data-mode="family" aria-selected="true">가족·교육</button>
-    <button type="button" class="mode-tab" id="modePro" role="tab" data-mode="pro" aria-selected="false">라이더·전문가</button>
-  </nav>
-
-  <p class="pro-notice" id="proNotice" hidden>전문가용 확장 예정 · 지금은 라이더 성지 32곳과 맛집·카페 26곳을 먼저 담았어요. HUD 주행 모드와 주유·휴식 포인트는 이어서 추가됩니다.</p>
+  <div class="drive-bar" id="driveBar" data-driving="false">
+      <div class="drive-live" id="driveLive" hidden>
+        <span class="drive-badge" id="driveBadge" role="status" aria-live="polite"><span class="drive-pulse" aria-hidden="true"></span><span id="driveBadgeText">주행 중 · 명소 접근 시 자동 재생</span></span>
+        <button type="button" class="drive-end" id="driveEndBtn" hidden>주행 종료</button>
+      </div>
+      <p class="drive-note" id="driveNote">누르면 자동 재생 권한·위치 추적이 켜지고, 반경 안 명소에 들어올 때 자동으로 해설해요. 화면 꺼짐도 막아줘요.</p>
+    </div>
 
   <section class="controls" aria-label="주행 및 해설 설정">
-    <div class="ctrl-row">
-      <button type="button" class="btn primary" id="gpsBtn">
-        <svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>
-        <span id="gpsBtnLabel">내 위치 추적</span>
-      </button>
-      <button type="button" class="btn" id="simBtn">
-        <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
-        <span id="simBtnLabel">가상 주행 테스트</span>
-      </button>
-    </div>
+      <div class="ctrl-row">
+        <button type="button" class="btn primary" id="gpsBtn">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>
+          <span id="gpsBtnLabel">내 위치 추적</span>
+        </button>
+        <button type="button" class="btn" id="simBtn">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+          <span id="simBtnLabel">가상 주행 테스트</span>
+        </button>
+      </div>
 
-    <div class="opts-row">
-      <button type="button" class="toggle-chip" id="autoSpeakBtn" aria-pressed="true">
-        <span>자동 해설</span>
-        <strong id="autoSpeakState">ON</strong>
-      </button>
-      <div class="opts-right">
-        <div class="select-wrap">
-          <label for="radiusSel">반경</label>
-          <select id="radiusSel">
-            <option value="500">500m</option>
-            <option value="1000" selected>1km</option>
-            <option value="2000">2km</option>
-            <option value="5000">5km</option>
-          </select>
-        </div>
-        <div class="select-wrap">
-          <label for="rateSel">속도</label>
-          <select id="rateSel">
-            <option value="0.9">0.9×</option>
-            <option value="1" selected>1.0×</option>
-            <option value="1.25">1.25×</option>
-            <option value="1.5">1.5×</option>
-          </select>
+      <div class="opts-row">
+        <button type="button" class="toggle-chip" id="autoSpeakBtn" aria-pressed="true">
+          <span>자동 해설</span>
+          <strong id="autoSpeakState">ON</strong>
+        </button>
+        <div class="opts-right">
+          <div class="select-wrap">
+            <label for="radiusSel">반경</label>
+            <select id="radiusSel">
+              <option value="500">500m</option>
+              <option value="1000" selected>1km</option>
+              <option value="2000">2km</option>
+              <option value="5000">5km</option>
+            </select>
+          </div>
+          <div class="select-wrap">
+            <label for="rateSel">속도</label>
+            <select id="rateSel">
+              <option value="0.9">0.9×</option>
+              <option value="1" selected>1.0×</option>
+              <option value="1.25">1.25×</option>
+              <option value="1.5">1.5×</option>
+            </select>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="status-line">
-      <span class="dot" id="statusDot"></span>
-      <span id="statusText">대기 중 · 전국 표지판을 누르거나 [내 위치 추적]으로 가장 가까운 명소를 찾아보세요.</span>
-    </div>
-  </section>
+      <div class="status-line">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">대기 중 · 전국 표지판을 누르거나 [내 위치 추적]으로 가장 가까운 명소를 찾아보세요.</span>
+      </div>
+    </section>
 
   <section class="section nav-section" id="navSection" aria-label="실제 도로 내비게이션">
-    <div class="section-head nav-head">
-      <h2>실제 도로 내비 <span class="nav-head-badge" id="navHeadBadge">Leaflet · OSRM 무료 오픈 지도</span></h2>
-      <span id="navUpdated">경로 탐색 OSRM 공개 서버</span>
-    </div>
-
-    <div class="nav-card">
-      <div class="nav-search-grid">
-        <div class="nav-field">
-          <label for="navOriginInput">출발지</label>
-          <div class="nav-input-row">
-            <input type="search" class="nav-input" id="navOriginInput" placeholder="내 위치(GPS) · 출발지 검색 또는 프리셋 선택" aria-label="출발지 검색" autocomplete="off" enterkeyhint="search">
-            <button type="button" class="nav-side-btn" id="navGpsBtn" aria-label="내 위치(GPS)를 출발지로 사용">내 위치(GPS)</button>
-          </div>
-          <div class="nav-suggest" id="navOriginSuggest" role="listbox" aria-label="출발지 검색 결과" hidden></div>
-        </div>
-        <button type="button" class="nav-swap-btn" id="navSwapBtn" aria-label="출발지와 목적지 바꾸기">⇅</button>
-        <div class="nav-field">
-          <label for="navDestInput">목적지</label>
-          <div class="nav-input-row">
-            <input type="search" class="nav-input" id="navDestInput" placeholder="목적지 검색 (명소 2,354 · 축제 · 라이더 · 테마 · 블랙아이스)" aria-label="목적지 검색" autocomplete="off" enterkeyhint="search">
-            <button type="button" class="nav-side-btn primary" id="navRouteBtn" aria-label="경로 찾기">경로 찾기</button>
-          </div>
-          <div class="nav-suggest" id="navDestSuggest" role="listbox" aria-label="목적지 검색 결과" hidden></div>
-        </div>
+      <div class="section-head nav-head">
+        <h2>실제 도로 내비 <span class="nav-head-badge" id="navHeadBadge">Leaflet · OSRM 무료 오픈 지도</span></h2>
+        <span id="navUpdated">경로 탐색 OSRM 공개 서버</span>
       </div>
 
-      <div class="nav-presets" id="navPresets" role="group" aria-label="대표 출발지 프리셋"></div>
-      <div class="nav-presets" id="navQuickChips" role="group" aria-label="빠른 목적지 예시">
-        <span class="nav-chip-label">빠른 목적지</span>
-        <button type="button" class="chip nav-dest-chip" data-dest="강릉 경포대">강릉 경포대</button>
-        <button type="button" class="chip nav-dest-chip" data-dest="공주 동학사">공주 동학사</button>
-        <button type="button" class="chip nav-dest-chip" data-dest="경주 불국사">경주 불국사</button>
-        <button type="button" class="chip nav-dest-chip" data-dest="해운대 빛축제">해운대 빛축제</button>
-      </div>
-
-      <div class="nav-stage" id="navStage">
-        <div class="nav-map" id="navMap" aria-label="실제 도로 경로 지도"></div>
-        <div class="nav-map-fallback" id="navMapFallback" hidden>
-          <p id="navMapFallbackText">지도(Leaflet)를 불러오는 중…</p>
-        </div>
-        <div class="nav-hud" id="navHud" role="group" aria-label="내비게이션 HUD">
-          <div class="nav-hud-main">
-            <div class="nav-hud-item"><span class="nav-hud-k">총 거리</span><strong id="navTotalDist">—</strong></div>
-            <div class="nav-hud-item"><span class="nav-hud-k">예상 시간</span><strong id="navEta">—</strong></div>
-            <div class="nav-hud-item"><span class="nav-hud-k">남은 거리</span><strong id="navRemainDist" class="nav-hud-primary">—</strong></div>
-            <div class="nav-hud-item"><span class="nav-hud-k">남은 시간</span><strong id="navRemainTime">—</strong></div>
-            <div class="nav-hud-item"><span class="nav-hud-k">진행률</span><strong id="navProgressPct">0%</strong></div>
+      <div class="nav-card">
+        <div class="nav-search-grid">
+          <div class="nav-field">
+            <label for="navOriginInput">출발지</label>
+            <div class="nav-input-row">
+              <input type="search" class="nav-input" id="navOriginInput" placeholder="내 위치(GPS) · 출발지 검색 또는 프리셋 선택" aria-label="출발지 검색" autocomplete="off" enterkeyhint="search">
+              <button type="button" class="nav-side-btn" id="navGpsBtn" aria-label="내 위치(GPS)를 출발지로 사용">내 위치(GPS)</button>
+            </div>
+            <div class="nav-suggest" id="navOriginSuggest" role="listbox" aria-label="출발지 검색 결과" hidden></div>
           </div>
-          <div class="nav-progress" id="navProgress" role="progressbar" aria-label="경로 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="nav-progress-fill" id="navProgressBar"></i></div>
-          <div class="nav-hud-actions">
-            <button type="button" class="nav-btn primary" id="navStartBtn">안내 시작</button>
-            <button type="button" class="nav-btn" id="navSimBtn">모의 주행</button>
-            <button type="button" class="toggle-chip" id="navFollowBtn" aria-pressed="true">내 위치 고정</button>
-            <button type="button" class="toggle-chip" id="navRiderToggle" aria-pressed="false">라이더 스팟 포함</button>
+          <button type="button" class="nav-swap-btn" id="navSwapBtn" aria-label="출발지와 목적지 바꾸기">⇅</button>
+          <div class="nav-field">
+            <label for="navDestInput">목적지</label>
+            <div class="nav-input-row">
+              <input type="search" class="nav-input" id="navDestInput" placeholder="목적지 검색 (명소 2,354 · 박물관·미술관 · 전통시장 · 체험농장 · 축제 · 라이더)" aria-label="목적지 검색" autocomplete="off" enterkeyhint="search">
+              <button type="button" class="nav-side-btn primary" id="navRouteBtn" aria-label="경로 찾기">경로 찾기</button>
+            </div>
+            <div class="nav-suggest" id="navDestSuggest" role="listbox" aria-label="목적지 검색 결과" hidden></div>
           </div>
         </div>
+
+        <div class="nav-presets" id="navPresets" role="group" aria-label="대표 출발지 프리셋"></div>
+        <div class="nav-presets" id="navQuickChips" role="group" aria-label="빠른 목적지 예시">
+          <span class="nav-chip-label">빠른 목적지</span>
+          <button type="button" class="chip nav-dest-chip" data-dest="강릉 경포대">강릉 경포대</button>
+          <button type="button" class="chip nav-dest-chip" data-dest="공주 동학사">공주 동학사</button>
+          <button type="button" class="chip nav-dest-chip" data-dest="경주 불국사">경주 불국사</button>
+          <button type="button" class="chip nav-dest-chip" data-dest="해운대 빛축제">해운대 빛축제</button>
+        </div>
+
+        <div class="nav-stage" id="navStage">
+          <div class="nav-map" id="navMap" aria-label="실제 도로 경로 지도"></div>
+          <div class="nav-map-fallback" id="navMapFallback" hidden>
+            <p id="navMapFallbackText">지도(Leaflet)를 불러오는 중…</p>
+          </div>
+          <div class="nav-hud" id="navHud" role="group" aria-label="내비게이션 HUD">
+            <div class="nav-hud-main">
+              <div class="nav-hud-item"><span class="nav-hud-k">총 거리</span><strong id="navTotalDist">—</strong></div>
+              <div class="nav-hud-item"><span class="nav-hud-k">예상 시간</span><strong id="navEta">—</strong></div>
+              <div class="nav-hud-item"><span class="nav-hud-k">남은 거리</span><strong id="navRemainDist" class="nav-hud-primary">—</strong></div>
+              <div class="nav-hud-item"><span class="nav-hud-k">남은 시간</span><strong id="navRemainTime">—</strong></div>
+              <div class="nav-hud-item"><span class="nav-hud-k">진행률</span><strong id="navProgressPct">0%</strong></div>
+            </div>
+            <div class="nav-progress" id="navProgress" role="progressbar" aria-label="경로 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="nav-progress-fill" id="navProgressBar"></i></div>
+            <div class="nav-hud-actions">
+              <button type="button" class="nav-btn primary" id="navStartBtn">안내 시작</button>
+              <button type="button" class="nav-btn" id="navSimBtn">모의 주행</button>
+              <button type="button" class="toggle-chip" id="navFollowBtn" aria-pressed="true">내 위치 고정</button>
+              <button type="button" class="toggle-chip" id="navRiderToggle" aria-pressed="false">라이더 스팟 포함</button>
+              <button type="button" class="toggle-chip" id="navPublicToggle" aria-pressed="false">박물관·시장·농장 포함</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="nav-notice" id="navNotice" role="status" aria-live="polite">출발지와 목적지를 고르면 무료 오픈 지도(OSRM 공개 경로 서버)에서 실제 도로 경로를 찾아 지도에 그리고, 경로 주변 명소·이달의 축제·블랙아이스 주의 구간을 안내해요.</p>
+        <p class="nav-route-meta" id="navRouteMeta">출발지 선택: 내 위치(GPS) 또는 프리셋·검색 · 목적지 선택: 자동완성 검색·빠른 목적지 칩</p>
+
+        <div class="nav-legend" id="navLegend" aria-hidden="true">
+          <span><i style="background:#3A2618"></i>실제 도로 경로</span>
+          <span><i style="background:#1D56BC"></i>명소</span>
+          <span><i style="background:#B5432A"></i>이달의 축제</span>
+          <span><i style="background:#6B4A9C"></i>라이더 스팟</span>
+          <span><i style="background:#0F5C8C"></i>블랙아이스 주의</span>
+          <span id="navTileNote" class="nav-tile-note">지도 타일: CartoDB Voyager</span>
+        </div>
+
+        <p class="nav-pins-head" id="navPinsHead">경로 주변 안내 (도로 회랑 기준)</p>
+        <div class="nav-pins" id="navPins" aria-label="경로 주변 명소·축제·라이더·블랙아이스 목록"></div>
+
+        <div class="nav-external" id="navExternal">
+          <span>실시간 교통 혼잡·과속카메라·차선 안내는 미포함(무료 오픈 지도 기반) · 실시간 교통 확인이 필요하면</span>
+          <a class="nav-ext-btn tmap" id="navTmapLink" href="#" target="_blank" rel="noopener noreferrer">티맵</a>
+          <a class="nav-ext-btn naver" id="navNaverLink" href="#" target="_blank" rel="noopener noreferrer">네이버 지도</a>
+          <a class="nav-ext-btn kakao" id="navKakaoLink" href="#" target="_blank" rel="noopener noreferrer">카카오맵</a>
+        </div>
+
+        <p class="section-request-note">지도·경로: © OpenStreetMap contributors · © CARTO (CartoDB Voyager) 타일과 OSRM 공개 경로 서버를 쓰는 무료 오픈 지도 기반 내비게이션이에요 · 기본 CartoDB Voyager 타일을 불러올 수 없거나(지금은 API 키를 요구해 플레이스홀더 타일만 응답) 깨지면 OpenStreetMap 타일로 자동 전환 · 실시간 교통·과속카메라·차선 안내는 포함하지 않아요 · [안내 시작]은 내 위치(GPS)를 따라가고, [모의 주행]은 차에 타지 않고 실제 도로 경로를 빠르게 달려 보는 체험용이에요.</p>
       </div>
+    </section>
 
-      <p class="nav-notice" id="navNotice" role="status" aria-live="polite">출발지와 목적지를 고르면 무료 오픈 지도(OSRM 공개 경로 서버)에서 실제 도로 경로를 찾아 지도에 그리고, 경로 주변 명소·이달의 축제·블랙아이스 주의 구간을 안내해요.</p>
-      <p class="nav-route-meta" id="navRouteMeta">출발지 선택: 내 위치(GPS) 또는 프리셋·검색 · 목적지 선택: 자동완성 검색·빠른 목적지 칩</p>
-
-      <div class="nav-legend" id="navLegend" aria-hidden="true">
-        <span><i style="background:#3A2618"></i>실제 도로 경로</span>
-        <span><i style="background:#1E63D6"></i>명소</span>
-        <span><i style="background:#B5432A"></i>이달의 축제</span>
-        <span><i style="background:#6B4A9C"></i>라이더 스팟</span>
-        <span><i style="background:#0F5C8C"></i>블랙아이스 주의</span>
-        <span id="navTileNote" class="nav-tile-note">지도 타일: CartoDB Voyager</span>
-      </div>
-
-      <p class="nav-pins-head" id="navPinsHead">경로 주변 안내 (도로 회랑 기준)</p>
-      <div class="nav-pins" id="navPins" aria-label="경로 주변 명소·축제·라이더·블랙아이스 목록"></div>
-
-      <div class="nav-external" id="navExternal">
-        <span>실시간 교통 혼잡·과속카메라·차선 안내는 미포함(무료 오픈 지도 기반) · 실시간 교통 확인이 필요하면</span>
-        <a class="nav-ext-btn tmap" id="navTmapLink" href="#" target="_blank" rel="noopener noreferrer">티맵</a>
-        <a class="nav-ext-btn naver" id="navNaverLink" href="#" target="_blank" rel="noopener noreferrer">네이버 지도</a>
-        <a class="nav-ext-btn kakao" id="navKakaoLink" href="#" target="_blank" rel="noopener noreferrer">카카오맵</a>
-      </div>
-
-      <p class="section-request-note">지도·경로: © OpenStreetMap contributors · © CARTO (CartoDB Voyager) 타일과 OSRM 공개 경로 서버를 쓰는 무료 오픈 지도 기반 내비게이션이에요 · 기본 CartoDB Voyager 타일을 불러올 수 없거나(지금은 API 키를 요구해 플레이스홀더 타일만 응답) 깨지면 OpenStreetMap 타일로 자동 전환 · 실시간 교통·과속카메라·차선 안내는 포함하지 않아요 · [안내 시작]은 내 위치(GPS)를 따라가고, [모의 주행]은 차에 타지 않고 실제 도로 경로를 빠르게 달려 보는 체험용이에요.</p>
-    </div>
-  </section>
-
-  <section class="section" id="courseSection" aria-label="오늘의 추천 학습 코스">
-    <div class="section-head">
-      <h2>오늘의 추천 학습 코스</h2>
-      <span>하나를 누르면 코스 순서대로 안내해요</span>
-    </div>
-    <div class="course-strip" id="courseStrip"></div>
-    <div class="course-banner" id="courseBanner" hidden>
-      <div class="course-banner-head">
-        <div><strong id="courseBannerTitle"></strong><span id="courseBannerSub"></span></div>
-        <button type="button" class="course-exit" id="courseExitBtn">코스 나가기</button>
-      </div>
-      <div class="course-stops" id="courseStops"></div>
-      <p class="course-hint">[가상 주행 테스트]를 누르면 이 코스의 명소를 순서대로 지나가며 안내해요.</p>
-    </div>
-    <p class="section-request-note">학습 코스와 명소는 계속 늘려 갈 예정이에요 · 오디 공식 관광지 2,242곳은 목록에서 바로 찾을 수 있어요.</p>
-  </section>
-
-  <section class="section" id="festivalSection" aria-label="이달의 축제" hidden>
-    <div class="section-head">
-      <h2>이달의 축제 <span class="festival-head-badge" id="festivalBadge">이달의 축제</span></h2>
-      <span id="festivalUpdated">매월 1일 갱신</span>
-    </div>
-    <div class="festival-strip" id="festivalStrip"></div>
-    <p class="section-request-note">이달과 다음 달에 열리는 검증된 지역축제만 담았어요 · 카드를 누르면 지도와 도슨트 해설로 이어집니다.</p>
-  </section>
-
-  <section class="section" id="proPanel" hidden aria-label="라이더·전문가 컬렉션">
-    <div class="section-head">
-      <h2>라이더·전문가 컬렉션</h2>
-      <span>고대비·큰 버튼 모드로 표시 중</span>
-    </div>
-    <div class="pro-grid">
-      <button type="button" class="pro-card" id="proRider" data-cat="라이더 성지" aria-pressed="false">
-        <strong>라이더 성지</strong>
-        <span class="pro-count" id="proRiderCount">32곳</span>
-        <em>와인딩 고갯길 · 해안도로 · 인증샷 포인트</em>
-      </button>
-      <button type="button" class="pro-card" id="proFood" data-cat="맛집·카페" aria-pressed="false">
-        <strong>맛집·카페</strong>
-        <span class="pro-count" id="proFoodCount">26곳</span>
-        <em>지역 대표 맛집과 로컬 카페</em>
-      </button>
-    </div>
-    <p class="section-request-note">라이더 성지·맛집·카페는 편집 추천으로, 라이더 테마 코스·겨울철 블랙아이스 주의 구간(공공기관 공식 자료 중심 공공 안전 안내)과 뱃지·색으로 구분해 둘러볼 수 있어요.</p>
-  </section>
-
-  <section class="section" id="riderSection" hidden aria-label="라이더 카페·식당">
-    <div class="section-head">
-      <h2>라이더 카페·식당 <span class="festival-head-badge" id="riderBadge">전국 40곳</span></h2>
-      <span id="riderUpdated">2026.12.24 갱신</span>
-    </div>
-    <div class="filters rider-filters" role="group" aria-label="라이더 카페·식당 종류 필터" id="riderKindFilters">
-      <button type="button" class="chip rider-kind-chip" data-kind="전체" aria-pressed="true">전체</button>
-      <button type="button" class="chip rider-kind-chip" data-kind="cafe" aria-pressed="false">카페</button>
-      <button type="button" class="chip rider-kind-chip" data-kind="food" aria-pressed="false">식당</button>
-    </div>
-    <div class="rider-strip" id="riderStrip"></div>
-    <p class="section-request-note">전국 6대 권역의 라이더 카페·식당은 라이더 커뮤니티 언급을 바탕으로 한 로컬 추천(공공기관 공식 데이터 아님 · 뱃지 '로컬 추천')이에요 · 카드를 누르면 지도와 도슨트 해설로 이어집니다.</p>
-  </section>
-
-  <section class="section" id="themeSection" hidden aria-label="라이더 테마 투어 코스">
-    <div class="section-head">
-      <h2>라이더 테마 코스 <span class="festival-head-badge" id="themeBadge">5대 호수 · 대표 고갯길</span></h2>
-      <span id="themeUpdated">2026.12.24 갱신</span>
-    </div>
-    <div class="filters rider-filters" role="group" aria-label="테마 코스 종류 필터" id="themeKindFilters">
-      <button type="button" class="chip theme-kind-chip" data-kind="전체" aria-pressed="true">전체</button>
-      <button type="button" class="chip theme-kind-chip" data-kind="lake" aria-pressed="false">5대 호수</button>
-      <button type="button" class="chip theme-kind-chip" data-kind="pass" aria-pressed="false">대표 고갯길</button>
-    </div>
-    <div class="rider-strip theme-strip" id="themeStrip"></div>
-    <p class="section-request-note">공개된 테마 아이디어(호수 일주·고갯길)만 참고한 순수 창작 코스(공공기관 공식 데이터 아님 · 경유지 좌표는 지도 조회로 확인)예요 · 카드를 누르면 지도와 코스 해설로 이어집니다.</p>
-  </section>
-
-  <section class="section" id="iceSection" hidden aria-label="겨울철 결빙·블랙아이스 주의 구간">
-    <div class="section-head">
-      <h2>겨울철 블랙아이스 주의 구간 <span class="ice-head-badge" id="iceBadge">공공 안전 안내 · 겨울 안전 · 16곳</span></h2>
-      <span id="iceUpdated">2026.12.24 갱신</span>
-    </div>
-    <div class="ice-notice" id="iceNotice">실시간 노면 센서·실시간 기상 관측이 아니라, 공공에 공개된 결빙 취약구간 기준의 참고 정보입니다. 실제 노면 상태와 다를 수 있으니 출발 전 기상특보와 도로 교통 정보를 확인하세요.</div>
-    <p class="ice-tone" id="iceTone">공공 안전 안내 · 평시 무음 / 주의 구간만 안내 — 불필요한 알림으로 피로를 드리지 않습니다.</p>
-    <div class="rider-strip ice-strip" id="iceStrip"></div>
-    <p class="section-request-note">행정안전부 상습 결빙구간·국토교통부 보도자료 등 공공기관 공식 자료에서 확인된 곳만 담았어요 · 평시에는 안내를 띄우지 않고 반경 안에 주의 구간이 들어올 때만 알려 드립니다.</p>
-  </section>
-
-  <div class="main-grid" id="mainGrid">
-    <div class="main-col">
+    <div class="nav-sign-wrap">
       <section class="sign-outer" aria-label="현재 안내 표지판">
-        <div class="sign-inner">
-          <div class="sign-head">
-            <div>
-              <div class="sign-cat">
-                <span class="sign-region-pill" id="activeRegion">세종·충청</span>
-                <span id="activeCat">랜드마크</span>
-              </div>
-              <h2 class="sign-title" id="activeTitle">이응다리 (금강보행교)</h2>
-              <p class="sign-addr" id="activeAddr">세종특별자치시 세종동 735-484</p>
-            </div>
-            <div class="sign-dist" id="activeDist">미리보기</div>
-          </div>
+              <div class="sign-inner">
+                <div class="sign-head">
+                  <div>
+                    <div class="sign-cat">
+                      <span class="sign-region-pill" id="activeRegion">세종·충청</span>
+                      <span id="activeCat">랜드마크</span>
+                    </div>
+                    <h2 class="sign-title" id="activeTitle">이응다리 (금강보행교)</h2>
+                    <p class="sign-addr" id="activeAddr">세종특별자치시 세종동 735-484</p>
+                  </div>
+                  <div class="sign-dist" id="activeDist">미리보기</div>
+                </div>
 
-          <div class="story-box">
-            <div class="story-label" id="storyLabel">표지판 25초 해설</div>
-            <p class="story-text" id="activeStory"></p>
-            <p class="story-tip" id="activeTip"></p>
-          </div>
+                <div class="story-box">
+                  <div class="story-label" id="storyLabel">표지판 25초 해설</div>
+                  <p class="story-text" id="activeStory"></p>
+                  <p class="story-tip" id="activeTip"></p>
+                </div>
 
-          <div class="sign-actions">
-            <button type="button" class="sign-btn" id="speakBtn">
-              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
-              <span id="speakBtnLabel">해설 듣기</span>
-            </button>
-            <button type="button" class="sign-btn ghost" id="nextBtn">
-              <span>다음 명소</span>
-              <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
-            </button>
-          </div>
-          <div class="player" id="playerCard" hidden aria-label="음성 해설 플레이어">
-            <div class="player-head">
-              <span class="audio-badge" id="audioSourceBadge">오디 성우 녹음</span>
-              <span class="player-title" id="playerTitle"></span>
-            </div>
-            <div class="player-seek-wrap" id="playerSeekWrap">
-              <div class="player-seek" id="audioSeek" role="slider" tabindex="0" aria-label="재생 위치 (좌우 방향키로 5초 이동)" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0:00 / 0:00">
-                <i class="player-fill" id="audioFill"></i>
-                <span class="player-knob" id="audioKnob"></span>
+                <div class="sign-actions">
+                  <button type="button" class="sign-btn" id="speakBtn">
+                    <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+                    <span id="speakBtnLabel">해설 듣기</span>
+                  </button>
+                  <button type="button" class="sign-btn ghost" id="nextBtn">
+                    <span>다음 명소</span>
+                    <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+                  </button>
+                </div>
+                <div class="player" id="playerCard" hidden aria-label="음성 해설 플레이어">
+                  <div class="player-head">
+                    <span class="audio-badge" id="audioSourceBadge">오디 성우 녹음</span>
+                    <span class="player-title" id="playerTitle"></span>
+                  </div>
+                  <div class="player-seek-wrap" id="playerSeekWrap">
+                    <div class="player-seek" id="audioSeek" role="slider" tabindex="0" aria-label="재생 위치 (좌우 방향키로 5초 이동)" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0:00 / 0:00">
+                      <i class="player-fill" id="audioFill"></i>
+                      <span class="player-knob" id="audioKnob"></span>
+                    </div>
+                    <span class="player-time" id="audioTime">0:00 / 0:00</span>
+                  </div>
+                  <div class="player-controls">
+                    <button type="button" class="player-toggle" id="audioToggle" aria-label="재생">
+                      <span id="audioToggleIcon" aria-hidden="true">▶</span>
+                    </button>
+                    <div class="speed-group" role="group" aria-label="재생 속도" id="playerSpeed">
+                      <button type="button" class="speed-btn" data-rate="0.9" aria-pressed="false">0.9×</button>
+                      <button type="button" class="speed-btn" data-rate="1" aria-pressed="true">1.0×</button>
+                      <button type="button" class="speed-btn" data-rate="1.25" aria-pressed="false">1.25×</button>
+                      <button type="button" class="speed-btn" data-rate="1.5" aria-pressed="false">1.5×</button>
+                    </div>
+                  </div>
+                  <p class="player-note" id="playerNote" hidden></p>
+                </div>
+                <audio id="audioEl" preload="none"></audio>
+                <audio id="unlockAudioEl" preload="auto" playsinline aria-hidden="true" style="display:none"></audio>
+                <button type="button" class="story-request" id="storyShareBtn">이 명소 소개 공유하기</button>
+                <p class="tts-note" id="ttsNote" hidden></p>
               </div>
-              <span class="player-time" id="audioTime">0:00 / 0:00</span>
-            </div>
-            <div class="player-controls">
-              <button type="button" class="player-toggle" id="audioToggle" aria-label="재생">
-                <span id="audioToggleIcon" aria-hidden="true">▶</span>
-              </button>
-              <div class="speed-group" role="group" aria-label="재생 속도" id="playerSpeed">
-                <button type="button" class="speed-btn" data-rate="0.9" aria-pressed="false">0.9×</button>
-                <button type="button" class="speed-btn" data-rate="1" aria-pressed="true">1.0×</button>
-                <button type="button" class="speed-btn" data-rate="1.25" aria-pressed="false">1.25×</button>
-                <button type="button" class="speed-btn" data-rate="1.5" aria-pressed="false">1.5×</button>
-              </div>
-            </div>
-            <p class="player-note" id="playerNote" hidden></p>
-          </div>
-          <audio id="audioEl" preload="none"></audio>
-          <audio id="unlockAudioEl" preload="auto" playsinline aria-hidden="true" style="display:none"></audio>
-          <button type="button" class="story-request" id="storyShareBtn">이 명소 소개 공유하기</button>
-          <p class="tts-note" id="ttsNote" hidden></p>
-        </div>
-      </section>
-
-      <section class="quiz-card" id="quizCard" aria-label="오늘의 한 줄 퀴즈">
-        <button type="button" class="quiz-toggle" id="quizToggle" aria-expanded="false" aria-controls="quizBody">
-          <svg class="glyph" aria-hidden="true"><use href="#glyph-quiz"></use></svg>
-          <span class="quiz-toggle-label">오늘의 한 줄 퀴즈</span>
-          <span class="quiz-toggle-state" id="quizToggleState">탭해서 열기</span>
-          <svg class="glyph quiz-chev" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
-        </button>
-        <div class="quiz-body" id="quizBody" hidden>
-          <p class="quiz-q" id="quizQuestion"></p>
-          <div class="quiz-options" id="quizOptions"></div>
-          <p class="quiz-feedback" id="quizFeedback" role="status" aria-live="polite"></p>
-          <span class="quiz-star" id="quizStar" hidden>★ 별 스탬프 +1</span>
-        </div>
-      </section>
+            </section>
 
       <section class="map-card" aria-label="선택한 명소 위치 · 외부 지도 열기">
-        <div class="map-head">
-          <span class="map-pin" aria-hidden="true">
-            <svg class="glyph" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-          </span>
-          <div class="map-head-text">
-            <span class="map-label" id="mapLabel">세종·충청 · 이응다리 (금강보행교)</span>
-            <span class="map-coords" id="mapCoords">36.48355, 127.28603</span>
-          </div>
-        </div>
-        <div class="map-actions">
-          <a class="map-btn google" id="mapGoogle" href="https://www.google.com/maps/search/?api=1&amp;query=36.483546,127.286025" target="_blank" rel="noopener noreferrer">Google 지도</a>
-          <a class="map-btn naver" id="mapNaver" href="https://map.naver.com/p/search/%EC%9D%B4%EC%9D%91%EB%8B%A4%EB%A6%AC" target="_blank" rel="noopener noreferrer">네이버 지도</a>
-          <a class="map-btn kakao" id="mapKakao" href="https://map.kakao.com/link/map/36.483546,127.286025" target="_blank" rel="noopener noreferrer">카카오맵</a>
-        </div>
-      </section>
+              <div class="map-head">
+                <span class="map-pin" aria-hidden="true">
+                  <svg class="glyph" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                </span>
+                <div class="map-head-text">
+                  <span class="map-label" id="mapLabel">세종·충청 · 이응다리 (금강보행교)</span>
+                  <span class="map-coords" id="mapCoords">36.48355, 127.28603</span>
+                </div>
+              </div>
+              <div class="map-actions">
+                <a class="map-btn google" id="mapGoogle" href="https://www.google.com/maps/search/?api=1&amp;query=36.483546,127.286025" target="_blank" rel="noopener noreferrer">Google 지도</a>
+                <a class="map-btn naver" id="mapNaver" href="https://map.naver.com/p/search/%EC%9D%B4%EC%9D%91%EB%8B%A4%EB%A6%AC" target="_blank" rel="noopener noreferrer">네이버 지도</a>
+                <a class="map-btn kakao" id="mapKakao" href="https://map.kakao.com/link/map/36.483546,127.286025" target="_blank" rel="noopener noreferrer">카카오맵</a>
+              </div>
+            </section>
     </div>
-
-    <aside class="panel" aria-label="전국 랜드마크 목록">
-      <div class="panel-head">
-        <h2 id="listHeading">전국 표지판 2,354곳</h2>
-        <span id="heardSummary">0곳 청취 완료</span>
-      </div>
-
-      <div class="search-box">
-        <input type="search" class="search-input" id="searchInput" placeholder="장소명·지역·테마 검색 (예: 불국사, 제주, 바우길)" aria-label="장소명·지역·테마 검색" autocomplete="off" enterkeyhint="search">
-        <button type="button" class="search-clear" id="searchClear" aria-label="검색어 지우기" hidden>✕</button>
-      </div>
-
-      <div class="filters" role="group" aria-label="권역 필터" id="regionFilters">
-        <button type="button" class="chip region-chip" data-region="전국" aria-pressed="true">전국</button>
-        <button type="button" class="chip region-chip" data-region="수도권" aria-pressed="false">수도권</button>
-        <button type="button" class="chip region-chip" data-region="강원" aria-pressed="false">강원</button>
-        <button type="button" class="chip region-chip" data-region="세종·충청" aria-pressed="false">세종·충청</button>
-        <button type="button" class="chip region-chip" data-region="전라" aria-pressed="false">전라</button>
-        <button type="button" class="chip region-chip" data-region="경상" aria-pressed="false">경상</button>
-        <button type="button" class="chip region-chip" data-region="제주" aria-pressed="false">제주</button>
-      </div>
-
-      <div class="filters" role="group" aria-label="분류 필터" id="catFilters">
-        <button type="button" class="chip cat-chip" data-cat="전체" aria-pressed="true">전체</button>
-        <button type="button" class="chip cat-chip" data-cat="라이더 성지" aria-pressed="false">라이더 성지</button>
-        <button type="button" class="chip cat-chip" data-cat="맛집·카페" aria-pressed="false">맛집·카페</button>
-        <button type="button" class="chip cat-chip" data-cat="라이더 카페·식당" aria-pressed="false">라이더 카페·식당</button>
-        <button type="button" class="chip cat-chip" data-cat="랜드마크" aria-pressed="false">랜드마크</button>
-        <button type="button" class="chip cat-chip" data-cat="역사·문화" aria-pressed="false">역사·문화</button>
-        <button type="button" class="chip cat-chip" data-cat="자연·라이딩" aria-pressed="false">자연·라이딩</button>
-        <button type="button" class="chip cat-chip" data-cat="사찰" aria-pressed="false">사찰</button>
-        <button type="button" class="chip cat-chip" data-cat="오디 공식" aria-pressed="false">오디 공식</button>
-      </div>
-
-      <div class="list" id="landmarkList"></div>
-    </aside>
   </div>
 
+  <!-- ── 탭 2 · 탐색 ───────────────────────────────────────────── -->
+  <div class="tab-view" id="viewExplore" data-view="explore" role="tabpanel" aria-label="탐색">
+      <section class="section public-section" id="publicSection" aria-label="전국 공공데이터 통합 탐색">
+        <div class="section-head">
+          <h2>전국 공공데이터 통합 탐색 <span class="pub-head-badge" id="publicBadge">박물관·미술관 · 전통시장 · 체험농장</span></h2>
+          <span id="publicUpdated">2026.12.24 갱신</span>
+        </div>
+        <div class="filters pub-kind-filters" role="group" aria-label="공공데이터 종류 필터" id="publicKindFilters">
+          <button type="button" class="chip pub-kind-chip" data-kind="전체" aria-pressed="true">전체</button>
+          <button type="button" class="chip pub-kind-chip" data-kind="museum" aria-pressed="false">박물관·미술관</button>
+          <button type="button" class="chip pub-kind-chip" data-kind="market" aria-pressed="false">전통시장</button>
+          <button type="button" class="chip pub-kind-chip" data-kind="farm" aria-pressed="false">체험농장</button>
+        </div>
+        <div class="pub-strip" id="publicStrip"></div>
+        <button type="button" class="more-btn pub-more-btn" id="publicMoreBtn" hidden>더 보기</button>
+        <p class="section-request-note" id="publicNote">공공데이터포털 표준데이터(전국박물관미술관정보 · 전국전통시장 · 전국농어촌체험휴양마을)에서 정리한 참고 정보예요 · 운영시간·휴관·장날·수확 시기는 바뀔 수 있으니 방문 전에 지도 앱에서 확인하세요.</p>
+      </section>
+
+  <aside class="panel" id="listPanel" aria-label="전국 랜드마크 목록">
+        <div class="panel-head">
+          <h2 id="listHeading">전국 표지판 2,354곳</h2>
+          <span id="heardSummary">0곳 청취 완료</span>
+        </div>
+
+        <div class="search-box">
+          <input type="search" class="search-input" id="searchInput" placeholder="장소명·지역·테마 검색 (예: 불국사, 제주, 바우길)" aria-label="장소명·지역·테마 검색" autocomplete="off" enterkeyhint="search">
+          <button type="button" class="search-clear" id="searchClear" aria-label="검색어 지우기" hidden>✕</button>
+        </div>
+
+        <div class="filters" role="group" aria-label="권역 필터" id="regionFilters">
+          <button type="button" class="chip region-chip" data-region="전국" aria-pressed="true">전국</button>
+          <button type="button" class="chip region-chip" data-region="수도권" aria-pressed="false">수도권</button>
+          <button type="button" class="chip region-chip" data-region="강원" aria-pressed="false">강원</button>
+          <button type="button" class="chip region-chip" data-region="세종·충청" aria-pressed="false">세종·충청</button>
+          <button type="button" class="chip region-chip" data-region="전라" aria-pressed="false">전라</button>
+          <button type="button" class="chip region-chip" data-region="경상" aria-pressed="false">경상</button>
+          <button type="button" class="chip region-chip" data-region="제주" aria-pressed="false">제주</button>
+        </div>
+
+        <div class="filters" role="group" aria-label="분류 필터" id="catFilters">
+          <button type="button" class="chip cat-chip" data-cat="전체" aria-pressed="true">전체</button>
+          <button type="button" class="chip cat-chip" data-cat="라이더 성지" aria-pressed="false">라이더 성지</button>
+          <button type="button" class="chip cat-chip" data-cat="맛집·카페" aria-pressed="false">맛집·카페</button>
+          <button type="button" class="chip cat-chip" data-cat="라이더 카페·식당" aria-pressed="false">라이더 카페·식당</button>
+          <button type="button" class="chip cat-chip" data-cat="랜드마크" aria-pressed="false">랜드마크</button>
+          <button type="button" class="chip cat-chip" data-cat="역사·문화" aria-pressed="false">역사·문화</button>
+          <button type="button" class="chip cat-chip" data-cat="자연·라이딩" aria-pressed="false">자연·라이딩</button>
+          <button type="button" class="chip cat-chip" data-cat="사찰" aria-pressed="false">사찰</button>
+          <button type="button" class="chip cat-chip" data-cat="오디 공식" aria-pressed="false">오디 공식</button>
+          <button type="button" class="chip cat-chip pub-cat-chip" data-cat="박물관·미술관" aria-pressed="false">박물관·미술관</button>
+          <button type="button" class="chip cat-chip pub-cat-chip" data-cat="전통시장" aria-pressed="false">전통시장</button>
+          <button type="button" class="chip cat-chip pub-cat-chip" data-cat="체험농장" aria-pressed="false">체험농장</button>
+        </div>
+
+        <div class="list" id="landmarkList"></div>
+      </aside>
+  </div>
+
+  <!-- ── 탭 3 · 축제 ───────────────────────────────────────────── -->
+  <div class="tab-view" id="viewFestival" data-view="festival" role="tabpanel" aria-label="축제">
+  <section class="section" id="festivalSection" aria-label="이달의 축제" hidden>
+      <div class="section-head">
+        <h2>이달의 축제 <span class="festival-head-badge" id="festivalBadge">이달의 축제</span></h2>
+        <span id="festivalUpdated">매월 1일 갱신</span>
+      </div>
+      <div class="festival-strip" id="festivalStrip"></div>
+      <p class="section-request-note">이달과 다음 달에 열리는 검증된 지역축제만 담았어요 · 카드를 누르면 지도와 도슨트 해설로 이어집니다.</p>
+    </section>
+  </div>
+
+  <!-- ── 탭 4 · 라이더·안전 ─────────────────────────────────────── -->
+  <div class="tab-view" id="viewRider" data-view="rider" role="tabpanel" aria-label="라이더·안전">
+  <p class="pro-notice" id="proNotice" hidden>전문가용 확장 예정 · 지금은 라이더 성지 32곳과 맛집·카페 26곳을 먼저 담았어요. HUD 주행 모드와 주유·휴식 포인트는 이어서 추가됩니다.</p>
+
+  <section class="section" id="proPanel" hidden aria-label="라이더·전문가 컬렉션">
+      <div class="section-head">
+        <h2>라이더·전문가 컬렉션</h2>
+        <span>고대비·큰 버튼 모드로 표시 중</span>
+      </div>
+      <div class="pro-grid">
+        <button type="button" class="pro-card" id="proRider" data-cat="라이더 성지" aria-pressed="false">
+          <strong>라이더 성지</strong>
+          <span class="pro-count" id="proRiderCount">32곳</span>
+          <em>와인딩 고갯길 · 해안도로 · 인증샷 포인트</em>
+        </button>
+        <button type="button" class="pro-card" id="proFood" data-cat="맛집·카페" aria-pressed="false">
+          <strong>맛집·카페</strong>
+          <span class="pro-count" id="proFoodCount">26곳</span>
+          <em>지역 대표 맛집과 로컬 카페</em>
+        </button>
+      </div>
+      <p class="section-request-note">라이더 성지·맛집·카페는 편집 추천으로, 라이더 테마 코스·겨울철 블랙아이스 주의 구간(공공기관 공식 자료 중심 공공 안전 안내)과 뱃지·색으로 구분해 둘러볼 수 있어요.</p>
+    </section>
+
+  <section class="section" id="riderSection" hidden aria-label="라이더 카페·식당">
+      <div class="section-head">
+        <h2>라이더 카페·식당 <span class="festival-head-badge" id="riderBadge">전국 40곳</span></h2>
+        <span id="riderUpdated">2026.12.24 갱신</span>
+      </div>
+      <div class="filters rider-filters" role="group" aria-label="라이더 카페·식당 종류 필터" id="riderKindFilters">
+        <button type="button" class="chip rider-kind-chip" data-kind="전체" aria-pressed="true">전체</button>
+        <button type="button" class="chip rider-kind-chip" data-kind="cafe" aria-pressed="false">카페</button>
+        <button type="button" class="chip rider-kind-chip" data-kind="food" aria-pressed="false">식당</button>
+      </div>
+      <div class="rider-strip" id="riderStrip"></div>
+      <p class="section-request-note">전국 6대 권역의 라이더 카페·식당은 라이더 커뮤니티 언급을 바탕으로 한 로컬 추천(공공기관 공식 데이터 아님 · 뱃지 '로컬 추천')이에요 · 카드를 누르면 지도와 도슨트 해설로 이어집니다.</p>
+    </section>
+
+  <section class="section" id="themeSection" hidden aria-label="라이더 테마 투어 코스">
+      <div class="section-head">
+        <h2>라이더 테마 코스 <span class="festival-head-badge" id="themeBadge">5대 호수 · 대표 고갯길</span></h2>
+        <span id="themeUpdated">2026.12.24 갱신</span>
+      </div>
+      <div class="filters rider-filters" role="group" aria-label="테마 코스 종류 필터" id="themeKindFilters">
+        <button type="button" class="chip theme-kind-chip" data-kind="전체" aria-pressed="true">전체</button>
+        <button type="button" class="chip theme-kind-chip" data-kind="lake" aria-pressed="false">5대 호수</button>
+        <button type="button" class="chip theme-kind-chip" data-kind="pass" aria-pressed="false">대표 고갯길</button>
+      </div>
+      <div class="rider-strip theme-strip" id="themeStrip"></div>
+      <p class="section-request-note">공개된 테마 아이디어(호수 일주·고갯길)만 참고한 순수 창작 코스(공공기관 공식 데이터 아님 · 경유지 좌표는 지도 조회로 확인)예요 · 카드를 누르면 지도와 코스 해설로 이어집니다.</p>
+    </section>
+
+  <section class="section" id="iceSection" hidden aria-label="겨울철 결빙·블랙아이스 주의 구간">
+      <div class="section-head">
+        <h2>겨울철 블랙아이스 주의 구간 <span class="ice-head-badge" id="iceBadge">공공 안전 안내 · 겨울 안전 · 16곳</span></h2>
+        <span id="iceUpdated">2026.12.24 갱신</span>
+      </div>
+      <div class="ice-notice" id="iceNotice">실시간 노면 센서·실시간 기상 관측이 아니라, 공공에 공개된 결빙 취약구간 기준의 참고 정보입니다. 실제 노면 상태와 다를 수 있으니 출발 전 기상특보와 도로 교통 정보를 확인하세요.</div>
+      <p class="ice-tone" id="iceTone">공공 안전 안내 · 평시 무음 / 주의 구간만 안내 — 불필요한 알림으로 피로를 드리지 않습니다.</p>
+      <div class="rider-strip ice-strip" id="iceStrip"></div>
+      <p class="section-request-note">행정안전부 상습 결빙구간·국토교통부 보도자료 등 공공기관 공식 자료에서 확인된 곳만 담았어요 · 평시에는 안내를 띄우지 않고 반경 안에 주의 구간이 들어올 때만 알려 드립니다.</p>
+    </section>
+  </div>
+
+  <!-- ── 탭 5 · 여권 ───────────────────────────────────────────── -->
+  <div class="tab-view" id="viewPassport" data-view="passport" role="tabpanel" aria-label="여권">
+  <section class="section" id="courseSection" aria-label="오늘의 추천 학습 코스">
+      <div class="section-head">
+        <h2>오늘의 추천 학습 코스</h2>
+        <span>하나를 누르면 코스 순서대로 안내해요</span>
+      </div>
+      <div class="course-strip" id="courseStrip"></div>
+      <div class="course-banner" id="courseBanner" hidden>
+        <div class="course-banner-head">
+          <div><strong id="courseBannerTitle"></strong><span id="courseBannerSub"></span></div>
+          <button type="button" class="course-exit" id="courseExitBtn">코스 나가기</button>
+        </div>
+        <div class="course-stops" id="courseStops"></div>
+        <p class="course-hint">[가상 주행 테스트]를 누르면 이 코스의 명소를 순서대로 지나가며 안내해요.</p>
+      </div>
+      <p class="section-request-note">학습 코스와 명소는 계속 늘려 갈 예정이에요 · 오디 공식 관광지 2,242곳은 목록에서 바로 찾을 수 있어요.</p>
+    </section>
+
+  <section class="quiz-card" id="quizCard" aria-label="오늘의 한 줄 퀴즈">
+          <button type="button" class="quiz-toggle" id="quizToggle" aria-expanded="false" aria-controls="quizBody">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-quiz"></use></svg>
+            <span class="quiz-toggle-label">오늘의 한 줄 퀴즈</span>
+            <span class="quiz-toggle-state" id="quizToggleState">탭해서 열기</span>
+            <svg class="glyph quiz-chev" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
+          </button>
+          <div class="quiz-body" id="quizBody" hidden>
+            <p class="quiz-q" id="quizQuestion"></p>
+            <div class="quiz-options" id="quizOptions"></div>
+            <p class="quiz-feedback" id="quizFeedback" role="status" aria-live="polite"></p>
+            <span class="quiz-star" id="quizStar" hidden>★ 별 스탬프 +1</span>
+          </div>
+        </section>
+
   <section class="panel" id="passportSection" aria-label="권역별 여행 여권">
-    <div class="panel-head">
-      <h2>권역별 여행 여권</h2>
-      <span id="quizSummary">별 스탬프 0개 · 여권 도장 0/112</span>
-    </div>
-    <p class="panel-note">들은 명소와 퀴즈를 맞힌 명소에 도장이 찍혀요. 권역을 누르면 그 지역 표지판을 모아 볼 수 있어요.</p>
-    <div class="passport-grid" id="passportGrid"></div>
-  </section>
+      <div class="panel-head">
+        <h2>권역별 여행 여권</h2>
+        <span id="quizSummary">별 스탬프 0개 · 여권 도장 0/112</span>
+      </div>
+      <p class="panel-note">들은 명소와 퀴즈를 맞힌 명소에 도장이 찍혀요. 권역을 누르면 그 지역 표지판을 모아 볼 수 있어요.</p>
+      <div class="passport-grid" id="passportGrid"></div>
+    </section>
 
   <section class="share-card" id="shareSection" aria-label="가족에게 추천하기">
-    <p class="share-title">아이와 이동할 때 좋았다면, 다른 가족에게도 알려 주세요</p>
-    <p class="share-sub">버튼을 누르면 추천 문구가 복사돼요. 버튼이 동작하지 않으면 아래 문구를 길게 눌러 복사할 수 있어요.</p>
-    <p class="share-quote" id="shareQuote"></p>
-    <button type="button" class="share-btn" id="shareCopyBtn">
-      <svg class="glyph" aria-hidden="true"><use href="#glyph-copy"></use></svg>
-      <span>가족에게 추천 문구 복사</span>
-    </button>
-  </section>
+      <p class="share-title">아이와 이동할 때 좋았다면, 다른 가족에게도 알려 주세요</p>
+      <p class="share-sub">버튼을 누르면 추천 문구가 복사돼요. 버튼이 동작하지 않으면 아래 문구를 길게 눌러 복사할 수 있어요.</p>
+      <p class="share-quote" id="shareQuote"></p>
+      <button type="button" class="share-btn" id="shareCopyBtn">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-copy"></use></svg>
+        <span>가족에게 추천 문구 복사</span>
+      </button>
+    </section>
+  </div>
 
   <p class="toast" id="copyToast" role="status" aria-live="polite" hidden>복사됐어요! 카톡에 붙여 넣어 보세요</p>
 
   <p class="foot-note">
-    <span class="data-principle" id="dataPrinciple"><strong>로슨트 데이터 원칙</strong> · 공공기관 공식 4축(도로 안전 · 기상 특보 · 휴게소/졸음쉼터 · 역사/공식 축제) 중심 · 스팸·상업 광고 0% <em>기상 특보 · 휴게소/졸음쉼터 실시간 연계는 추후 순차 확대합니다.</em></span><br>
-    안내: 이 화면이 켜져 있을 때 GPS 감지 및 음성 해설이 동작합니다. [주행 시작 (자동 음성 켜기)]을 누르면 화면 꺼짐 방지와 자동 재생 권한을 함께 켜요.<br>
-    모든 좌표는 Google Maps·Kakao Map 검증 데이터 기준 · 웹앱(PWA) · 자동재생 주행 모드 (전국 <span id="footCount">2,354</span>곳 = 큐레이션 112 + 오디 공식 <span id="odiiCount">2,242</span>곳 · 실제 MP3 해설 <span id="mp3Count">1,106</span>곳 = 오디 성우 녹음 <span id="audioCount">1,101</span>곳 스트리밍 + 내장 AI 음성 <span id="localAudioCount">5</span>곳 · 나머지 <span id="ttsCount">1,248</span>곳은 자연스러운 구어체 도슨트 TTS로 안내)
-    <span class="source-note">본 서비스는 한국관광공사 '관광지 오디오 가이드(오디)' 공공데이터를 활용합니다. (CC-Zero)</span>
-  </p>
+      <span class="data-principle" id="dataPrinciple"><strong>로슨트 데이터 원칙</strong> · 공공기관 공식 4축(도로 안전 · 기상 특보 · 휴게소/졸음쉼터 · 역사/공식 축제) 중심 · 스팸·상업 광고 0% <em>기상 특보 · 휴게소/졸음쉼터 실시간 연계는 추후 순차 확대합니다.</em></span><br>
+      안내: 이 화면이 켜져 있을 때 GPS 감지 및 음성 해설이 동작합니다. [주행 시작 (자동 음성 켜기)]을 누르면 화면 꺼짐 방지와 자동 재생 권한을 함께 켜요.<br>
+      모든 좌표는 Google Maps·Kakao Map 검증 데이터 기준 · 웹앱(PWA) · 자동재생 주행 모드 (전국 <span id="footCount">2,354</span>곳 = 큐레이션 112 + 오디 공식 <span id="odiiCount">2,242</span>곳 · 실제 MP3 해설 <span id="mp3Count">1,106</span>곳 = 오디 성우 녹음 <span id="audioCount">1,101</span>곳 스트리밍 + 내장 AI 음성 <span id="localAudioCount">5</span>곳 · 나머지 <span id="ttsCount">1,248</span>곳은 자연스러운 구어체 도슨트 TTS로 안내)
+      <span class="source-note">본 서비스는 한국관광공사 '관광지 오디오 가이드(오디)' 공공데이터를 활용합니다. (CC-Zero)</span>
+      <span class="source-note" id="publicSourceNote">· 전국 박물관·미술관·전통시장·농어촌체험휴양마을 정보는 공공데이터포털 표준데이터(15017323 · 15012894 · 15013113)를 정리했습니다.</span>
+      <span class="trial-note" id="trialNote">본 서비스는 정부·국토교통부의 공식 서비스가 아닌 <strong>공공데이터 활용 민간 시범 서비스</strong>입니다. 정부 상징·로고를 사용하지 않았습니다.</span>
+    </p>
 </div>
+
+<nav class="bottom-tabs" id="bottomTabs" role="tablist" aria-label="화면 전환">
+  <button type="button" class="tab-btn" id="tabNav" data-tab="nav" role="tab" aria-selected="true" aria-controls="viewNav">
+    <span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#glyph-tab-nav"></use></svg></span>
+    <span class="tab-label">내비</span>
+  </button>
+  <button type="button" class="tab-btn" id="tabExplore" data-tab="explore" role="tab" aria-selected="false" aria-controls="viewExplore">
+    <span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#glyph-tab-explore"></use></svg></span>
+    <span class="tab-label">탐색</span>
+  </button>
+  <button type="button" class="tab-btn" id="tabFestival" data-tab="festival" role="tab" aria-selected="false" aria-controls="viewFestival">
+    <span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#glyph-tab-festival"></use></svg></span>
+    <span class="tab-label">축제</span>
+  </button>
+  <button type="button" class="tab-btn" id="tabRider" data-tab="rider" role="tab" aria-selected="false" aria-controls="viewRider">
+    <span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#glyph-tab-rider"></use></svg></span>
+    <span class="tab-label">라이더·안전</span>
+  </button>
+  <button type="button" class="tab-btn" id="tabPassport" data-tab="passport" role="tab" aria-selected="false" aria-controls="viewPassport">
+    <span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#glyph-tab-passport"></use></svg></span>
+    <span class="tab-label">여권</span>
+  </button>
+</nav>
 
 <script src="odii-data.js"></script>
 <script src="odii-audio.js"></script>
 <script src="festivals.js"></script>
 <script src="rider-spots.js"></script>
 <script src="rider-themes.js"></script>
+<script src="public-places.js"></script>
 <!-- v6.0 실제 도로 내비: Leaflet 1.9.4 공식 CDN(unpkg). 실패 시 인라인 스크립트가 jsdelivr·cdnjs 로 폴백 로드 -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
@@ -4255,6 +4596,7 @@ function renderFestivalStrip() {
 
 /* 축제 카드 탭: 지도·해설 대상을 축제장으로 옮기고 차임벨과 함께 도슨트 해설을 재생 */
 function openFestival(id) {
+  setTab('nav');
   const lm = FESTIVAL_BY_ID.get('festival_' + id);
   if (!lm) return;
   updateActiveSign(lm, true);
@@ -4345,6 +4687,7 @@ function setRiderKind(kind) {
 
 /* 라이더 카페·식당 카드 탭: 지도·해설 대상을 그곳으로 옮기고 차임벨과 함께 도슨트 해설을 재생 */
 function openRider(id) {
+  setTab('nav');
   const lm = RIDER_BY_ID.get('rider_' + id);
   if (!lm) return;
   updateActiveSign(lm, true);
@@ -4428,6 +4771,188 @@ function iceToPlace(a) {
 const ICE_PLACES = ICE_RAW.map(iceToPlace);
 const ICE_BY_ID = new Map(ICE_PLACES.map(p => [p.id, p]));
 
+/* =========================================================================
+   v6.0 전국 공공데이터 통합 장소 — 박물관·미술관 / 전통시장 / 체험농장
+   (public-places.js · 공공데이터포털 표준데이터 · 2026-12-24 정리)
+   ========================================================================= */
+const PUBLIC_RAW = Array.isArray(window.ROCENT_PUBLIC_PLACES) ? window.ROCENT_PUBLIC_PLACES : [];
+const PUBLIC_UPDATED = window.ROCENT_PUBLIC_PLACES_UPDATED || '';
+const PUBLIC_META = window.ROCENT_PUBLIC_PLACES_META || {};
+const PUBLIC_KIND_LABEL = { museum: '박물관·미술관', market: '전통시장', farm: '체험농장' };
+const PUBLIC_CAT_KIND = { '박물관·미술관': 'museum', '전통시장': 'market', '체험농장': 'farm' };
+const PUBLIC_KIND_CAT = { museum: '박물관·미술관', market: '전통시장', farm: '체험농장' };
+const PUBLIC_SOURCE = '공공데이터포털 표준데이터';
+const PUBLIC_PAGE_SIZE = 24;
+let publicLimit = PUBLIC_PAGE_SIZE;
+
+function publicStory(p) {
+  const region = String(p.region || '전국').replace(/·/g, ' ').trim();
+  const area = String(p.area || '').trim();
+  const where = area ? region + ' ' + area : region;
+  if (p.kind === 'museum') {
+    const parts = ['지금 지나시는 곳은 ' + where + '의 ' + p.name + ', ' + (p.owner || '') + ' ' + (p.type || '박물관') + '입니다.'];
+    if (p.desc) parts.push(String(p.desc));
+    if (p.hours) parts.push('관람 시간은 ' + p.hours + '입니다.');
+    if (p.closed) parts.push('쉬는 날은 ' + p.closed + '입니다.');
+    if (p.fee) parts.push('관람료는 ' + p.fee + '입니다.');
+    parts.push('방문 전에 운영 시간을 한 번 더 확인하시면 좋아요.');
+    return parts.join(' ');
+  }
+  if (p.kind === 'market') {
+    const parts = ['지금 지나시는 곳은 ' + where + '의 ' + p.name + '입니다.'];
+    parts.push((p.mtype || '전통시장') + '으로 ' + (p.cycle ? p.cycle + ' ' : '') + '문을 여는 시장이에요.');
+    if (p.stores) parts.push('점포 ' + p.stores + '곳이 모여 있습니다.');
+    if (Array.isArray(p.items) && p.items.length) parts.push(p.items.join(', ') + ' 등을 주로 팔아요.');
+    if (p.year) parts.push(p.year + '년에 문을 열었습니다.');
+    parts.push('장보는 날과 영업 시간은 시장 사정에 따라 달라질 수 있어요.');
+    return parts.join(' ');
+  }
+  if (p.kind === 'farm') {
+    const parts = ['지금 지나시는 곳은 ' + where + '의 ' + p.name + ' 체험마을입니다.'];
+    if (Array.isArray(p.fruits) && p.fruits.length) parts.push(p.fruits.join(', ') + ' 수확 체험을 할 수 있는 곳이에요.');
+    if (p.prog) parts.push(p.prog + ' 같은 프로그램을 운영합니다.');
+    parts.push('수확 시기와 운영 일정은 날씨에 따라 달라질 수 있으니 방문 전에 확인하세요.');
+    return parts.join(' ');
+  }
+  return '지금 지나시는 곳은 ' + where + '의 ' + p.name + '입니다.';
+}
+function publicTip(p) {
+  const bits = [];
+  if (p.kind === 'museum') {
+    if (p.hours) bits.push('관람 ' + p.hours);
+    if (p.closed) bits.push('휴관 ' + p.closed);
+    if (p.fee) bits.push(p.fee);
+  } else if (p.kind === 'market') {
+    if (p.mtype) bits.push(p.mtype + (p.cycle ? ' · ' + p.cycle : ''));
+    if (Array.isArray(p.items) && p.items.length) bits.push(p.items.join('·'));
+    if (p.stores) bits.push('점포 ' + p.stores + '곳');
+    bits.push(p.park ? '주차 가능' : '주차 정보 없음');
+  } else if (p.kind === 'farm') {
+    if (Array.isArray(p.fruits) && p.fruits.length) bits.push(p.fruits.join('·') + ' 수확 체험');
+    if (p.prog) bits.push(p.prog);
+  }
+  bits.push('출처: ' + PUBLIC_SOURCE + ' · ' + (PUBLIC_KIND_LABEL[p.kind] || '공공데이터'));
+  return bits.filter(Boolean).join(' · ');
+}
+function publicToPlace(p) {
+  const lat = Number(p.lat), lng = Number(p.lng);
+  return Object.assign({}, p, {
+    id: 'public_' + p.id,
+    publicPlace: true,
+    publicKind: p.kind,
+    region: p.region,
+    cat: PUBLIC_KIND_CAT[p.kind] || p.cat || '공공데이터',
+    sub: p.sub || '',
+    name: p.name,
+    addr: p.addr || '',
+    lat: lat, lng: lng,
+    theme: p.area || '',
+    story: publicStory(p),
+    tip: publicTip(p),
+    mapsUrl: 'https://maps.google.com/?q=' + lat.toFixed(6) + ',' + lng.toFixed(6)
+  });
+}
+const PUBLIC_PLACES = PUBLIC_RAW.map(publicToPlace);
+const PUBLIC_BY_ID = new Map(PUBLIC_PLACES.map(p => [p.id, p]));
+
+function getPublicKind() {
+  return PUBLIC_CAT_KIND[state.filterCat] || '전체';
+}
+function getPublicFiltered() {
+  const kind = getPublicKind();
+  const tokens = searchTokens(state.query);
+  const region = state.filterRegion;
+  return PUBLIC_PLACES.filter(p => {
+    if (kind !== '전체' && p.publicKind !== kind) return false;
+    if (!tokens.length && region !== '전국' && p.region !== region) return false;
+    if (tokens.length) {
+      const hay = (p.name + ' ' + p.region + ' ' + p.addr + ' ' + (p.theme || '') + ' ' + p.cat + ' ' + (p.sub || '')).toLowerCase();
+      if (!tokens.every(t => hay.indexOf(t) !== -1)) return false;
+    }
+    return true;
+  });
+}
+function updatePublicBadge() {
+  const badge = document.getElementById('publicBadge');
+  const upd = document.getElementById('publicUpdated');
+  if (upd) upd.textContent = PUBLIC_UPDATED ? (PUBLIC_UPDATED.replace(/-/g, '.') + ' 갱신') : '';
+  if (badge) {
+    const counts = {};
+    PUBLIC_RAW.forEach(p => { counts[p.kind] = (counts[p.kind] || 0) + 1; });
+    badge.textContent = '박물관·미술관 ' + fmtNum(counts.museum || 0) + ' · 전통시장 ' + fmtNum(counts.market || 0) + ' · 체험농장 ' + fmtNum(counts.farm || 0);
+  }
+  document.querySelectorAll('.pub-kind-chip').forEach(c => {
+    c.setAttribute('aria-pressed', String(c.dataset.kind === getPublicKind()));
+  });
+}
+function renderPublicStrip() {
+  const strip = document.getElementById('publicStrip');
+  const section = document.getElementById('publicSection');
+  if (!strip || !section) return;
+  const list = getPublicFiltered();
+  updatePublicBadge();
+  strip.innerHTML = '';
+  if (!list.length) {
+    const empty = document.createElement('p');
+    empty.className = 'pub-empty';
+    empty.textContent = '이 조건에 맞는 박물관·미술관·전통시장·체험농장이 없어요. 검색어나 권역·종류를 바꿔 보세요.';
+    strip.appendChild(empty);
+  }
+  list.slice(0, publicLimit).forEach(p => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pub-card';
+    btn.dataset.pub = p.id;
+    btn.dataset.kind = p.publicKind;
+    btn.dataset.region = p.region;
+    btn.setAttribute('aria-label', p.region + ' ' + p.cat + ' ' + p.name + ' · 표지판과 도슨트 해설 열기');
+    const em = document.createElement('span');
+    em.className = 'pub-badge';
+    em.textContent = p.cat + ' · ' + (p.sub || '');
+    const nm = document.createElement('strong');
+    nm.className = 'pub-name';
+    nm.textContent = p.name;
+    const meta = document.createElement('span');
+    meta.className = 'pub-meta';
+    meta.textContent = p.region + ' · ' + (p.theme || p.addr);
+    const desc = document.createElement('span');
+    desc.className = 'pub-desc';
+    desc.textContent = p.publicKind === 'museum' ? (p.desc || publicTip(p))
+      : p.publicKind === 'market' ? ([p.mtype, p.cycle, (p.items || []).join('·')].filter(Boolean).join(' · '))
+        : ((p.fruits || []).join('·') + ' 수확 체험 · ' + (p.prog || ''));
+    const go = document.createElement('span');
+    go.className = 'pub-go';
+    go.textContent = '지도 보기 · 도슨트 해설 듣기 →';
+    btn.appendChild(em); btn.appendChild(nm); btn.appendChild(meta); btn.appendChild(desc); btn.appendChild(go);
+    btn.addEventListener('click', () => openPublic(p.id));
+    strip.appendChild(btn);
+  });
+  const more = document.getElementById('publicMoreBtn');
+  if (more) {
+    more.hidden = list.length <= publicLimit;
+    if (!more.hidden) more.textContent = '더 보기 (+' + Math.min(PUBLIC_PAGE_SIZE, list.length - publicLimit) + ') · 남은 ' + fmtNum(list.length - publicLimit) + '곳';
+  }
+}
+function setPublicKind(kind) {
+  const cat = (kind === 'museum' || kind === 'market' || kind === 'farm') ? PUBLIC_KIND_CAT[kind] : '전체';
+  publicLimit = PUBLIC_PAGE_SIZE;
+  setCategory(cat);
+}
+/* 카드 탭: 표지판·지도가 그곳으로 옮겨지고 차임벨→구어체 도슨트 TTS 재생 */
+function openPublic(id) {
+  const key = String(id || '');
+  const lm = PUBLIC_BY_ID.get(key.indexOf('public_') === 0 ? key : 'public_' + key);
+  if (!lm) return;
+  updateActiveSign(lm, true);
+  setStatus('live', '공공데이터 · ' + lm.cat + ' · ' + lm.name + ' (' + (lm.theme || lm.region) + ')');
+  speakLandmark(lm, { userInitiated: true });
+  setTab('nav');
+  try {
+    const sign = document.querySelector('.sign-outer');
+    if (sign && typeof sign.scrollIntoView === 'function') sign.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) {}
+}
+
 function getSeasonAlerts(season) {
   const s = season || currentSeason();
   return ICE_PLACES.filter(p => p.season === s || (Array.isArray(p.season) && p.season.indexOf(s) !== -1));
@@ -4485,6 +5010,7 @@ function setThemeKind(kind) {
 
 /* 테마 코스 카드 탭: 코스 출발 지점으로 지도·표지판을 옮기고 차임벨과 함께 코스 해설을 재생 */
 function openTheme(id) {
+  setTab('nav');
   const lm = THEME_BY_ID.get('theme_' + id);
   if (!lm) return;
   updateActiveSign(lm, true);
@@ -4542,6 +5068,7 @@ function renderIceStrip() {
 
 /* 겨울철 블랙아이스 주의 구간 카드 탭: 해당 지점으로 지도·표지판을 옮기고 차임벨과 함께 안전 안내를 재생 */
 function openIce(id) {
+  setTab('nav');
   const lm = ICE_BY_ID.get('ice_' + id);
   if (!lm) return;
   updateActiveSign(lm, true);
@@ -4696,7 +5223,7 @@ function localSourceFor(lm) {
 function audioSourceFor(lm) {
   // 테마 코스·겨울 안전 안내는 같은 이름의 오디 관광지가 있어도 공식 성우 녹음을 쓰지 않고
   // 코스 해설·안전 voiceScript 를 구어체 도슨트 TTS 로 들려줌
-  if (lm && (lm.ice || lm.themeCourse)) return null;
+  if (lm && (lm.ice || lm.themeCourse || lm.publicPlace)) return null;
   const e = odiiAudioEntry(lm);
   if (e && e[0]) {
     const raw = e[2] || lm.name;
@@ -4720,6 +5247,12 @@ function buildDocentScript(lm, opts) {
   const name = cleanDocentName(lm.name);
   const addr = cleanDocentText(lm.addr || '');
   const theme = cleanDocentText(lm.theme || '');
+  if (lm.publicPlace) {
+    // 공공데이터 통합 장소: 공공데이터 요약을 구어체 도슨트 대본으로 그대로 들려줌
+    const pubStory = cleanDocentText(lm.story || '') || ('지금 지나시는 곳은 ' + region + '의 ' + name + '입니다.');
+    const pubClosing = DOCENT_CLOSINGS[quizHash(String(lm.id || name)) % DOCENT_CLOSINGS.length];
+    return dedupeDocentSentences([pubStory, pubClosing].join(' '));
+  }
   if (lm.ice) {
     // 겨울철 블랙아이스 안전 안내: 지도 위 지점 안내가 아니라 짧은 경고문 그대로 들려줌
     const out = [cleanDocentText(lm.voiceScript || lm.story || '')];
@@ -4749,7 +5282,7 @@ function buildDocentScript(lm, opts) {
 
   // 팁은 퀴즈·화면 안내 문구를 빼고 짧은 이야기만 덧붙임
   const tipRaw = String(lm.tip || '');
-  if (!lm.odii && !lm.festival && tipRaw && !/^아이와\s*퀴즈/.test(tipRaw) && tipRaw.indexOf('[') === -1) {
+  if (!lm.odii && !lm.festival && !lm.publicPlace && tipRaw && !/^아이와\s*퀴즈/.test(tipRaw) && tipRaw.indexOf('[') === -1) {
     const tip = cleanDocentText(tipRaw);
     if (tip) parts.push(tip);
   }
@@ -5403,7 +5936,8 @@ const state = {
   triggeredInSession: new Set(),
   mode: 'family',
   courseId: null,
-  quizPlaceId: null
+  quizPlaceId: null,
+  tab: 'nav'
 };
 
 const heardCache = new Map();
@@ -5474,15 +6008,25 @@ function searchTokens(q) {
 
 function matchesQuery(l, tokens) {
   if (!tokens.length) return true;
-  const hay = (l.name + ' ' + l.region + ' ' + l.addr + ' ' + (l.theme || '') + ' ' + l.cat).toLowerCase();
+  const hay = (l.name + ' ' + l.region + ' ' + l.addr + ' ' + (l.theme || '') + ' ' + l.cat + ' ' + (l.sub || '')).toLowerCase();
   return tokens.every(t => hay.indexOf(t) !== -1);
 }
 
 function getFiltered() {
   const tokens = searchTokens(state.query);
+  const pubKind = PUBLIC_CAT_KIND[state.filterCat];
+  if (pubKind) {
+    // 박물관·미술관 / 전통시장 / 체험농장 카테고리 칩 → 공공데이터 통합 장소에서 바로 조회
+    return PUBLIC_PLACES.filter(l => {
+      if (l.publicKind !== pubKind) return false;
+      const regionOk = tokens.length ? true : (state.filterRegion === '전국' || l.region === state.filterRegion);
+      return regionOk && matchesQuery(l, tokens);
+    });
+  }
   // 검색·라이더 카페·식당 분류에서는 라이더 카페·식당(rider-spots.js)도 함께 조회
+  // 검색어가 있으면 공공데이터 통합 장소(박물관·미술관·전통시장·체험농장)까지 함께 찾음
   const withRiders = tokens.length > 0 || state.filterCat === '라이더 카페·식당';
-  const pool = withRiders ? ALL_PLACES.concat(RIDER_PLACES) : ALL_PLACES;
+  const pool = tokens.length ? ALL_PLACES.concat(RIDER_PLACES, PUBLIC_PLACES) : (withRiders ? ALL_PLACES.concat(RIDER_PLACES) : ALL_PLACES);
   let items;
   if (state.courseId && !tokens.length) {
     items = getCoursePlaces();
@@ -5500,6 +6044,20 @@ function getFiltered() {
       .map(x => x.l);
   }
   return items;
+}
+
+const TAB_LABELS = { nav: '내비', explore: '탐색', festival: '축제', rider: '라이더·안전', passport: '여권' };
+function setTab(tab) {
+  if (!TAB_LABELS[tab]) tab = 'nav';
+  state.tab = tab;
+  if (document.body && document.body.dataset) document.body.dataset.tab = tab;
+  try { sessionStorage.setItem('rocent_tab', tab); } catch (e) {}
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    const on = b.dataset.tab === tab;
+    b.setAttribute('aria-selected', String(on));
+    b.setAttribute('tabindex', on ? '0' : '-1');
+  });
+  try { if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') window.scrollTo(0, 0); } catch (e) {}
 }
 
 function setStatus(mode, text) {
@@ -5552,7 +6110,7 @@ function setMode(mode) {
   document.getElementById('passportSection').hidden = !fam;
   document.getElementById('shareSection').hidden = !fam;
   const lm = getLandmark(state.selectedId);
-  document.getElementById('quizCard').hidden = !fam || !!lm.odii;
+  document.getElementById('quizCard').hidden = !fam || !!lm.odii || !!lm.publicPlace;
   updateProCards();
   if (typeof navOnModeChange === 'function') navOnModeChange(mode);
 }
@@ -5584,14 +6142,15 @@ function updateActiveSign(lm, persist = false) {
   document.getElementById('activeCat').textContent = lm.odii
     ? ('오디 공식' + (lm.theme ? ' · ' + lm.theme : ''))
     : (lm.ice ? lm.cat
-      : (lm.themeCourse ? (lm.cat + ' · ' + (lm.kindLabel || THEME_KIND_LABEL[lm.themeKind] || '테마'))
-        : (lm.rider ? (lm.cat + ' · ' + (RIDER_KIND_LABEL[lm.riderKind] || '카페')) : (lm.partner ? (lm.cat + ' · 로컬 파트너') : lm.cat))));
+      : (lm.publicPlace ? (lm.cat + ' · ' + (lm.sub || '공공데이터'))
+        : (lm.themeCourse ? (lm.cat + ' · ' + (lm.kindLabel || THEME_KIND_LABEL[lm.themeKind] || '테마'))
+          : (lm.rider ? (lm.cat + ' · ' + (RIDER_KIND_LABEL[lm.riderKind] || '카페')) : (lm.partner ? (lm.cat + ' · 로컬 파트너') : lm.cat)))));
   const storyLabel = document.getElementById('storyLabel');
   if (storyLabel) storyLabel.textContent = lm.odii ? '오디 공식 안내'
     : (lm.festival ? '이달의 축제 안내'
       : (lm.ice ? '겨울 안전 안내'
         : (lm.themeCourse ? '라이더 테마 코스 안내'
-          : (lm.rider ? '라이더 카페·식당 안내' : '표지판 25초 해설'))));
+          : (lm.rider ? '라이더 카페·식당 안내' : (lm.publicPlace ? '공공데이터 도슨트 안내' : '표지판 25초 해설')))));
   document.getElementById('activeTitle').textContent = lm.name;
   document.getElementById('activeAddr').textContent = lm.odii
     ? (lm.addr + ' · ' + lm.lat.toFixed(5) + ', ' + lm.lng.toFixed(5))
@@ -5656,6 +6215,7 @@ function updateBadges(filtered) {
   let heading;
   if (q) heading = '검색 “' + q + '” · ' + fmtNum(items.length) + '곳';
   else if (course) heading = course.title + ' 코스 · ' + items.length + '곳';
+  else if (PUBLIC_CAT_KIND[state.filterCat]) heading = state.filterCat + ' ' + fmtNum(items.length) + '곳';
   else heading = state.filterRegion + ' 표지판 ' + fmtNum(items.length) + '곳';
   document.getElementById('listHeading').textContent = heading;
   document.getElementById('heardSummary').textContent = getHeardCount(items) + '곳 청취 완료';
@@ -5915,6 +6475,7 @@ function setRegion(r) {
   state.filterRegion = r;
   state.simIndex = 0;
   state.limit = PAGE_SIZE;
+  publicLimit = PUBLIC_PAGE_SIZE;
   document.querySelectorAll('.region-chip').forEach(c =>
     c.setAttribute('aria-pressed', String(c.dataset.region === r))
   );
@@ -5928,6 +6489,7 @@ function setCategory(cat) {
   state.filterCat = cat;
   state.simIndex = 0;
   state.limit = PAGE_SIZE;
+  publicLimit = PUBLIC_PAGE_SIZE;
   document.querySelectorAll('.cat-chip').forEach(c =>
     c.setAttribute('aria-pressed', String(c.dataset.cat === cat))
   );
@@ -5962,7 +6524,9 @@ function renderList() {
         ? (lm.region + ' · 오디 공식' + (lm.theme ? ' · ' + lm.theme : '') + ' · ' + lm.addr)
         : (lm.rider
           ? (lm.region + ' · ' + lm.cat + ' (' + (RIDER_KIND_LABEL[lm.riderKind] || '카페') + ') · ' + lm.addr)
-          : (lm.region + ' · ' + lm.cat + ' · ' + lm.addr));
+          : (lm.publicPlace
+            ? (lm.region + ' · ' + lm.cat + ' · ' + (lm.sub || '') + ' · ' + lm.addr)
+            : (lm.region + ' · ' + lm.cat + ' · ' + lm.addr)));
       const stopIdx = coursePlaces ? coursePlaces.findIndex(p => p.id === lm.id) : -1;
 
       btn.innerHTML =
@@ -5981,6 +6545,7 @@ function renderList() {
       btn.addEventListener('click', () => {
         updateActiveSign(lm, true);
         if (state.autoSpeak) speakLandmark(lm, { userInitiated: true });
+        setTab('nav');
       });
       box.appendChild(btn);
     }
@@ -5998,6 +6563,7 @@ function renderList() {
     }
   }
   box.scrollTop = prevScroll;
+  renderPublicStrip();
   updateBadges(items);
   renderPassportGrid();
   updateProCards();
@@ -6716,6 +7282,7 @@ const navState = {
   simulating: false, simTimer: null,
   follow: true,
   riderInclude: state.mode === 'pro', riderUserSet: false,
+  publicInclude: false, publicUserSet: false,
   seq: 0,
   map: null, tileLayer: null, tileUrl: '', tileErrors: 0,
   layers: { route: [], start: null, end: null, pins: [], me: null },
@@ -6725,7 +7292,8 @@ const navState = {
 
 /* ---------- 검색 인덱스: 명소 2,354 + 축제 12 + 라이더 40 + 테마 10 + 블랙아이스 16 + 프리셋 6 ---------- */
 let navIndexCache = null;
-function navKindLabel(kind) {
+function navKindLabel(kind, lm) {
+  if (kind === 'public') return (lm && lm.cat ? lm.cat : '공공데이터') + ' · 공공데이터';
   return kind === 'ice' ? '겨울 안전 · 블랙아이스'
     : kind === 'festival' ? '이달의 축제'
       : kind === 'rider' ? '라이더 카페·식당 (로컬 추천)'
@@ -6733,7 +7301,8 @@ function navKindLabel(kind) {
           : kind === 'preset' ? '대표 출발지'
             : kind === 'odii' ? '오디 공식 관광지' : '명소';
 }
-function navKindBadge(kind) {
+function navKindBadge(kind, lm) {
+  if (kind === 'public') return lm && lm.publicKind === 'museum' ? '문' : (lm && lm.publicKind === 'market' ? '시' : '농');
   return kind === 'ice' ? '❄' : kind === 'festival' ? '축' : kind === 'rider' ? '라' : '명';
 }
 function navSearchIndex() {
@@ -6756,6 +7325,7 @@ function navSearchIndex() {
   RIDER_PLACES.forEach(p => push(p, 'rider'));
   THEME_PLACES.forEach(p => push(p, 'theme'));
   ICE_PLACES.forEach(p => push(p, 'ice'));
+  PUBLIC_PLACES.forEach(p => push(p, 'public'));
   navIndexCache = idx;
   return idx;
 }
@@ -6781,6 +7351,7 @@ function navSearchPlaces(q, limit) {
     if (e.kind === 'festival') score += 6;
     if (e.kind === 'ice') score += 4;
     if (e.kind === 'place') score += 8;   // 편집 추천 명소(불국사·수원화성 등)를 오디 일반 목록보다 살짝 앞에
+    if (e.kind === 'public') score += 3;  // 공공데이터 통합 장소(박물관·미술관·전통시장·체험농장)
     out.push({ lm: e.lm, kind: e.kind, score: score, nameLen: nm.length });
   }
   out.sort((a, b) => (b.score - a.score) || (a.nameLen - b.nameLen) || String(a.lm.name).localeCompare(String(b.lm.name)));
@@ -6850,7 +7421,7 @@ function navRenderSuggest(which, q) {
     const nameEl = document.createElement('span');
     nameEl.textContent = r.lm.name;
     const em = document.createElement('em');
-    em.textContent = navKindLabel(r.kind) + ' · ' + (r.lm.region || '');
+    em.textContent = navKindLabel(r.kind, r.lm) + ' · ' + (r.lm.region || '');
     btn.appendChild(nameEl);
     btn.appendChild(em);
     btn.addEventListener('click', () => {
@@ -7110,6 +7681,7 @@ function navPointAlong(route, t) {
 function navRiderIncluded() {
   return navState.riderUserSet ? !!navState.riderInclude : state.mode === 'pro';
 }
+function navPublicIncluded() { return !!navState.publicInclude; }
 function navBuildCorridor(route, riderInclude) {
   const sample = route.sample || navRouteSampler(route);
   const o = navState.origin, d = navState.dest;
@@ -7125,6 +7697,7 @@ function navBuildCorridor(route, riderInclude) {
   getSeasonAlerts().forEach(ice => addCand(ice, 'ice', 0, 0));
   getActiveFestivals().forEach(f => addCand(festivalToPlace(f), 'festival', 1, 2000));
   if (riderInclude) RIDER_PLACES.forEach(r => addCand(r, 'rider', 4, 3000));
+  if (navPublicIncluded()) PUBLIC_PLACES.forEach(p => addCand(p, 'public', 3, 9000));
   ALL_PLACES.forEach(lm => {
     const hasAudio = !!audioSourceFor(lm);
     addCand(lm, 'place', hasAudio ? 2 : 3, hasAudio ? 0 : 12000);
@@ -7148,9 +7721,9 @@ function navBuildCorridor(route, riderInclude) {
   const tryPick = (item, minGapM) => {
     if (picked.length >= NAV_CORRIDOR_CAP) return false;
     if (pickedIds.has(item.lm.id)) return false;
-    if (minGapM > 0 && item.kind === 'place') {
+    if (minGapM > 0 && (item.kind === 'place' || item.kind === 'public')) {
       for (let i = 0; i < picked.length; i++) {
-        if (picked[i].kind === 'place' && Math.abs(picked[i].along - item.along) * route.distanceM < minGapM) return false;
+        if ((picked[i].kind === 'place' || picked[i].kind === 'public') && Math.abs(picked[i].along - item.along) * route.distanceM < minGapM) return false;
       }
     }
     picked.push(item); pickedIds.add(item.lm.id);
@@ -7160,7 +7733,8 @@ function navBuildCorridor(route, riderInclude) {
   proj.filter(x => x.kind === 'ice').sort((a, b) => a.distM - b.distM).slice(0, NAV_ICE_CAP).forEach(x => tryPick(x, 0));
   proj.filter(x => x.kind === 'festival').sort((a, b) => a.score - b.score).slice(0, NAV_FEST_CAP).forEach(x => tryPick(x, 0));
   const placeGap = Math.max(3000, route.distanceM * 0.035);
-  const placeList = proj.filter(x => x.kind === 'place').sort((a, b) => a.score - b.score);
+  const pubOn = navPublicIncluded();
+  const placeList = proj.filter(x => x.kind === 'place' || (pubOn && x.kind === 'public')).sort((a, b) => a.score - b.score);
   const placeCap = riderInclude ? Math.max(1, NAV_PLACE_CAP - 1) : NAV_PLACE_CAP;
   let placeCount = 0;
   for (let i = 0; i < placeList.length && placeCount < placeCap; i++) {
@@ -7264,10 +7838,10 @@ function navRenderPins() {
     btn.className = 'nav-pin-item nav-kind-' + item.kind;
     btn.setAttribute('data-nav-id', item.lm.id);
     btn.setAttribute('data-nav-kind', item.kind);
-    btn.setAttribute('aria-label', navKindLabel(item.kind) + ' ' + item.lm.name + ' · 표지판과 해설 재생');
+    btn.setAttribute('aria-label', navKindLabel(item.kind, item.lm) + ' ' + item.lm.name + ' · 표지판과 해설 재생');
     const badge = document.createElement('span');
     badge.className = 'nav-pin-badge';
-    badge.textContent = navKindBadge(item.kind);
+    badge.textContent = navKindBadge(item.kind, item.lm);
     const txt = document.createElement('span');
     txt.className = 'nav-pin-text';
     const nm = document.createElement('strong');
@@ -7275,7 +7849,7 @@ function navRenderPins() {
     nm.textContent = item.lm.name;
     const meta = document.createElement('em');
     meta.className = 'nav-pin-meta';
-    meta.textContent = navKindLabel(item.kind) + ' · ' + (item.lm.region || '') + ' · 경로에서 ' + fmtDist(item.distM) + ' 옆' + (item.lm.rider ? ' · 로컬 추천' : '');
+    meta.textContent = navKindLabel(item.kind, item.lm) + ' · ' + (item.lm.region || '') + ' · 경로에서 ' + fmtDist(item.distM) + ' 옆' + (item.lm.rider ? ' · 로컬 추천' : '');
     txt.appendChild(nm); txt.appendChild(meta);
     btn.appendChild(badge); btn.appendChild(txt);
     btn.addEventListener('click', () => navOpenCorridorItem(item.lm.id));
@@ -7287,8 +7861,8 @@ function navOpenCorridorItem(id) {
   for (let i = 0; i < navState.corridor.length; i++) { if (navState.corridor[i].lm.id === id) { item = navState.corridor[i]; break; } }
   if (!item) return;
   updateActiveSign(item.lm, true);
-  setStatus('live', '내비 경로 주변 · ' + navKindLabel(item.kind) + ' · ' + item.lm.name);
-  navSetNotice('경로 주변 ' + navKindLabel(item.kind) + ' · ' + item.lm.name + ' — 표지판과 함께 해설을 재생해요.');
+  setStatus('live', '내비 경로 주변 · ' + navKindLabel(item.kind, item.lm) + ' · ' + item.lm.name);
+  navSetNotice('경로 주변 ' + navKindLabel(item.kind, item.lm) + ' · ' + item.lm.name + ' — 표지판과 함께 해설을 재생해요.');
   if (state.autoSpeak) speakLandmark(item.lm, { userInitiated: true });
 }
 function navUpdateExternalLinks() {
@@ -7458,7 +8032,7 @@ function navRenderRouteOnMap() {
       const casing = L.polyline(latlngs, { color: '#3A2618', weight: 10, opacity: 0.85, lineCap: 'round', lineJoin: 'round' });
       if (casing && typeof casing.addTo === 'function') casing.addTo(m);
       navState.layers.route.push(casing);
-      const core = L.polyline(latlngs, { color: '#1E63D6', weight: 6, opacity: 1, lineCap: 'round', lineJoin: 'round' });
+      const core = L.polyline(latlngs, { color: '#1D56BC', weight: 6, opacity: 1, lineCap: 'round', lineJoin: 'round' });
       if (core && typeof core.addTo === 'function') core.addTo(m);
       navState.layers.route.push(core);
     } else {
@@ -7470,7 +8044,7 @@ function navRenderRouteOnMap() {
     navState.layers.end = navAddMarker([d.lat, d.lng], 'E', 'end', '도착 · ' + d.name);
     navState.layers.pins = [];
     navState.corridor.forEach(it => {
-      const mk = navAddMarker([it.lm.lat, it.lm.lng], navKindBadge(it.kind), it.kind, it.lm.name + ' · ' + navKindLabel(it.kind));
+      const mk = navAddMarker([it.lm.lat, it.lm.lng], navKindBadge(it.kind, it.lm), it.kind, it.lm.name + ' · ' + navKindLabel(it.kind, it.lm));
       if (mk) navState.layers.pins.push(mk);
     });
     if (navState.pos) navUpdateMeMarker(navState.pos.lat, navState.pos.lng);
@@ -7516,6 +8090,8 @@ function navUpdateNavButtons() {
   if (fb) fb.setAttribute('aria-pressed', String(!!navState.follow));
   const rb = document.getElementById('navRiderToggle');
   if (rb) rb.setAttribute('aria-pressed', String(navRiderIncluded()));
+  const pb = document.getElementById('navPublicToggle');
+  if (pb) pb.setAttribute('aria-pressed', String(navPublicIncluded()));
 }
 function navStopNav(showNotice) {
   if (navState.watchId != null && navigator.geolocation) {
@@ -7566,6 +8142,17 @@ function navToggleFollow() {
   navUpdateNavButtons();
   if (navState.follow && navState.map && navState.pos && typeof navState.map.panTo === 'function') {
     try { navState.map.panTo([navState.pos.lat, navState.pos.lng]); } catch (e) {}
+  }
+}
+function navTogglePublic() {
+  navState.publicUserSet = true;
+  navState.publicInclude = !navState.publicInclude;
+  navUpdateNavButtons();
+  if (navState.route) {
+    navState.corridor = navBuildCorridor(navState.route, navRiderIncluded());
+    navRenderPins();
+    navRenderRouteMeta();
+    navRenderRouteOnMap();
   }
 }
 function navToggleRider() {
@@ -7744,6 +8331,8 @@ function initNav() {
   if (fb) fb.addEventListener('click', navToggleFollow);
   const rtb = document.getElementById('navRiderToggle');
   if (rtb) rtb.addEventListener('click', navToggleRider);
+  const ptb = document.getElementById('navPublicToggle');
+  if (ptb) ptb.addEventListener('click', navTogglePublic);
   if (oi) oi.addEventListener('keydown', e => { if (e && e.key === 'Enter') { e.preventDefault(); navRenderSuggest('origin', oi.value); } });
   if (di) di.addEventListener('keydown', e => { if (e && e.key === 'Enter') { e.preventDefault(); if (navResolveQuery(di.value)) navOnRouteButton(); } });
   navUpdateNavButtons();
@@ -7864,6 +8453,7 @@ function applySearch(q) {
   state.query = q;
   state.simIndex = 0;
   state.limit = PAGE_SIZE;
+  publicLimit = PUBLIC_PAGE_SIZE;
   if (q.trim()) {
     if (state.courseId) { state.courseId = null; updateCourseUI(); }
     state.filterRegion = '전국';
@@ -7912,6 +8502,16 @@ document.querySelectorAll('.cat-chip').forEach(ch => {
   ch.addEventListener('click', () => setCategory(ch.dataset.cat));
 });
 
+/* v6.0 하단 5탭 + 공공데이터 통합 탐색 칩 */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => setTab(btn.dataset.tab));
+});
+document.querySelectorAll('.pub-kind-chip').forEach(ch => {
+  ch.addEventListener('click', () => setPublicKind(ch.dataset.kind));
+});
+const publicMoreBtn = document.getElementById('publicMoreBtn');
+if (publicMoreBtn) publicMoreBtn.addEventListener('click', () => { publicLimit += PUBLIC_PAGE_SIZE; renderPublicStrip(); });
+
 /* ---------- Init ---------- */
 document.getElementById('shareQuote').textContent = SHARE_TEXT;
 document.getElementById('proRiderCount').textContent = fmtNum(countCat('라이더 성지')) + '곳';
@@ -7940,6 +8540,7 @@ renderFestivalStrip();
 renderRiderStrip();
 renderThemeStrip();
 renderIceStrip();
+renderPublicStrip();
 initNav();
 updateActiveSign(getLandmark(state.selectedId), false);
 setDriveUI(false);
@@ -7951,6 +8552,12 @@ try {
 } catch (e) {}
 if (initialMode === 'pro') setCategory('라이더 성지');
 setMode(initialMode);
+let initialTab = 'nav';
+try {
+  const savedTab = sessionStorage.getItem('rocent_tab');
+  if (savedTab && TAB_LABELS[savedTab]) initialTab = savedTab;
+} catch (e) {}
+setTab(initialTab);
 
 /* ---------- PWA: 홈 화면에 추가 한 줄 안내 + 서비스워커 등록 ---------- */
 let deferredInstallPrompt = null;

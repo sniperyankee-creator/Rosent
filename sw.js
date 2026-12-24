@@ -1,11 +1,13 @@
 /* 로슨트 PWA 서비스워커
-   - 정적 쉘(index.html · odii-data.js · odii-audio.js · festivals.js · rider-spots.js · rider-themes.js · manifest · 아이콘)과 내장 오디오(audio/*.mp3)를 캐싱
+   - 정적 쉘(index.html · odii-data.js · odii-audio.js · festivals.js · rider-spots.js · rider-themes.js · public-places.js · manifest · 아이콘)과 내장 오디오(audio/*.mp3)를 캐싱
    - 외부 오디 CDN(ktcdn.co.kr) 스트리밍은 가로채지 않고 네트워크로 그대로 통과시킴
    - v5: 실제 도로 내비의 외부 지도 타일(basemaps.cartocdn.com · tile.openstreetmap.org),
      OSRM 경로 서버(router.project-osrm.org), Leaflet CDN(unpkg · jsdelivr · cdnjs)도 다른 출처라
      가로채지 않음 → 항상 네트워크 우선/캐시 우회(타일 용량 폭주·오래된 경로 방지).
+   - v6: 공공데이터 통합 장소(public-places.js) 프리캐시 추가 · Pretendard Variable 웹폰트 CDN
+     (cdn.jsdelivr.net)도 다른 출처라 가로채지 않고 네트워크로 그대로 통과(폰트 실패 시 시스템 폰트 폴백).
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v5';
+const CACHE = 'rocent-pwa-v6';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',
@@ -15,7 +17,7 @@ const LOCAL_AUDIO_FILES = [
 
 const SHELL = [
   './', './index.html', './manifest.json',
-  './odii-data.js', './odii-audio.js', './festivals.js', './rider-spots.js', './rider-themes.js',
+  './odii-data.js', './odii-audio.js', './festivals.js', './rider-spots.js', './rider-themes.js', './public-places.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
   './icons/apple-touch-icon-180.png', './icons/og-image.png'
 ].concat(LOCAL_AUDIO_FILES.map(f => './' + f));
