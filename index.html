@@ -968,7 +968,7 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
   white-space: nowrap;
 }
 .ice-notice {
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   padding: 10px 12px;
   border-radius: 12px;
   background: var(--ice-tint);
@@ -977,6 +977,14 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
   font-size: 11.5px;
   line-height: 1.55;
   font-weight: 600;
+}
+.ice-tone {
+  margin: 0 0 10px;
+  padding: 0 2px;
+  font-size: 11px;
+  line-height: 1.5;
+  font-weight: 700;
+  color: var(--ice-deep);
 }
 .ice-card {
   border-color: var(--ice-line);
@@ -2116,6 +2124,25 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
   word-break: keep-all;
 }
 
+.data-principle {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--card-soft);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-weight: 700;
+}
+.data-principle strong { color: var(--forest-ink); }
+.data-principle em {
+  display: block;
+  margin-top: 2px;
+  font-style: normal;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
 .glyph { width: 18px; height: 18px; flex-shrink: 0; }
 
 /* ---------- 독립 웹앱(PWA): 홈 화면에 추가 한 줄 안내 · 공공데이터 출처 ---------- */
@@ -2438,7 +2465,7 @@ body[data-mode="pro"] .pro-count { font-size: 32px; }
         <em>지역 대표 맛집과 로컬 카페</em>
       </button>
     </div>
-    <p class="section-request-note">라이더 성지·맛집·카페는 검색과 권역 필터로도 둘러볼 수 있어요.</p>
+    <p class="section-request-note">라이더 성지·맛집·카페는 편집 추천으로, 라이더 테마 코스·겨울철 블랙아이스 주의 구간(공공기관 공식 자료 중심 공공 안전 안내)과 뱃지·색으로 구분해 둘러볼 수 있어요.</p>
   </section>
 
   <section class="section" id="riderSection" hidden aria-label="라이더 카페·식당">
@@ -2452,7 +2479,7 @@ body[data-mode="pro"] .pro-count { font-size: 32px; }
       <button type="button" class="chip rider-kind-chip" data-kind="food" aria-pressed="false">식당</button>
     </div>
     <div class="rider-strip" id="riderStrip"></div>
-    <p class="section-request-note">전국 6대 권역의 라이더 카페·식당만 담았어요 · 카드를 누르면 지도와 도슨트 해설로 이어집니다.</p>
+    <p class="section-request-note">전국 6대 권역의 라이더 카페·식당은 라이더 커뮤니티 언급을 바탕으로 한 로컬 추천(공공기관 공식 데이터 아님 · 뱃지 '로컬 추천')이에요 · 카드를 누르면 지도와 도슨트 해설로 이어집니다.</p>
   </section>
 
   <section class="section" id="themeSection" hidden aria-label="라이더 테마 투어 코스">
@@ -2466,17 +2493,18 @@ body[data-mode="pro"] .pro-count { font-size: 32px; }
       <button type="button" class="chip theme-kind-chip" data-kind="pass" aria-pressed="false">대표 고갯길</button>
     </div>
     <div class="rider-strip theme-strip" id="themeStrip"></div>
-    <p class="section-request-note">공개된 테마 아이디어(호수 일주·고갯길)만 참고해 해설은 순수 창작했어요 · 경유지 좌표는 지도 조회로 확인했고, 카드를 누르면 지도와 코스 해설로 이어집니다.</p>
+    <p class="section-request-note">공개된 테마 아이디어(호수 일주·고갯길)만 참고한 순수 창작 코스(공공기관 공식 데이터 아님 · 경유지 좌표는 지도 조회로 확인)예요 · 카드를 누르면 지도와 코스 해설로 이어집니다.</p>
   </section>
 
   <section class="section" id="iceSection" hidden aria-label="겨울철 결빙·블랙아이스 주의 구간">
     <div class="section-head">
-      <h2>겨울철 블랙아이스 주의 구간 <span class="ice-head-badge" id="iceBadge">겨울 안전 · 16곳</span></h2>
+      <h2>겨울철 블랙아이스 주의 구간 <span class="ice-head-badge" id="iceBadge">공공 안전 안내 · 겨울 안전 · 16곳</span></h2>
       <span id="iceUpdated">2026.12.24 갱신</span>
     </div>
     <div class="ice-notice" id="iceNotice">실시간 노면 센서·실시간 기상 관측이 아니라, 공공에 공개된 결빙 취약구간 기준의 참고 정보입니다. 실제 노면 상태와 다를 수 있으니 출발 전 기상특보와 도로 교통 정보를 확인하세요.</div>
+    <p class="ice-tone" id="iceTone">공공 안전 안내 · 평시 무음 / 주의 구간만 안내 — 불필요한 알림으로 피로를 드리지 않습니다.</p>
     <div class="rider-strip ice-strip" id="iceStrip"></div>
-    <p class="section-request-note">행정안전부 상습 결빙구간·국토교통부 보도자료 등 공개 자료에서 확인된 곳만 담았어요 · 카드를 누르면 지도와 안전 안내로 이어집니다.</p>
+    <p class="section-request-note">행정안전부 상습 결빙구간·국토교통부 보도자료 등 공공기관 공식 자료에서 확인된 곳만 담았어요 · 평시에는 안내를 띄우지 않고 반경 안에 주의 구간이 들어올 때만 알려 드립니다.</p>
   </section>
 
   <div class="main-grid" id="mainGrid">
@@ -2635,6 +2663,7 @@ body[data-mode="pro"] .pro-count { font-size: 32px; }
   <p class="toast" id="copyToast" role="status" aria-live="polite" hidden>복사됐어요! 카톡에 붙여 넣어 보세요</p>
 
   <p class="foot-note">
+    <span class="data-principle" id="dataPrinciple"><strong>로슨트 데이터 원칙</strong> · 공공기관 공식 4축(도로 안전 · 기상 특보 · 휴게소/졸음쉼터 · 역사/공식 축제) 중심 · 스팸·상업 광고 0% <em>기상 특보 · 휴게소/졸음쉼터 실시간 연계는 추후 순차 확대합니다.</em></span><br>
     안내: 이 화면이 켜져 있을 때 GPS 감지 및 음성 해설이 동작합니다. [주행 시작 (자동 음성 켜기)]을 누르면 화면 꺼짐 방지와 자동 재생 권한을 함께 켜요.<br>
     모든 좌표는 Google Maps·Kakao Map 검증 데이터 기준 · 웹앱(PWA) · 자동재생 주행 모드 (전국 <span id="footCount">2,354</span>곳 = 큐레이션 112 + 오디 공식 <span id="odiiCount">2,242</span>곳 · 실제 MP3 해설 <span id="mp3Count">1,106</span>곳 = 오디 성우 녹음 <span id="audioCount">1,101</span>곳 스트리밍 + 내장 AI 음성 <span id="localAudioCount">5</span>곳 · 나머지 <span id="ttsCount">1,248</span>곳은 자연스러운 구어체 도슨트 TTS로 안내)
     <span class="source-note">본 서비스는 한국관광공사 '관광지 오디오 가이드(오디)' 공공데이터를 활용합니다. (CC-Zero)</span>
@@ -3911,7 +3940,7 @@ function renderRiderStrip() {
     btn.dataset.region = lm.region;
     btn.setAttribute('aria-label', lm.region + ' 라이더 ' + kindLabel + ' ' + lm.name + ' · 지도와 해설 열기');
     btn.innerHTML =
-      '<span class="rider-badge">' + escapeHtml(lm.region) + ' · ' + escapeHtml(kindLabel) + '</span>' +
+      '<span class="rider-badge">로컬 추천 · ' + escapeHtml(lm.region) + ' · ' + escapeHtml(kindLabel) + '</span>' +
       '<strong class="rider-name">' + escapeHtml(lm.name) + '</strong>' +
       '<span class="rider-meta">' + escapeHtml(lm.theme || lm.addr) + '</span>' +
       '<span class="rider-desc">' + escapeHtml(lm.story) + '</span>' +
@@ -4089,7 +4118,7 @@ function updateIceBadge(list) {
   if (upd) upd.textContent = ICE_UPDATED ? (ICE_UPDATED.replace(/-/g, '.') + ' 갱신') : '';
   if (badge) {
     const arr = list || getSeasonAlerts();
-    badge.textContent = seasonLabel() + ' 안전 · ' + arr.length + '곳';
+    badge.textContent = '공공 안전 안내 · ' + seasonLabel() + ' 안전 · ' + arr.length + '곳';
   }
 }
 
@@ -4103,6 +4132,8 @@ function renderIceStrip() {
   if (notice && ICE_META.disclaimer) {
     notice.textContent = ICE_META.disclaimer + (ICE_META.seasonNote ? ' ' + ICE_META.seasonNote : '');
   }
+  const tone = document.getElementById('iceTone');
+  if (tone && ICE_META.tone) tone.textContent = ICE_META.tone;
   strip.innerHTML = '';
   for (const lm of list) {
     const btn = document.createElement('button');
@@ -5108,7 +5139,7 @@ function applyHeroCopy() {
     document.getElementById('heroTitle').textContent = '라이더·전문가를 위한 길 위의 도슨트';
     document.getElementById('heroLead').textContent = '라이더 성지 ' + riders + '곳 · 라이더 카페·식당 ' + riderSpots + '곳을 고대비 화면으로 한눈에';
     document.getElementById('heroSub').textContent = '전국 6대 권역 라이더 카페·식당 ' + riderSpots + '곳과 와인딩·해안도로·휴식 포인트를 함께 담았어요';
-    document.getElementById('proNotice').textContent = '라이더 성지 ' + riders + '곳, 맛집·카페 ' + foods + '곳에 전국 라이더 카페·식당 ' + riderSpots + '곳을 더했어요. HUD 주행 모드와 주유·휴식 포인트는 이어서 추가됩니다.';
+    document.getElementById('proNotice').textContent = '라이더 성지 ' + riders + '곳, 맛집·카페 ' + foods + '곳(편집 추천)에 전국 라이더 카페·식당 ' + riderSpots + '곳(로컬 추천)을 더했어요. 테마 코스와 겨울철 블랙아이스 주의 구간은 공공기관 공식 자료 중심의 공공 안전 안내예요 · 공공기관 공식 4축(도로 안전·기상 특보·휴게소/졸음쉼터·역사/공식 축제) 중심, 스팸·상업 광고 0%. 기상 특보·휴게소/졸음쉼터 실시간 연계는 추후 순차 확대합니다.';
   }
 }
 
