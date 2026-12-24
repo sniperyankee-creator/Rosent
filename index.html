@@ -511,7 +511,7 @@ body {
   padding: 12px 18px;
   border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: 20px;
-  background: linear-gradient(90deg, #0EA5E9 0%, #2563EB 55%, #1D56BC 100%);
+  background: linear-gradient(90deg, #0369A1 0%, #1D56BC 55%, #1D56BC 100%);
   color: #FFFFFF;
   font-family: inherit;
   font-size: 13.5px;
@@ -640,8 +640,7 @@ select {
   line-height: 1.5;
   word-break: keep-all;
 }
-body[data-mode="pro"] .drive-badge { font-size: 15px; }
-body[data-mode="pro"] .drive-end { min-height: 52px; font-size: 15px; }
+/* v6.3: 모드 전환 시 박스 치수 변화 0px — 라이더·전문가 모드는 색·명도·대비로만 구분 */
 
 /* ---------- Section head ---------- */
 .section {
@@ -1059,9 +1058,6 @@ body[data-mode="pro"] .drive-end { min-height: 52px; font-size: 15px; }
   font-weight: 700;
   color: var(--gold-ink);
 }
-body[data-mode="pro"] .rider-card, body[data-mode="pro"] .theme-card, body[data-mode="pro"] .ice-card { border-width: 2px; }
-body[data-mode="pro"] .rider-name { font-size: 19px; }
-body[data-mode="pro"] .rider-desc { font-size: 13px; }
 
 /* ---------- 라이더 테마 코스 · 겨울철 블랙아이스 주의 구간 (rider-themes.js · 2026-12-24 갱신) ---------- */
 .theme-card[data-kind="pass"] { border-color: var(--gold-line); }
@@ -1238,12 +1234,12 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
 }
 
 .sign-inner {
-  border: 1.5px solid rgba(234, 242, 255, 0.55);
-  border-radius: 15px;
-  padding: 17px 17px 15px;
+  border: 1px solid rgba(234, 242, 255, 0.55);
+  border-radius: 17px;
+  padding: 12px 14px 12px;
   color: var(--sign-ink);
   display: grid;
-  gap: 13px;
+  gap: 10px;
   box-shadow: inset 0 0 0 4px rgba(234, 242, 255, 0.07);
 }
 
@@ -1275,25 +1271,29 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
 
 .sign-dist {
   font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif; font-variant-numeric: tabular-nums;
-  font-size: 25px;
-  font-weight: 700;
-  line-height: 1;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
   color: var(--sign-ink);
-  background: rgba(8, 22, 50, 0.35);
-  border: 1.5px solid rgba(255, 255, 255, 0.32);
-  border-radius: 11px;
-  padding: 7px 11px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: 999px;
+  padding: 3px 9px;
   white-space: nowrap;
   flex-shrink: 0;
+  align-self: flex-start;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .sign-title {
-  margin: 6px 0 2px;
+  margin: 4px 0 1px;
   font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1.18;
-  letter-spacing: -0.01em;
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1.16;
+  letter-spacing: -0.03em;
   word-break: keep-all;
 }
 
@@ -1305,10 +1305,10 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
 }
 
 .story-box {
-  background: rgba(8, 22, 50, 0.28);
+  background: rgba(8, 22, 50, 0.26);
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 13px;
-  padding: 13px 14px;
+  padding: 10px 12px;
 }
 
 .story-label {
@@ -1321,15 +1321,15 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
 
 .story-text {
   margin: 0;
-  font-size: 15.5px;
-  line-height: 1.64;
+  font-size: 14.5px;
+  line-height: 1.56;
   color: var(--sign-ink);
   word-break: keep-all;
 }
 
 .story-tip {
-  margin: 9px 0 0;
-  padding-top: 9px;
+  margin: 7px 0 0;
+  padding-top: 7px;
   border-top: 1px dashed rgba(255, 255, 255, 0.24);
   font-size: 12.5px;
   color: var(--sign-muted);
@@ -1366,7 +1366,7 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
   font-size: 14px;
   font-weight: 700;
 }
-.sign-btn.speaking { background: #0EA5E9; color: #FFFFFF; }
+.sign-btn.speaking { background: #0369A1; color: #FFFFFF; }
 
 .tts-note {
   margin: 0;
@@ -1377,12 +1377,12 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
 
 /* ---------- v5.1 음성 해설 플레이어 ---------- */
 .player {
-  background: rgba(8, 22, 50, 0.34);
+  background: rgba(8, 22, 50, 0.32);
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 13px;
-  padding: 12px 13px 11px;
+  padding: 9px 11px 8px;
   display: grid;
-  gap: 9px;
+  gap: 7px;
 }
 
 .player-head {
@@ -1438,7 +1438,7 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
   position: relative;
   flex: 1 1 auto;
   min-width: 0;
-  height: 34px;
+  height: 28px;
   display: flex;
   align-items: center;
   cursor: pointer;
@@ -1500,8 +1500,8 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
 
 .player-toggle {
   flex: 0 0 auto;
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 1.5px solid var(--sign-border);
   background: #7DD3FC;
@@ -1527,8 +1527,8 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
 }
 
 .speed-btn {
-  min-height: 44px;
-  min-width: 50px;
+  min-height: 38px;
+  min-width: 46px;
   padding: 0 8px;
   border-radius: 11px;
   border: 1px solid rgba(255, 255, 255, 0.34);
@@ -2365,7 +2365,6 @@ body[data-mode="pro"] .rider-desc { font-size: 13px; }
 @media (prefers-color-scheme: dark) {
   .quick-btn.primary { border-color: #2F8A68; }
 }
-body[data-mode="pro"] .quick-btn { min-height: 60px; font-size: 15.5px; }
 
 .section-request-note {
   margin: 0;
@@ -2386,48 +2385,7 @@ body[data-mode="pro"] .quick-btn { min-height: 60px; font-size: 15.5px; }
 }
 .source-note a { color: var(--forest-ink); font-weight: 700; text-decoration: none; }
 
-/* ---------- Pro mode: high contrast & larger targets ---------- */
-body[data-mode="pro"] {
-  --ink: #140D07;
-  --ink-muted: #4A3E33;
-  --line: #BDB2A2;
-  --line-strong: #9C8F7D;
-  --card-soft: #EEF4FC;
-  --forest: #154A37;
-  --forest-ink: #154A37;
-}
-@media (prefers-color-scheme: dark) {
-  body[data-mode="pro"] {
-    --paper: #0B0E12;
-    --card: #171C22;
-    --card-soft: #202830;
-    --ink: #FFFFFF;
-    --ink-muted: #DDD5CB;
-    --line: #4C5866;
-    --line-strong: #667485;
-    --forest: #5B9BF0;
-    --forest-ink: #8FC0FF;
-  }
-}
-
-body[data-mode="pro"] .btn { min-height: 58px; font-size: 16px; border-radius: 16px; }
-body[data-mode="pro"] .toggle-chip { min-height: 48px; font-size: 14px; }
-body[data-mode="pro"] select { min-height: 48px; font-size: 14.5px; }
-body[data-mode="pro"] .chip { min-height: 46px; font-size: 14px; padding: 8px 15px; }
-body[data-mode="pro"] .item { min-height: 70px; }
-body[data-mode="pro"] .item-title { font-size: 16.5px; }
-body[data-mode="pro"] .item-sub { font-size: 13px; }
-body[data-mode="pro"] .sign-title { font-size: 31px; }
-body[data-mode="pro"] .sign-btn { min-height: 58px; font-size: 16.5px; }
-body[data-mode="pro"] .sign-btn.ghost { font-size: 15px; }
-body[data-mode="pro"] .search-input { min-height: 54px; font-size: 16px; }
-body[data-mode="pro"] .more-btn { min-height: 54px; font-size: 15px; }
-body[data-mode="pro"] .status-line { font-size: 13.5px; }
-body[data-mode="pro"] .story-text { font-size: 16.5px; }
-body[data-mode="pro"] .mode-tab { min-height: 52px; font-size: 15.5px; }
-body[data-mode="pro"] .pro-card { min-height: 142px; border-width: 2px; }
-body[data-mode="pro"] .pro-card strong { font-size: 21px; }
-body[data-mode="pro"] .pro-count { font-size: 32px; }
+/* ---------- Pro mode: v6.3 딥 슬레이트/네이비 콕핏(색·대비만 — 치수 변화 0px) ---------- */
 
 /* ---------- v6.0 실제 도로 내비게이션 (Leaflet + CartoDB Voyager / OSM + OSRM) ---------- */
 .nav-section { position: relative; }
@@ -2718,11 +2676,6 @@ body[data-mode="pro"] .pro-count { font-size: 32px; }
   .nav-ext-btn.naver { color: #5FE0A0; }
   .nav-ext-btn.kakao { color: #F0D8D8; }
 }
-body[data-mode="pro"] .nav-input { min-height: 54px; font-size: 16px; }
-body[data-mode="pro"] .nav-btn { min-height: 50px; font-size: 15px; }
-body[data-mode="pro"] .nav-hud-item strong { font-size: 18px; }
-body[data-mode="pro"] .nav-pin-name { font-size: 15px; }
-body[data-mode="pro"] .nav-pin-meta { font-size: 12.5px; }
 
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
@@ -2808,12 +2761,7 @@ body[data-mode="pro"] .nav-pin-meta { font-size: 12.5px; }
     --ice-tint: rgba(56, 189, 248, 0.13);
     --shadow: 0 2px 10px rgba(0, 0, 0, 0.35), 0 18px 40px -24px rgba(0, 0, 0, 0.8);
   }
-  body[data-mode="pro"] {
-    --paper: #0A101C; --card: #121D30; --card-soft: #18263D; --ink: #FFFFFF; --ink-muted: #C8D6EA;
-    --line: #31445F; --line-strong: #4B6384; --forest: #5B9BF0; --forest-ink: #8FC0FF;
-  }
 }
-body[data-mode="pro"] { --card-soft: #EEF4FC; }
 
 html, body { font-family: var(--font-sans); }
 body {
@@ -2852,7 +2800,7 @@ h1, h2, h3, .brand-text h1, .hero-title, .sign-title, .section-head h2, .panel-h
 .brand { gap: 9px; }
 .brand-mark {
   width: 36px; height: 36px; border-radius: 11px;
-  background: linear-gradient(135deg, #1D56BC 0%, #0EA5E9 100%); color: #FFFFFF;
+  background: linear-gradient(135deg, #2563EB 0%, #1D56BC 56%, #0F3D82 100%); color: #FFFFFF;
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.45), 0 6px 12px -8px rgba(29, 86, 188, 0.55);
 }
 .brand-text h1 { font-size: 19px; line-height: 1.1; letter-spacing: -0.03em; }
@@ -2915,7 +2863,6 @@ body[data-tab="passport"] #viewPassport { display: grid; gap: 14px; min-width: 0
 .tab-btn .tab-label { font-size: 10.5px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
 .tab-btn[aria-selected="true"] { color: var(--blue); background: var(--sky-tint); }
 .tab-btn[aria-selected="true"] .tab-label { font-weight: 800; }
-body[data-mode="pro"] .tab-btn { min-height: 58px; }
 @media (min-width: 720px) {
   .bottom-tabs {
     left: 50%; right: auto; bottom: 14px; transform: translateX(-50%);
@@ -3299,6 +3246,348 @@ body[data-mode="pro"] .tab-btn { min-height: 58px; }
   #viewNav > .controls .ctrl-row .btn.warn { background: rgba(169, 50, 38, 0.16); border-color: rgba(248, 113, 113, 0.45); color: #FCA5A5; }
 }
 
+/* =========================================================================
+   v6.3 프리미엄 모빌리티 폴리시 — 모드 전환 0px 고정 · 종료 버튼 고대비 · 글래스 표면
+   — 표면: 다층 소프트 섀도(0 1px 2px rgba(15,23,42,.04), 0 8px 24px -10px rgba(29,86,188,.14))
+     + 1px 헤어라인(rgba(15,23,42,.07)) + 반투명 글래스 헤더·하단 탭(blur 18px saturate 160%).
+   — 타이포: Pretendard Variable 헤드라인 -0.03em · HUD tabular-nums · 명도 대비 선명화.
+   — 라운드 스케일 10 / 14 / 20 / 999 · 눌림 scale(0.985) · 활성 탭 필.
+   — 현재 안내 표지판: 고급스러운 블루 그라데이션 + 은은한 광택(갈색 0%).
+   — 라이더·전문가: 딥 슬레이트/네이비 하이콘트라스트 콕핏(블루-앰버 포인트), 박스 치수 변화 0px.
+   — 종료 버튼: 크림슨(#AE1B1B→#991B1B→#7F1414) + 순백 볼드(대비 7.0:1+).
+   ========================================================================= */
+:root {
+  --hairline: rgba(15, 23, 42, 0.07);
+  --shadow-lift: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -10px rgba(29, 86, 188, 0.14);
+  --shadow-float: 0 1px 0 rgba(15, 23, 42, 0.03), 0 18px 44px -18px rgba(15, 23, 42, 0.28);
+  --radius-xs: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --glass-bg: rgba(255, 255, 255, 0.82);
+  --glass-border: rgba(15, 23, 42, 0.07);
+}
+
+/* 1) 글래스 헤더 · 하단 플로팅 탭 바 */
+.topbar {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lift);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+}
+.brand-text h1 { letter-spacing: -0.03em; }
+.bottom-tabs {
+  background: rgba(255, 255, 255, 0.8);
+  border-top: 1px solid var(--glass-border);
+  box-shadow: 0 -1px 0 rgba(15, 23, 42, 0.04), 0 -14px 36px -20px rgba(15, 42, 90, 0.35);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+}
+.tab-btn {
+  border-radius: 16px;
+  transition: background 0.16s ease, color 0.16s ease, transform 0.08s ease, box-shadow 0.16s ease;
+}
+.tab-btn:active { transform: scale(0.985); }
+.tab-btn[aria-selected="true"] {
+  background: linear-gradient(180deg, #F2F7FF 0%, #E1EDFF 100%);
+  color: #1D56BC;
+  box-shadow: inset 0 0 0 1px rgba(29, 86, 188, 0.16), 0 4px 10px -6px rgba(29, 86, 188, 0.45);
+}
+
+/* 2) 카드 표면 · 여백 리듬 · 라운드 스케일 */
+.controls, .nav-card, .panel, .public-section, .map-card, .quiz-card, .share-card, .course-banner,
+.course-card, .festival-card, .rider-card, .theme-card, .pub-card {
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-lift);
+}
+#viewNav > .controls { border-color: var(--hairline); box-shadow: none; }
+.nav-card { padding: 14px; gap: 11px; }
+.nav-hud {
+  border-radius: 16px;
+  padding: 9px 11px 10px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 20px 44px -20px rgba(15, 61, 130, 0.6);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+}
+.nav-hud-item strong { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+.nav-hud-item strong.nav-hud-primary { color: #1D56BC; }
+.nav-hud-k { font-weight: 700; letter-spacing: 0.02em; }
+.btn, .nav-btn, .nav-side-btn, .quick-btn, .sign-btn, .more-btn, .course-exit, .course-stop { border-radius: 14px; }
+.nav-input, .search-input { border-radius: 14px; }
+.toggle-chip, .chip, .sign-dist, .stat-pill, .trial-pill, .nav-dest-chip { border-radius: 999px; }
+.btn, .nav-btn, .nav-side-btn, .quick-btn, .sign-btn, .more-btn, .course-exit, .course-stop, .chip, .toggle-chip { transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease; }
+.btn:active, .nav-btn:active, .nav-side-btn:active, .quick-btn:active, .sign-btn:active, .more-btn:active, .chip:active, .toggle-chip:active { transform: scale(0.985); }
+.btn.primary, .quick-btn.primary, .nav-btn.primary.is-cta, .nav-side-btn.primary.is-cta {
+  background: linear-gradient(135deg, #2563EB 0%, #1D56BC 100%);
+  border-color: #1D56BC;
+  color: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 10px 20px -12px rgba(29, 86, 188, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+@media (hover: hover) {
+  .btn:hover, .nav-btn:hover, .chip:hover, .toggle-chip:hover, .quick-btn:hover,
+  .course-card:hover, .festival-card:hover, .rider-card:hover, .theme-card:hover, .tab-btn:hover { border-color: var(--line-strong); }
+  .tab-btn:not([aria-selected="true"]):hover { background: var(--sky-tint); color: var(--ink); }
+  .is-stop:hover, .is-running:hover, .drive-end:hover, .btn.warn:hover, .btn.active-sim:hover, .nav-btn.active:hover, .nav-btn.is-stop:hover { filter: brightness(1.08); }
+}
+
+/* 3) 현재 안내 표지판 — 프리미엄 블루 그라데이션 + 은은한 광택 · 슬림 미니 필 '미리보기' */
+.sign-outer {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 6px;
+  border-radius: 24px;
+  background: linear-gradient(156deg, #2F73EC 0%, #1D56BC 46%, #0F3D82 100%);
+  box-shadow: 0 1px 2px rgba(15, 61, 130, 0.18), 0 20px 44px -22px rgba(15, 61, 130, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.sign-outer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 38%);
+}
+.sign-inner {
+  position: relative;
+  z-index: 1;
+  border-color: rgba(234, 242, 255, 0.5);
+  box-shadow: inset 0 0 0 4px rgba(234, 242, 255, 0.06), 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.sign-head { align-items: flex-start; }
+.sign-dist {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  color: #FFFFFF;
+}
+.sign-actions { gap: 8px; }
+.sign-btn { box-shadow: 0 1px 2px rgba(8, 22, 50, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+.sign-btn.ghost { box-shadow: none; }
+
+/* 4) 라이더·전문가 — 딥 슬레이트/네이비 하이콘트라스트 콕핏(블루-앰버 포인트) · 치수 변화 0px */
+body[data-mode="pro"] {
+  --paper: #070D18;
+  --paper-glow: #0F2140;
+  --card: #0D1729;
+  --card-soft: #15243C;
+  --ink: #F8FAFC;
+  --ink-muted: #A9BCD6;
+  --line: #1E3049;
+  --line-strong: #38527C;
+  --espresso: #1B4FD8;
+  --espresso-deep: #0B2A6B;
+  --forest: #2563EB;
+  --forest-ink: #7DD3FC;
+  --forest-tint: rgba(56, 189, 248, 0.12);
+  --blue: #38BDF8;
+  --blue-strong: #60A5FA;
+  --sky: #38BDF8;
+  --sky-tint: rgba(56, 189, 248, 0.14);
+  --gold: #F59E0B;
+  --gold-ink: #FBBF24;
+  --gold-line: rgba(245, 158, 11, 0.45);
+  --gold-tint: rgba(245, 158, 11, 0.12);
+  --ice-ink: #7DD3FC;
+  --ice-deep: #BAE6FD;
+  --ice-line: rgba(125, 211, 252, 0.35);
+  --ice-tint: rgba(56, 189, 248, 0.1);
+  --hairline: rgba(148, 197, 255, 0.14);
+  --glass-bg: rgba(10, 19, 35, 0.82);
+  --glass-border: rgba(148, 197, 255, 0.16);
+  --shadow-lift: 0 1px 2px rgba(0, 0, 0, 0.45), 0 14px 32px -14px rgba(2, 8, 20, 0.9);
+  --sign-bg: #1D56BC;
+  --sign-bg-deep: #0A2B63;
+  background:
+    radial-gradient(900px 420px at 50% -140px, #132C57 0%, transparent 70%),
+    linear-gradient(180deg, #0B172B 0%, #070D18 380px), #070D18;
+  color: var(--ink);
+}
+body[data-mode="pro"] .topbar {
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 12px 28px -14px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(148, 197, 255, 0.08);
+}
+body[data-mode="pro"] .brand-text h1 { color: #FFFFFF; }
+body[data-mode="pro"] .brand-text p { color: #9FB6D4; }
+body[data-mode="pro"] .brand-mark {
+  background: linear-gradient(135deg, #2563EB 0%, #38BDF8 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.4), 0 8px 18px -8px rgba(56, 189, 248, 0.65);
+}
+body[data-mode="pro"] .mode-switch { background: rgba(8, 15, 29, 0.72); border-color: rgba(148, 197, 255, 0.16); }
+body[data-mode="pro"] .mode-tab { color: #9FB6D4; }
+body[data-mode="pro"] .mode-tab[aria-selected="true"] {
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  color: #FFFFFF;
+  box-shadow: 0 6px 14px -6px rgba(37, 99, 235, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+body[data-mode="pro"] .stat-pill { background: rgba(15, 29, 51, 0.9); border-color: rgba(148, 197, 255, 0.18); color: #C7D8F0; }
+body[data-mode="pro"] .stat-pill.gold { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.4); color: #FBBF24; }
+body[data-mode="pro"] .trial-pill { background: rgba(56, 189, 248, 0.14); border-color: rgba(125, 211, 252, 0.3); color: #7DD3FC; }
+body[data-mode="pro"] .hero-title { color: #F8FAFC; }
+body[data-mode="pro"] .hero-lead { color: #7DD3FC; }
+body[data-mode="pro"] .hero-sub { color: #A9BCD6; }
+body[data-mode="pro"] .first-visit-tip {
+  background: linear-gradient(90deg, rgba(37, 99, 235, 0.22) 0%, rgba(13, 23, 41, 0.9) 82%);
+  border-color: rgba(125, 211, 252, 0.25);
+  color: #B8CCE6;
+  box-shadow: none;
+}
+body[data-mode="pro"] .first-visit-tip .fvt-text strong { color: #FFFFFF; }
+body[data-mode="pro"] .fvt-demo { background: rgba(56, 189, 248, 0.16); border-color: rgba(125, 211, 252, 0.4); color: #7DD3FC; }
+body[data-mode="pro"] .fvt-arrow { color: #7DD3FC; }
+body[data-mode="pro"] .bottom-tabs {
+  background: rgba(9, 17, 31, 0.84);
+  border-top-color: rgba(148, 197, 255, 0.14);
+  box-shadow: 0 -1px 0 rgba(148, 197, 255, 0.06), 0 -16px 40px -20px rgba(0, 0, 0, 0.9);
+}
+body[data-mode="pro"] .tab-btn { color: #93A9C7; }
+body[data-mode="pro"] .tab-btn[aria-selected="true"] {
+  background: linear-gradient(180deg, rgba(37, 99, 235, 0.34) 0%, rgba(29, 78, 216, 0.22) 100%);
+  color: #8FD3FF;
+  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.28), 0 4px 12px -6px rgba(56, 189, 248, 0.5);
+}
+body[data-mode="pro"] .controls, body[data-mode="pro"] .nav-card, body[data-mode="pro"] .panel,
+body[data-mode="pro"] .public-section, body[data-mode="pro"] .map-card, body[data-mode="pro"] .quiz-card,
+body[data-mode="pro"] .share-card, body[data-mode="pro"] .course-banner, body[data-mode="pro"] .course-card,
+body[data-mode="pro"] .festival-card, body[data-mode="pro"] .rider-card, body[data-mode="pro"] .theme-card,
+body[data-mode="pro"] .pub-card { border-color: var(--hairline); box-shadow: var(--shadow-lift); }
+body[data-mode="pro"] .nav-input, body[data-mode="pro"] .search-input, body[data-mode="pro"] select {
+  background: #0A1628;
+  border-color: #2C4468;
+  color: #F8FAFC;
+}
+body[data-mode="pro"] .nav-input::placeholder, body[data-mode="pro"] .search-input::placeholder { color: #7F97B8; }
+body[data-mode="pro"] .nav-input:focus, body[data-mode="pro"] .search-input:focus {
+  outline-color: #38BDF8;
+  border-color: #38BDF8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+}
+body[data-mode="pro"] .nav-stage, body[data-mode="pro"] .nav-map { background: #0A1729; }
+body[data-mode="pro"] .nav-hud {
+  background: rgba(10, 19, 35, 0.88);
+  border-color: rgba(125, 211, 252, 0.22);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5), 0 22px 48px -20px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(148, 197, 255, 0.08);
+}
+body[data-mode="pro"] .nav-hud-item strong.nav-hud-primary { color: #7DD3FC; }
+body[data-mode="pro"] .nav-progress { background: rgba(125, 211, 252, 0.16); }
+body[data-mode="pro"] .nav-progress-fill { background: linear-gradient(90deg, #38BDF8 0%, #2563EB 100%); }
+body[data-mode="pro"] .nav-notice { background: rgba(56, 189, 248, 0.1); border-color: rgba(125, 211, 252, 0.24); color: #D7E6F8; }
+body[data-mode="pro"] .qg-step { background: #0D1729; border-color: #22385A; color: #A9BCD6; }
+body[data-mode="pro"] .qg-step .qg-num { background: #15243C; border-color: #2C4468; color: #A9BCD6; }
+body[data-mode="pro"] .qg-step.is-active {
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  border-color: #38BDF8;
+  color: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18), 0 10px 22px -12px rgba(37, 99, 235, 0.85);
+}
+body[data-mode="pro"] .qg-step.is-active .qg-num { background: #FFFFFF; border-color: #FFFFFF; color: #1D4ED8; }
+body[data-mode="pro"] .qg-step.is-done { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.36); color: #FBBF24; }
+body[data-mode="pro"] .qg-step.is-done .qg-num { background: #F59E0B; border-color: #F59E0B; color: #1A1206; }
+body[data-mode="pro"] .quick-guide-status { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.36); color: #FBBF24; }
+body[data-mode="pro"] .qg-status-dot { background: #FBBF24; box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.2); }
+body[data-mode="pro"] .qg-sep { color: #3B5376; }
+body[data-mode="pro"] #quickBar .quick-btn, body[data-mode="pro"] #quickBar .quick-btn.primary,
+body[data-mode="pro"] #viewNav > .controls .ctrl-row .btn, body[data-mode="pro"] #viewNav > .controls .ctrl-row .btn.primary {
+  background: #0D1729;
+  border-color: #22385A;
+  color: #D7E6F8;
+}
+body[data-mode="pro"] #quickBar .quick-btn:active { background: #15243C; }
+body[data-mode="pro"] #viewNav > .controls .toggle-chip[aria-pressed="true"] {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(125, 211, 252, 0.36);
+  color: #7DD3FC;
+}
+body[data-mode="pro"] #viewNav > .controls .status-line { color: #A9BCD6; }
+body[data-mode="pro"] .drive-badge {
+  background: linear-gradient(135deg, #1D4ED8 0%, #0E3A8C 100%);
+  border-color: rgba(125, 211, 252, 0.3);
+  color: #F0F9FF;
+  box-shadow: 0 10px 22px -12px rgba(2, 8, 20, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+body[data-mode="pro"] .drive-note { color: #A9BCD6; }
+body[data-mode="pro"] .nav-side-btn.primary, body[data-mode="pro"] .nav-btn.primary {
+  background: #0D1729;
+  border-color: #2C4468;
+  color: #7DD3FC;
+}
+body[data-mode="pro"] .nav-btn.is-alt {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(125, 211, 252, 0.32);
+  color: #7DD3FC;
+}
+body[data-mode="pro"] .nav-side-btn.primary.is-cta, body[data-mode="pro"] .nav-btn.primary.is-cta {
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  border-color: #38BDF8;
+  color: #FFFFFF;
+}
+body[data-mode="pro"] .sign-outer {
+  background: linear-gradient(156deg, #2153D6 0%, #123A9A 48%, #081F4D 100%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 24px 48px -22px rgba(37, 99, 235, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+body[data-mode="pro"] .sign-inner {
+  border-color: rgba(251, 191, 36, 0.4);
+  box-shadow: inset 0 0 0 4px rgba(251, 191, 36, 0.05), 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+body[data-mode="pro"] .sign-region-pill { border-color: rgba(251, 191, 36, 0.65); color: #FDE68A; background: rgba(245, 158, 11, 0.14); }
+body[data-mode="pro"] .sign-dist { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.32); color: #FFFFFF; }
+body[data-mode="pro"] .sign-btn { border-color: rgba(251, 191, 36, 0.45); background: #F8FAFC; color: #0B2A6B; }
+body[data-mode="pro"] .sign-btn.ghost { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; border-color: rgba(255, 255, 255, 0.4); }
+body[data-mode="pro"] .nav-ext-btn, body[data-mode="pro"] .nav-pin-item, body[data-mode="pro"] .item,
+body[data-mode="pro"] .chip, body[data-mode="pro"] .toggle-chip, body[data-mode="pro"] select { border-color: #22385A; }
+body[data-mode="pro"] .item { background: #0D1729; }
+body[data-mode="pro"] .item.selected { border-color: #38BDF8; background: rgba(56, 189, 248, 0.12); }
+body[data-mode="pro"] .chip { background: #0D1729; color: #D7E6F8; }
+body[data-mode="pro"] .chip.region-chip[aria-pressed="true"],
+body[data-mode="pro"] .pub-cat-chip[aria-pressed="true"],
+body[data-mode="pro"] .nav-preset-chip[aria-pressed="true"] { background: #2563EB; border-color: #2563EB; color: #FFFFFF; }
+body[data-mode="pro"] .chip.cat-chip[aria-pressed="true"] { background: #E2E8F0; border-color: #E2E8F0; color: #0B1220; }
+body[data-mode="pro"] .auto-switch { background: #0D1729; border-color: #22385A; color: #D7E6F8; }
+body[data-mode="pro"] .auto-switch[aria-checked="true"] { background: rgba(56, 189, 248, 0.14); border-color: rgba(125, 211, 252, 0.36); }
+body[data-mode="pro"] .ice-card { background: #0B2136; border-color: #1E4B6B; color: #BAE6FD; }
+body[data-mode="pro"] .ice-card .rider-name, body[data-mode="pro"] .ice-card strong { color: #E0F2FE; }
+body[data-mode="pro"] .ice-card .ice-desc, body[data-mode="pro"] .ice-card .ice-source,
+body[data-mode="pro"] .ice-card .rider-meta, body[data-mode="pro"] .ice-card .rider-go { color: #7DD3FC; }
+body[data-mode="pro"] .ice-card .ice-badge { background: #123048; border-color: #1E4B6B; color: #7DD3FC; }
+body[data-mode="pro"] .install-line { background: var(--glass-bg); border-color: var(--glass-border); color: #A9BCD6; }
+body[data-mode="pro"] .install-line-btn { background: #2563EB; color: #FFFFFF; }
+body[data-mode="pro"] .trial-note { background: #0D1729; border-color: var(--hairline); color: #A9BCD6; }
+body[data-mode="pro"] .trial-note strong { color: #7DD3FC; }
+
+/* 5) v6.3 종료 상태 버튼 — 크림슨 고대비(흰 글씨 최소 7.0:1 이상 · 가족·교육/라이더·전문가 공통) */
+.is-stop,
+.is-running,
+.drive-end,
+.btn.warn,
+.btn.active-sim,
+#viewNav > .controls .ctrl-row .btn.warn,
+.nav-btn.active,
+.nav-btn.is-stop,
+.quick-btn.is-running {
+  background: linear-gradient(180deg, #AE1B1B 0%, #991B1B 48%, #7F1414 100%) !important;
+  border-color: #7F1414 !important;
+  color: #FFFFFF !important;
+  font-weight: 800 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.14), 0 10px 20px -10px rgba(153, 27, 27, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root { --glass-bg: rgba(12, 20, 36, 0.8); --glass-border: rgba(148, 197, 255, 0.14); }
+  .topbar { background: var(--glass-bg); border-color: var(--glass-border); }
+  .bottom-tabs { background: rgba(12, 20, 36, 0.82); border-top-color: var(--glass-border); }
+  .nav-hud { background: rgba(14, 23, 38, 0.9); border-color: rgba(148, 197, 255, 0.2); }
+  .tab-btn[aria-selected="true"] { background: linear-gradient(180deg, rgba(37, 99, 235, 0.32) 0%, rgba(29, 78, 216, 0.2) 100%); color: #8FD3FF; }
+}
+
 </style>
 </head>
 <body data-mode="family" data-tab="nav">
@@ -3384,7 +3673,7 @@ body[data-mode="pro"] .tab-btn { min-height: 58px; }
   <div class="drive-bar" id="driveBar" data-driving="false">
       <div class="drive-live" id="driveLive" hidden>
         <span class="drive-badge" id="driveBadge" role="status" aria-live="polite"><span class="drive-pulse" aria-hidden="true"></span><span id="driveBadgeText">주행 중 · 명소 접근 시 자동 재생</span></span>
-        <button type="button" class="drive-end" id="driveEndBtn" hidden>주행 종료</button>
+        <button type="button" class="drive-end is-stop" id="driveEndBtn" hidden>주행 종료</button>
       </div>
       <p class="drive-note" id="driveNote">누르면 자동 재생 권한·위치 추적이 켜지고, 반경 안 명소에 들어올 때 자동으로 해설해요. 화면 꺼짐도 막아줘요.</p>
     </div>
@@ -7195,11 +7484,17 @@ function setDriveUI(on) {
   const end = document.getElementById('driveEndBtn');
   const note = document.getElementById('driveNote');
   const qb = document.getElementById('quickBar');
-  if (btn) btn.hidden = on;
+  if (btn) {
+    btn.hidden = on;
+    if (on) btn.classList.add('is-running'); else btn.classList.remove('is-running');
+  }
   if (qb) qb.setAttribute('data-driving', on ? 'true' : 'false');
   if (note) note.hidden = on;
   if (live) live.hidden = !on;
-  if (end) end.hidden = !on;
+  if (end) {
+    end.hidden = !on;
+    if (on) end.classList.add('is-stop'); else end.classList.remove('is-stop');
+  }
   const bar = document.getElementById('driveBar');
   if (bar) bar.setAttribute('data-driving', on ? 'true' : 'false');
 }
@@ -7588,6 +7883,7 @@ function stopGps() {
   state.watchId = null;
   const b = document.getElementById('gpsBtn');
   b.classList.remove('warn');
+  b.classList.remove('is-stop');
   b.classList.add('primary');
   document.getElementById('gpsBtnLabel').textContent = '내 위치 추적';
 }
@@ -7623,6 +7919,7 @@ function beginGpsWatch() {
   if (b) {
     b.classList.remove('primary');
     b.classList.add('warn');
+    b.classList.add('is-stop');
   }
   const lbl = document.getElementById('gpsBtnLabel');
   if (lbl) lbl.textContent = '위치 추적 중지';
@@ -7650,6 +7947,7 @@ function stopSim() {
   if (state.simTimer) { clearInterval(state.simTimer); state.simTimer = null; }
   clearNarrationQueue();
   document.getElementById('simBtn').classList.remove('active-sim');
+  document.getElementById('simBtn').classList.remove('is-stop');
   document.getElementById('simBtnLabel').textContent = '가상 주행 테스트';
 }
 
@@ -7697,6 +7995,7 @@ function toggleSim() {
   // 탭 제스처 안에서 미리 잠금 해제 → 12초마다 넘어가는 명소도 실제 소리로 자동 재생
   const unlockP = unlockAudio();
   document.getElementById('simBtn').classList.add('active-sim');
+  document.getElementById('simBtn').classList.add('is-stop');
   document.getElementById('simBtnLabel').textContent = '가상 주행 중지';
   runSimStep();
   state.simTimer = setInterval(runSimStep, 12000);
@@ -8740,12 +9039,12 @@ function navUpdateNavButtons() {
   const sb = document.getElementById('navStartBtn');
   if (sb) {
     sb.textContent = navState.active ? '안내 종료' : '안내 시작';
-    sb.className = 'nav-btn ' + (navState.active ? 'active' : 'primary');
+    sb.className = 'nav-btn ' + (navState.active ? 'is-stop' : 'primary');
   }
   const mb = document.getElementById('navSimBtn');
   if (mb) {
     mb.textContent = navState.simulating ? '모의 주행 중지' : '모의 주행';
-    mb.className = 'nav-btn' + (navState.simulating ? ' active' : '');
+    mb.className = 'nav-btn' + (navState.simulating ? ' is-stop' : '');
   }
   const fb = document.getElementById('navFollowBtn');
   if (fb) fb.setAttribute('aria-pressed', String(!!navState.follow));

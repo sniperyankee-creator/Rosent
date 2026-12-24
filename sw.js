@@ -10,8 +10,10 @@
      정적 쉘 파일 목록은 v6와 동일(index.html 갱신분을 즉시 내려받도록 캐시 이름만 상향).
    - v8: v6.2 자동 재생·토글 개선(모든 진입점 오디오 언락 + 메인 <audio> 프라임 · 차단 시 원탭 복구 칩 ·
      role="switch" 슬라이딩 자동 음성 토글) 반영, 정적 쉘 파일 목록은 v7과 동일(캐시 이름만 상향).
+   - v9: v6.3 프리미엄 모빌리티 폴리시(모드 전환 0px 고정 · 종료 버튼 크림슨 고대비 · 글래스 헤더/하단 탭 ·
+     슬림 미니 필 '미리보기' · 라이더·전문가 딥 네이비 콕핏) 반영, 정적 쉘 파일 목록은 v8과 동일(캐시 이름만 상향).
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v8';
+const CACHE = 'rocent-pwa-v9';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',
