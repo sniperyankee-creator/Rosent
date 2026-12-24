@@ -1,6 +1,6 @@
 # 로슨트 — 길위의 도슨트 (독립 웹앱 · PWA)
 
-주행 중 지나치는 전국 **2,354곳** 명소의 이야기를 차 안에서 들려주는 길 위의 도슨트입니다.
+주행 중 지나치는 전국 **2,354곳** 명소의 이야기를 차 안에서 들려주는 길 위의 도슨트입니다. 히어로 카피는 **"차 안에서 듣는 우리 국토 선생님"**(2026-12-24 카피 수정).
 피클 미니앱 스토어(외부 네트워크 차단)의 반려 이후, **인터넷이 열린 일반 웹(PWA)**으로 옮겨
 한국관광공사 오디(Odii) 공식 성우 녹음 실시간 스트리밍까지 모두 살린 완성본입니다.
 
@@ -123,7 +123,7 @@ npx vercel --prod        # Framework Preset: Other, Output Directory: . (현재 
 `web/rocent-pwa-test/` 에 테스트 전용 하네스가 있습니다 (앱 폴더 밖, 배포 불필요).
 
 ```bash
-python3 web/rocent-pwa-test/run.py              # QuickJS/DOM 시나리오 320개 (기존 266 + S26 하단 5탭·공공 블루 팔레트·Pretendard·공공데이터 통합 탐색·TTS·내비 회랑)
+python3 web/rocent-pwa-test/run.py              # QuickJS/DOM 시나리오 321개 (기존 266 + S26 하단 5탭·공공 블루 팔레트·Pretendard·공공데이터 통합 탐색·TTS·내비 회랑)
 python3 web/rocent-pwa-test/test_http_and_sw.py # 로컬 HTTP·오디 CDN 표본·manifest/아이콘·sw.js 동작 238개 (public-places.js·웹폰트 CDN 통과 포함)
 python3 web/rocent-pwa-test/make_icons.py       # 블루 나침반 아이콘·파비콘·OG 이미지 재생성 (Pillow)
 ```

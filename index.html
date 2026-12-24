@@ -35,7 +35,7 @@
 <meta property="og:image:alt" content="청량한 블루 나침반과 민트빛 음파 도안의 로슨트 — 길위의 도슨트">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="로슨트 — 길위의 도슨트">
-<meta name="twitter:description" content="전국 2,354곳 명소를 지날 때마다 들려주는 차 안의 역사 도슨트. 오디 성우 해설 1,101곳 스트리밍과 구어체 도슨트 TTS, 한 줄 퀴즈.">
+<meta name="twitter:description" content="전국 2,354곳 명소를 지날 때마다 들려주는 차 안의 국토 도슨트. 오디 성우 해설 1,101곳 스트리밍과 구어체 도슨트 TTS, 한 줄 퀴즈.">
 <meta name="twitter:image" content="https://sniperyankee-creator.github.io/Rosent/icons/og-image.png">
 <style>
 /*
@@ -2946,8 +2946,8 @@ body[data-mode="pro"] .tab-btn { min-height: 58px; }
   <!-- ── 탭 1 · 내비 ───────────────────────────────────────────── -->
   <div class="tab-view" id="viewNav" data-view="nav" role="tabpanel" aria-label="내비">
   <section class="hero-copy" aria-label="로슨트 소개">
-      <h2 class="hero-title" id="heroTitle">이번 주말 드라이브, 차 안에서 듣는 우리 역사 선생님</h2>
-      <p class="hero-lead" id="heroLead">이동하면서 역사 공부까지, 지나치는 곳마다 들려줘요</p>
+      <h2 class="hero-title" id="heroTitle">이번 주말 드라이브, 차 안에서 듣는 우리 국토 선생님</h2>
+      <p class="hero-lead" id="heroLead">이동하면서 국토 공부까지, 지나치는 곳마다 들려줘요</p>
       <p class="hero-sub" id="heroSub">차 안에서 편하게 듣고 퀴즈로 익히는 전국 2,354곳 길 위의 도슨트</p>
     </section>
 
@@ -4406,7 +4406,7 @@ const QUIZ_BANK = {
   ganjeolgot: { q: '울산 간절곶은 새해에 무엇을 가장 먼저 맞이하는 곳일까요?', options: ['일출', '월출', '눈꽃', '봄꽃'], answer: '일출', why: '한반도에서 새해 첫 해를 가장 먼저 맞이하는 곳으로 알려져 있어요.' }
 };
 
-const SHARE_TEXT = '이번 주말 드라이브 때 이거 켜고 가자! 지나치는 곳마다 우리 역사 들려주고 퀴즈도 있어서 아이랑 이동하면서 역사 공부하기 딱 좋대 😊 — 로슨트 (길위의 도슨트)';
+const SHARE_TEXT = '이번 주말 드라이브 때 이거 켜고 가자! 지나치는 곳마다 우리 국토 들려주고 퀴즈도 있어서 아이랑 이동하면서 국토 공부하기 딱 좋대 😊 — 로슨트 (길위의 도슨트)';
 
 const ODII_RAW = Array.isArray(window.ODII_PLACES) ? window.ODII_PLACES : [];
 
@@ -6102,8 +6102,8 @@ function applyHeroCopy() {
   const fam = state.mode !== 'pro';
   const total = fmtNum(ALL_PLACES.length);
   if (fam) {
-    document.getElementById('heroTitle').textContent = '이번 주말 드라이브, 차 안에서 듣는 우리 역사 선생님';
-    document.getElementById('heroLead').textContent = '이동하면서 역사 공부까지, 지나치는 곳마다 들려줘요';
+    document.getElementById('heroTitle').textContent = '이번 주말 드라이브, 차 안에서 듣는 우리 국토 선생님';
+    document.getElementById('heroLead').textContent = '이동하면서 국토 공부까지, 지나치는 곳마다 들려줘요';
     document.getElementById('heroSub').textContent = '차 안에서 편하게 듣고 퀴즈로 익히는 전국 ' + total + '곳 길 위의 도슨트';
   } else {
     const riders = fmtNum(countCat('라이더 성지'));
