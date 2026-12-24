@@ -6869,6 +6869,8 @@ function initNav() {
   navRenderPresetState();
   initFirstVisitTip();
   navUpdateGuide();
+  // v7.0: 지도가 첫 화면의 중심 — 경로 탐색 전에도 전국 지도 타일을 바로 띄운다
+  if (navHasLeaflet()) navEnsureMap(); else navLoadLeafletFallback();
   // 이미 위치 권한이 허용된 사용자는 출발지를 내 위치(GPS)로 미리 채워 둔다
   try {
     if (navigator.permissions && typeof navigator.permissions.query === 'function') {
