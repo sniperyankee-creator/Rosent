@@ -30,8 +30,12 @@
    - v17: v8.6 주유소·LPG·고급휘발유 실시간 유가 지도 레이어(오피넷 Cloudflare Worker 프록시 · 설정 슬롯 OPINET_PROXY_URL + window.ROCENT_FUEL_ENDPOINT 오버라이드 ·
      ⌖→날씨 아래 #mapFuelBtn 토글(기본 OFF)·드로어 동기 · 유종 필터 칩(전체·고급휘발유·휘발유·경유·LPG) · 뉴트럴 가격 핀/LPG 구분 색/고급휘발유 네이비·골드 림 + '고급' 배지 ·
      #fuelCard 가격표·출처·길찾기 링크 · 미연결 시 정직한 안내 카드) 반영(정적 셸 파일 목록은 v16과 동일, 캐시 이름만 상향)
+   - v18: v8.7 줌 연동 촘촘 날씨(Progressive Density — z7~8 기존 12개 권역 유지 · z9~11 뷰포트 안 기초 시·군·구 229곳 중 인구순 최대 24곳 이름+기온 알약 ·
+     z12+ 지도 중심·행정구역·화제 명소·3×3 읍·면·동 격자 정밀 포인트 · Open-Meteo 좌표별 10분 캐시(rocent_weather_points_v1)·moveend/zoomend 250ms 디바운스 ·
+     z9+ 지도 탭·⌖ 위치 → #weatherCard 동네 날씨(Nominatim 역지오코딩, 실패 시 좌표+가까운 행정구역명만 정직 표기) · 실패는 조용히 생략) 반영
+     (정적 셸 파일 목록은 v17과 동일, 캐시 이름만 상향)
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v17';
+const CACHE = 'rocent-pwa-v18';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',

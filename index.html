@@ -750,6 +750,19 @@ body[data-tab="nav"] .wrap { padding-bottom: 0; }
 .wx-flag-warn { color: var(--wx-warn); border-color: var(--wx-warn); background: var(--wx-warn-bg); }
 .wx-card-src { margin: 8px 0 0; font-size: 10.5px; line-height: 1.45; color: var(--ink-muted); }
 .wx-card-time { font-variant-numeric: tabular-nums; }
+/* ---------- v8.7 줌 연동 촘촘 날씨 — z9~11 시·군·구 알약 + z12+ 동네 정밀 포인트 + 탭 위치 카드 ----------
+   z7~8 기존 12개 권역(52×22) · z9~11 뷰포트 안 기초 시·군·구(최대 24곳) 이름+기온 알약 · z12+ 중심·명소·3×3 격자
+   .wx-n = 시·군·구·명소 짧은 이름(최대 4자 내외, 넘치면 말줄임) · .wx-card-place = 역지오코딩/좌표 정직 표기 줄 */
+.wx-pill .wx-n {
+  max-width: 4.1em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 10.5px; font-weight: 650; letter-spacing: -0.03em; color: inherit; opacity: 0.86;
+}
+.wx-marker-district .wx-pill, .wx-marker-local .wx-pill { padding: 0 7px 0 5px; gap: 3px; }
+.wx-marker-center .wx-pill { border-color: var(--accent-soft); }
+.wx-card-place {
+  margin: 4px 0 0; font-size: 10.5px; line-height: 1.4; color: var(--ink-muted);
+  word-break: keep-all; overflow-wrap: anywhere;
+}
 /* ---------- v8.6 주유소·LPG·고급휘발유 실시간 유가 레이어 — 미니멀 가격 핀 · 유종 필터 · 토글/카드 ----------
    ⌖(#mapLocateBtn) → 날씨(#mapWeatherBtn, top 60) 아래 40px 원형 #mapFuelBtn(top 108, 기본 OFF) · 드로어 #navFuelToggle 동기
    일반 = 뉴트럴 가격 핀(예: 1,650) · LPG = 구분 색(청록) · 고급휘발유 판매처 = 다크 네이비/골드 림 + '고급' 배지 */
@@ -7378,6 +7391,8 @@ function locateUser(opts) {
         const m = (navHasLeaflet() ? navEnsureMap() : null);
         if (m && typeof m.setView === 'function') { try { m.setView([lat, lng], o.zoom || 12); } catch (e) {} }
       }
+      /* v8.7 ⌖ 이동 — 그 자리의 동네 날씨 카드(날씨 레이어 ON 일 때) */
+      if (typeof weatherOnLocate === 'function') { try { weatherOnLocate(lat, lng, o); } catch (e) {} }
       updateCompanionRadar();
       renderLiveTicker();
       setStatus('live', '내 위치 표시 중 · ' + Number(lat).toFixed(4) + ', ' + Number(lng).toFixed(4));
@@ -8224,7 +8239,16 @@ const mapWeather = {
   offsets: {},       // id -> { dx, dy } | null(겹침으로 숨김)
   cardId: null,      // 열린 상세 카드의 권역 id
   bound: false,      // 지도 zoomend/moveend 연결 여부
-  relayoutTimer: 0
+  relayoutTimer: 0,
+  /* v8.7 줌 연동 촘촘 날씨 — z9~11 시·군·구 · z12+ 동네 정밀 포인트 */
+  tier: 'region',    // 'region' | 'district' | 'local'
+  points: {},        // 좌표 키('lat3,lng3') -> { at, w } (10분 캐시)
+  geo: {},           // 역지오코딩 캐시 키(약 1km) -> { at, name, ok }
+  items: [],         // 현재 단계에서 고른 표시 항목(시·군·구 / 중심·명소·격자)
+  tapped: {},        // 탭·GPS 지점 카드 항목 id -> item
+  loadingPoints: false,
+  pointQueue: [],    // 좌표 날씨 요청 중 쌓인 항목
+  openAfterPoints: null
 };
 function weatherURL() {
   const lat = WEATHER_REGIONS.map(function (r) { return r.lat.toFixed(4); }).join(',');
@@ -8356,20 +8380,34 @@ function weatherPillHtml(r, info, off, active) {
     '<button type="button" class="wx-pill wx-kind-' + info.kind + tone + (warn ? ' wx-warn' : '') + (active ? ' is-active' : '') + '"' +
     ' data-wx="' + r.id + '" style="--wx-dx:' + dx + 'px;--wx-dy:' + dy + 'px"' +
     ' aria-label="' + escapeHtml(tip) + '">' +
-    weatherIconSvg(info.kind) + '<span class="wx-t">' + weatherTempText(info.rawTemp) + '</span>' +
+    weatherIconSvg(info.kind) + (r.short ? '<span class="wx-n">' + escapeHtml(r.short) + '</span>' : '') +
+    '<span class="wx-t">' + weatherTempText(info.rawTemp) + '</span>' +
     (warn ? '<i class="wx-warn-dot" aria-hidden="true"></i>' : '') +
     '</button></span>';
 }
-/* 겹침 회피 — 컨테이너 픽셀 좌표(pts)에 52×22 알약을 우선순위대로 배치. 겹치면 가장 가까운 빈 자리로 비켜 놓고,
-   화면 밖 권역이나 빈 자리가 없으면 null(숨김). 순수 함수라 지도 없이도 테스트한다. */
-function layoutWeatherPills(pts, boxW, boxH) {
-  const W = WEATHER_PILL_W, H = WEATHER_PILL_H, PAD = 2, EDGE = 1;
-  const cand = [[0, 0], [0, -24], [0, 24], [-54, 0], [54, 0], [-54, -24], [54, -24], [-54, 24], [54, 24],
-    [0, -48], [0, 48], [-54, -48], [54, -48], [-54, 48], [54, 48], [-108, 0], [108, 0], [-108, -24], [108, -24], [-108, 24], [108, 24]];
+/* 겹침 회피 — 컨테이너 픽셀 좌표(pts)에 알약을 우선순위대로 배치. 겹치면 가장 가까운 빈 자리로 비켜 놓고,
+   화면 밖 항목이나 빈 자리가 없으면 null(숨김). 순수 함수라 지도 없이도 테스트한다.
+   opts: { w, h, order } — 생략하면 기존 12개 권역(52×22 · WEATHER_LAYOUT_ORDER) 그대로(v8.5 호환) */
+function layoutWeatherPills(pts, boxW, boxH, opts) {
+  const o = opts || {};
+  const W = (o.w != null) ? Number(o.w) : WEATHER_PILL_W, H = (o.h != null) ? Number(o.h) : WEATHER_PILL_H, PAD = 2, EDGE = 1;
+  const order = (Array.isArray(o.order) && o.order.length) ? o.order : WEATHER_LAYOUT_ORDER;
+  const step = W + 2;
+  const cand = [[0, 0], [0, -24], [0, 24], [-step, 0], [step, 0], [-step, -24], [step, -24], [-step, 24], [step, 24],
+    [0, -48], [0, 48], [-step, -48], [step, -48], [-step, 48], [step, 48], [-step * 2, 0], [step * 2, 0], [-step * 2, -24], [step * 2, -24], [-step * 2, 24], [step * 2, 24]];
+  if (o.w != null) {
+    /* v8.7 밀집 시·군·구·동네 격자용 추가 자리(기본 권역 배치 결과는 그대로 유지) */
+    [0, -72, 72, -96, 96, -120, 120].forEach(function (dy) { cand.push([0, dy]); });
+    [-1, 1].forEach(function (sx) {
+      [-72, -48, 48, 72].forEach(function (dy) { cand.push([sx * step, dy]); });
+      [-48, 48].forEach(function (dy) { cand.push([sx * step * 2, dy]); });
+    });
+    cand.push([-step * 3, 0], [step * 3, 0]);
+  }
   const placed = [];
   const out = {};
   const P = pts || {};
-  WEATHER_LAYOUT_ORDER.forEach(function (id) {
+  order.forEach(function (id) {
     out[id] = null;
     const p = P[id];
     if (!p || !isFinite(p.x) || !isFinite(p.y)) return;
@@ -8405,6 +8443,7 @@ function weatherCardHtml(r, w) {
   const time = weatherFmtTime(w.time);
   return '<div class="wx-card-head"><span class="wx-card-name">' + escapeHtml(r.name) + '</span>' +
     '<span class="wx-card-temp">' + weatherTempText(info.rawTemp) + '</span></div>' +
+    (r.placeNote ? '<p class="wx-card-place">' + escapeHtml(r.placeNote) + '</p>' : '') +
     '<div class="wx-card-cond">' + weatherIconSvg(info.kind) + '<span>' + escapeHtml(info.text) + '</span></div>' +
     '<dl class="wx-card-stats">' +
     '<div><dt>강수</dt><dd>' + info.prec.toFixed(1) + ' mm</dd></div>' +
@@ -8429,14 +8468,14 @@ function weatherMarkActive() {
   });
 }
 function weatherOpenCard(id) {
-  const r = WEATHER_REGIONS.filter(function (x) { return x.id === id; })[0];
-  const w = r ? mapWeather.current[id] : null;
+  const f = (typeof weatherFindItem === 'function') ? weatherFindItem(id) : null;
   const card = document.getElementById('weatherCard');
   const body = document.getElementById('weatherCardBody');
-  if (!r || !w || !card || !body) return;
+  if (!f || !card || !body) return;
   if (typeof fuelCloseCard === 'function') fuelCloseCard();
-  body.innerHTML = weatherCardHtml(r, w);
+  body.innerHTML = weatherCardHtml(f.item, f.w);
   card.hidden = false;
+  if (typeof card.setAttribute === 'function') { try { card.setAttribute('data-wx-tier', String(f.kind || 'region')); } catch (e) {} }
   mapWeather.cardId = id;
   weatherMarkActive();
 }
@@ -8509,24 +8548,38 @@ function weatherBindMap() {
   try {
     map.on('zoomend', weatherOnMapMove);
     map.on('moveend', weatherOnMapMove);
+    map.on('click', weatherOnMapClick);
   } catch (e) {}
 }
 function weatherOnMapMove() {
+  /* v8.7: moveend/zoomend 250ms 디바운스 — 줌·이동 중 불필요한 배치/호출 방지 */
   if (mapWeather.relayoutTimer) { try { clearTimeout(mapWeather.relayoutTimer); } catch (e) {} }
-  mapWeather.relayoutTimer = setTimeout(function () { mapWeather.relayoutTimer = 0; weatherRelayout(); }, 80);
+  mapWeather.relayoutTimer = setTimeout(function () { mapWeather.relayoutTimer = 0; weatherRelayout(); }, (typeof WEATHER_DEBOUNCE_MS === 'number') ? WEATHER_DEBOUNCE_MS : 250);
 }
 function weatherRelayout() {
-  if (!mapWeather.on || !weatherHasData()) return;
+  if (!mapWeather.on) return;
   const map = weatherMap();
   if (!map) return;
+  const z = (typeof weatherZoom === 'function') ? weatherZoom(map) : null;
+  const tier = (typeof weatherTierFor === 'function') ? weatherTierFor(z) : 'region';
+  mapWeather.tier = tier;
+  if (tier !== 'region') { weatherRenderTier(map, tier, true); return; }
+  if (!weatherHasData()) { weatherRefresh(); return; }
   weatherClearMarkers(map);
   if (!weatherLayout(map)) return;
   weatherRenderMarkers(map);
+  if (mapWeather.cardId) weatherOpenCard(mapWeather.cardId);
+  if (mapWeather.at && (Date.now() - mapWeather.at) >= WEATHER_TTL_MS) weatherRefresh();
 }
 function weatherRender() {
   const map = weatherMap();
-  if (!map || !weatherHasData()) return;
+  if (!map) return;
   weatherBindMap();
+  const z = (typeof weatherZoom === 'function') ? weatherZoom(map) : null;
+  const tier = (typeof weatherTierFor === 'function') ? weatherTierFor(z) : 'region';
+  mapWeather.tier = tier;
+  if (tier !== 'region') { weatherRenderTier(map, tier, true); return; }
+  if (!weatherHasData()) return;
   weatherClearMarkers(map);
   if (!weatherLayout(map)) return;
   weatherRenderMarkers(map);
@@ -8554,6 +8607,9 @@ function initWeatherLayer() {
   } catch (e) {}
   const c = weatherReadCache();
   if (c && c.at && (Date.now() - Number(c.at)) < WEATHER_TTL_MS) { mapWeather.at = Number(c.at); mapWeather.current = c.current || {}; }
+  /* v8.7: 좌표별 포인트 캐시(10분) · 역지오코딩 캐시 복원 */
+  if (typeof weatherReadPointsCache === 'function') weatherReadPointsCache();
+  if (typeof weatherReadGeoCache === 'function') weatherReadGeoCache();
   weatherSyncUI();
   if (mapWeather.on) { weatherBindMap(); weatherRefresh(); }
   try {
@@ -8562,13 +8618,533 @@ function initWeatherLayer() {
   } catch (e) {}
 }
 
+/* ===== v8.7 줌 연동 촘촘 날씨 — Progressive Density (z9~11 시·군·구 229곳 → z12+ 동네 정밀 포인트) =====
+   · z7~8  : 기존 대표 12개 권역(WEATHER_REGIONS · 52×22 알약) 그대로
+   · z9~11 : window.CIVIC_PLACES 기초 시·군·구(227 + 행정시 2 = 229곳) 중 현재 지도 뷰포트(bounds) 안만 골라
+             인구 많은 순 최대 24곳(WEATHER_DISTRICT_CAP) · 이름+기온 알약 · 겹침 회피 layoutWeatherPills 재활용
+   · z12+  : 지도 중심(GPS 가 가까우면 현재 위치) + 뷰포트 안 행정구역·화제 명소 + 3×3 읍·면·동 격자(최대 16곳)
+   · Open-Meteo 는 좌표(소수 3자리)별 10분 캐시 — 같은 좌표 재호출 0회 · localStorage rocent_weather_points_v1
+   · moveend/zoomend 250ms 디바운스 · 실패·오프라인·레이트 리밋은 조용히 생략(팝업·가짜 숫자 0)
+   · z9+ 지도 아무 곳이나 탭하거나 ⌖(현재 위치) 로 이동하면 그 지점 날씨를 #weatherCard 에 표시
+     · 위치 이름은 OpenStreetMap Nominatim 역지오코딩(10분 캐시) — 실패하면 좌표 + 가까운 행정구역명만 정직하게 표기(추측 0) */
+const WEATHER_DISTRICT_MIN_ZOOM = 9;
+const WEATHER_LOCAL_MIN_ZOOM = 12;
+const WEATHER_DISTRICT_CAP = 24;
+const WEATHER_LOCAL_CAP = 16;
+const WEATHER_LOCAL_NAMED_CAP = 5;
+const WEATHER_LOCAL_GRID = 3;
+const WEATHER_LOCAL_GRID_DUP_M = 800;
+const WEATHER_DEBOUNCE_MS = 250;
+const WEATHER_TIER_PILL_W = 100;
+const WEATHER_POINTS_KEY = 'rocent_weather_points_v1';
+const WEATHER_GEO_KEY = 'rocent_weather_geo_v1';
+const WEATHER_NOMINATIM_URL = 'https://nominatim.openstreetmap.org/reverse';
+const WEATHER_CITY_KINDS = ['basic', 'admin_city'];
+const WEATHER_CITY_LIST = (typeof CIVIC_PLACES !== 'undefined' ? CIVIC_PLACES : []).filter(function (c) {
+  return WEATHER_CITY_KINDS.indexOf(c.kind) !== -1;
+});
+const WEATHER_CIVIC_NAMED = (typeof CIVIC_PLACES !== 'undefined' ? CIVIC_PLACES : []).filter(function (c) {
+  return c.kind === 'basic' || c.kind === 'admin_city' || c.kind === 'metro' || c.kind === 'national_landmark';
+});
+const WEATHER_CIVIC_NEAR = (typeof CIVIC_PLACES !== 'undefined' ? CIVIC_PLACES : []).filter(function (c) {
+  return c.kind === 'basic' || c.kind === 'admin_city' || c.kind === 'metro';
+});
+const WEATHER_METRO_SHORT = {
+  '서울특별시': '서울', '부산광역시': '부산', '대구광역시': '대구', '인천광역시': '인천', '광주광역시': '광주',
+  '대전광역시': '대전', '울산광역시': '울산', '세종특별자치시': '세종', '경기도': '경기', '강원특별자치도': '강원',
+  '충청북도': '충북', '충청남도': '충남', '전북특별자치도': '전북', '전라남도': '전남', '경상북도': '경북',
+  '경상남도': '경남', '제주특별자치도': '제주'
+};
+function weatherZoom(map) {
+  try {
+    if (map && typeof map.getZoom === 'function') { const z = Number(map.getZoom()); return isFinite(z) ? z : null; }
+  } catch (e) {}
+  return null;
+}
+/* 줌 레벨 → 표시 단계: z7~8 region(12권역) · z9~11 district(시·군·구) · z12+ local(동네 정밀) */
+function weatherTierFor(z) {
+  if (z == null || !isFinite(Number(z))) return 'region';
+  const n = Number(z);
+  if (n >= WEATHER_LOCAL_MIN_ZOOM) return 'local';
+  if (n >= WEATHER_DISTRICT_MIN_ZOOM) return 'district';
+  return 'region';
+}
+function weatherViewBounds(map) {
+  try {
+    if (map && typeof map.getBounds === 'function') {
+      const b = map.getBounds();
+      if (b) {
+        let s, w, n, e;
+        if (typeof b.getSouth === 'function') { s = Number(b.getSouth()); w = Number(b.getWest()); n = Number(b.getNorth()); e = Number(b.getEast()); }
+        else if (b._southWest && b._northEast) { s = Number(b._southWest.lat); w = Number(b._southWest.lng); n = Number(b._northEast.lat); e = Number(b._northEast.lng); }
+        else if (isFinite(b.south) && isFinite(b.north)) { s = Number(b.south); w = Number(b.west); n = Number(b.north); e = Number(b.east); }
+        if (isFinite(s) && isFinite(w) && isFinite(n) && isFinite(e) && n > s && e > w) return { south: s, north: n, west: w, east: e, ok: true };
+      }
+    }
+  } catch (err) {}
+  return { ok: false };
+}
+function weatherViewCenter(map, b) {
+  try {
+    if (map && typeof map.getCenter === 'function') {
+      const c = map.getCenter();
+      if (c && isFinite(Number(c.lat)) && isFinite(Number(c.lng))) return { lat: Number(c.lat), lng: Number(c.lng) };
+    }
+  } catch (e) {}
+  if (b && b.ok) return { lat: (b.south + b.north) / 2, lng: (b.west + b.east) / 2 };
+  return null;
+}
+function weatherShortLabel(s) {
+  s = String(s || '').trim();
+  if (s.length > 2 && /[시군구]$/.test(s)) s = s.slice(0, -1);
+  return s;
+}
+/* 기초 시·군·구 알약용 짧은 이름: '청주시'→'청주' · '중구'는 그대로(2자) · '해운대구'→'해운대' */
+function weatherCivicShort(c) {
+  if (!c) return '';
+  if (c.kind === 'metro') {
+    const full = String(c.name || '').replace(/청$/, '');
+    return WEATHER_METRO_SHORT[full] || weatherShortLabel(full);
+  }
+  if (c.kind === 'basic' || c.kind === 'admin_city') return weatherShortLabel(c.shortName || String(c.name || '').replace(/청$/, ''));
+  return String(c.shortName || c.name || '');
+}
+/* 카드·안내용 행정구역 이름: '충청북도 청주시' · '대전광역시 서구' · '세종특별자치시' */
+function weatherCivicFull(c) {
+  if (!c) return '';
+  if (c.kind === 'metro') return String(c.name || '').replace(/청$/, '');
+  if (c.kind === 'basic' || c.kind === 'admin_city') {
+    const sn = c.shortName || String(c.name || '').replace(/청$/, '');
+    return (c.province ? c.province + ' ' : '') + sn;
+  }
+  return String(c.name || '');
+}
+function weatherPointKey(lat, lng) { return Number(lat).toFixed(3) + ',' + Number(lng).toFixed(3); }
+function weatherPointData(key) {
+  const e = mapWeather.points[key];
+  return (e && e.w) ? e.w : null;
+}
+function weatherPointFresh(key) {
+  const e = mapWeather.points[key];
+  return !!(e && e.w && e.at && (Date.now() - Number(e.at)) < WEATHER_TTL_MS);
+}
+function weatherReadPointsCache() {
+  try {
+    const raw = localStorage.getItem(WEATHER_POINTS_KEY);
+    if (!raw) return;
+    const c = JSON.parse(raw);
+    if (!c || !c.points || typeof c.points !== 'object') return;
+    const now = Date.now();
+    Object.keys(c.points).forEach(function (k) {
+      const e = c.points[k];
+      if (e && e.w && isFinite(Number(e.at)) && (now - Number(e.at)) < WEATHER_TTL_MS) mapWeather.points[k] = { at: Number(e.at), w: e.w };
+    });
+  } catch (e) {}
+}
+function weatherWritePointsCache() {
+  try {
+    const now = Date.now();
+    const keys = Object.keys(mapWeather.points).filter(function (k) { return weatherPointFresh(k); });
+    keys.sort(function (a, b) { return mapWeather.points[b].at - mapWeather.points[a].at; });
+    const out = {};
+    keys.slice(0, 400).forEach(function (k) { out[k] = mapWeather.points[k]; });
+    localStorage.setItem(WEATHER_POINTS_KEY, JSON.stringify({ at: now, points: out }));
+  } catch (e) {}
+}
+function weatherReadGeoCache() {
+  try {
+    const raw = localStorage.getItem(WEATHER_GEO_KEY);
+    if (!raw) return;
+    const c = JSON.parse(raw);
+    if (!c || !c.geo || typeof c.geo !== 'object') return;
+    const now = Date.now();
+    Object.keys(c.geo).forEach(function (k) {
+      const e = c.geo[k];
+      if (e && isFinite(Number(e.at)) && (now - Number(e.at)) < WEATHER_TTL_MS) mapWeather.geo[k] = { at: Number(e.at), name: String(e.name || ''), ok: !!e.ok };
+    });
+  } catch (e) {}
+}
+function weatherWriteGeoCache() {
+  try {
+    const now = Date.now();
+    const keys = Object.keys(mapWeather.geo).filter(function (k) {
+      const e = mapWeather.geo[k];
+      return e && e.at && (now - Number(e.at)) < WEATHER_TTL_MS;
+    });
+    keys.sort(function (a, b) { return mapWeather.geo[b].at - mapWeather.geo[a].at; });
+    const out = {};
+    keys.slice(0, 200).forEach(function (k) { out[k] = mapWeather.geo[k]; });
+    localStorage.setItem(WEATHER_GEO_KEY, JSON.stringify({ at: now, geo: out }));
+  } catch (e) {}
+}
+function weatherParsePointCurrent(c) {
+  if (!c || c.temperature_2m == null || !isFinite(Number(c.temperature_2m))) return null;
+  const num = function (v, fb) { return (v != null && isFinite(Number(v))) ? Number(v) : fb; };
+  return {
+    temperature_2m: Number(c.temperature_2m),
+    weather_code: num(c.weather_code, -1),
+    precipitation: num(c.precipitation, 0),
+    snowfall: num(c.snowfall, 0),
+    wind_speed_10m: num(c.wind_speed_10m, NaN),
+    time: (typeof c.time === 'string') ? c.time : ''
+  };
+}
+/* z9~11: 뷰포트 안 기초 시·군·구만 · 인구 많은 순 최대 24곳 */
+function weatherDistrictItems(map) {
+  const b = weatherViewBounds(map);
+  const ctr = weatherViewCenter(map, b);
+  let list = WEATHER_CITY_LIST.filter(function (x) {
+    if (!b.ok) return true;
+    return x.lat >= b.south && x.lat <= b.north && x.lng >= b.west && x.lng <= b.east;
+  });
+  if (!b.ok && ctr) {
+    list = list.slice().sort(function (p, q) {
+      return haversineMeters(ctr.lat, ctr.lng, p.lat, p.lng) - haversineMeters(ctr.lat, ctr.lng, q.lat, q.lng);
+    }).slice(0, 12);
+  } else {
+    list = list.slice().sort(function (p, q) {
+      return ((Number(q.population) || 0) - (Number(p.population) || 0)) || (p.id < q.id ? -1 : (p.id > q.id ? 1 : 0));
+    });
+  }
+  list = list.slice(0, WEATHER_DISTRICT_CAP);
+  return list.map(function (x) {
+    return {
+      id: 'district_' + x.id, civicId: x.id, kind: 'district',
+      name: weatherCivicFull(x), short: weatherCivicShort(x),
+      lat: Number(x.lat), lng: Number(x.lng), key: weatherPointKey(x.lat, x.lng)
+    };
+  });
+}
+/* z12+: 지도 중심(GPS 가 가까우면 현재 위치) + 뷰포트 안 행정구역·화제 명소 + 3×3 읍·면·동 격자 */
+function weatherLocalItems(map) {
+  const b = weatherViewBounds(map);
+  const ctr = weatherViewCenter(map, b) || { lat: 36.4801, lng: 127.2890 };
+  const items = [];
+  const seen = [];
+  const nearDup = function (lat, lng, rad) {
+    for (let i = 0; i < seen.length; i++) if (haversineMeters(lat, lng, seen[i].lat, seen[i].lng) < rad) return true;
+    return false;
+  };
+  const add = function (it) {
+    if (items.length >= WEATHER_LOCAL_CAP) return false;
+    if (nearDup(it.lat, it.lng, 300)) return false;
+    items.push(it); seen.push({ lat: it.lat, lng: it.lng });
+    return true;
+  };
+  const gps = (typeof state !== 'undefined' && state && isFinite(Number(state.userLat)) && isFinite(Number(state.userLng)))
+    ? { lat: Number(state.userLat), lng: Number(state.userLng) } : null;
+  const atCenter = !!(gps && haversineMeters(gps.lat, gps.lng, ctr.lat, ctr.lng) < 300);
+  add({ id: 'local_center', kind: 'center', name: atCenter ? '현재 위치' : '지도 중심', short: atCenter ? '현재' : '중심', lat: ctr.lat, lng: ctr.lng, key: weatherPointKey(ctr.lat, ctr.lng) });
+  const named = [];
+  const inB = function (lat, lng) { return !b.ok || (lat >= b.south && lat <= b.north && lng >= b.west && lng <= b.east); };
+  WEATHER_CIVIC_NAMED.forEach(function (x) {
+    if (!inB(Number(x.lat), Number(x.lng))) return;
+    named.push({ kind: x.kind === 'national_landmark' ? 'landmark' : 'civic', name: String(x.name || ''), short: weatherCivicShort(x), lat: Number(x.lat), lng: Number(x.lng) });
+  });
+  if (typeof HOT_PLACES !== 'undefined' && Array.isArray(HOT_PLACES)) {
+    HOT_PLACES.forEach(function (h) {
+      if (!inB(Number(h.lat), Number(h.lng))) return;
+      named.push({ kind: 'hot', name: String(h.name || ''), short: String(h.name || ''), lat: Number(h.lat), lng: Number(h.lng) });
+    });
+  }
+  named.sort(function (p, q) { return haversineMeters(ctr.lat, ctr.lng, p.lat, p.lng) - haversineMeters(ctr.lat, ctr.lng, q.lat, q.lng); });
+  for (let i = 0; i < named.length && items.length < 1 + WEATHER_LOCAL_NAMED_CAP; i++) {
+    const n = named[i];
+    if (nearDup(n.lat, n.lng, 500)) continue;   // 중심·이미 담은 명소와 500m 이내 중복 생략
+    add({ id: 'local_n_' + i, kind: n.kind, name: n.name, short: n.short, lat: n.lat, lng: n.lng, key: weatherPointKey(n.lat, n.lng) });
+  }
+  if (b.ok) {
+    const rows = WEATHER_LOCAL_GRID, cols = WEATHER_LOCAL_GRID;
+    for (let r = 0; r < rows && items.length < WEATHER_LOCAL_CAP; r++) {
+      for (let q = 0; q < cols && items.length < WEATHER_LOCAL_CAP; q++) {
+        const lat = b.south + (b.north - b.south) * ((r + 0.5) / rows);
+        const lng = b.west + (b.east - b.west) * ((q + 0.5) / cols);
+        if (nearDup(lat, lng, WEATHER_LOCAL_GRID_DUP_M)) continue;
+        add({ id: 'local_g_' + r + '_' + q, kind: 'grid', name: '격자 지점 ' + Number(lat).toFixed(3) + ', ' + Number(lng).toFixed(3), short: '', lat: lat, lng: lng, key: weatherPointKey(lat, lng) });
+      }
+    }
+  }
+  return items;
+}
+/* 좌표 날씨 — 캐시에 없는 항목만 모아 Open-Meteo 배치 1회 호출 · 성공 시 포인트 캐시 저장 후 현재 단계 다시 그리기 */
+function weatherFetchPoints(points, openId) {
+  const list0 = (points || []).filter(function (p) { return p && p.key; });
+  if (!list0.length) { if (openId) weatherOpenCard(openId); return; }
+  if (mapWeather.loadingPoints) {
+    list0.forEach(function (p) { if (mapWeather.pointQueue.indexOf(p) === -1) mapWeather.pointQueue.push(p); });
+    if (openId) mapWeather.openAfterPoints = openId;
+    return;
+  }
+  const seen = {};
+  const list = [];
+  list0.forEach(function (p) { if (!seen[p.key]) { seen[p.key] = 1; list.push(p); } });
+  if (typeof fetch !== 'function') { if (openId) weatherOpenCard(openId); return; }
+  mapWeather.loadingPoints = true;
+  const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + list.map(function (p) { return Number(p.lat).toFixed(4); }).join(',') +
+    '&longitude=' + list.map(function (p) { return Number(p.lng).toFixed(4); }).join(',') +
+    '&current=temperature_2m,weather_code,precipitation,snowfall,wind_speed_10m&wind_speed_unit=ms&timezone=Asia%2FSeoul';
+  const fail = function () {
+    mapWeather.loadingPoints = false;
+    mapWeather.pointQueue = [];
+    mapWeather.openAfterPoints = null;
+    /* 조용히 생략 — 이미 받아 둔 10분 캐시만 그리고 팝업·가짜 숫자 0 */
+    if (mapWeather.on && mapWeather.tier !== 'region') { const m = weatherMap(); if (m) weatherRenderTier(m, mapWeather.tier, false); }
+  };
+  try {
+    fetch(url)
+      .then(function (r) { return (r && r.ok) ? r.json() : null; })
+      .then(function (d) {
+        const arr = Array.isArray(d) ? d : (d ? [d] : []);
+        if (!arr.length) { fail(); return; }
+        const now = Date.now();
+        let stored = 0;
+        for (let i = 0; i < list.length; i++) {
+          const it = arr[i];
+          const c = it && (it.current || it);
+          const w = weatherParsePointCurrent(c);
+          if (!w) continue;
+          mapWeather.points[list[i].key] = { at: now, w: w };
+          stored++;
+        }
+        mapWeather.loadingPoints = false;
+        if (stored) weatherWritePointsCache();
+        const open = mapWeather.openAfterPoints || openId || null;
+        const queued = mapWeather.pointQueue.slice();
+        mapWeather.pointQueue = [];
+        mapWeather.openAfterPoints = null;
+        if (mapWeather.on) {
+          const m = weatherMap();
+          if (mapWeather.tier !== 'region' && m) weatherRenderTier(m, mapWeather.tier, false);
+          const q2 = queued.filter(function (p) { return p && p.key && !weatherPointFresh(p.key); });
+          if (q2.length) weatherFetchPoints(q2, open);
+          else if (open) weatherOpenCard(open);
+        } else if (open) weatherOpenCard(open);
+      })
+      .catch(fail);
+  } catch (e) { fail(); }
+}
+function weatherTierLayout(map, tier, items) {
+  const z = weatherZoom(map);
+  if (z != null && isFinite(z) && z < WEATHER_MIN_ZOOM) return false;
+  const W = WEATHER_TIER_PILL_W;
+  let offs = null;
+  if (map && typeof map.latLngToContainerPoint === 'function') {
+    const size = (typeof map.getSize === 'function') ? map.getSize() : null;
+    const boxW = size && isFinite(size.x) ? size.x : 0;
+    const boxH = size && isFinite(size.y) ? size.y : 0;
+    const pts = {};
+    const order = [];
+    items.forEach(function (it) {
+      if (!weatherPointData(it.key)) return;   // 받은 날씨가 있는 항목만 배치 대상
+      const p = map.latLngToContainerPoint([it.lat, it.lng]);
+      if (p && isFinite(p.x) && isFinite(p.y)) { pts[it.id] = { x: p.x, y: p.y }; order.push(it.id); }
+    });
+    offs = layoutWeatherPills(pts, boxW, boxH, { w: W, h: WEATHER_PILL_H, order: order });
+  }
+  items.forEach(function (it) { mapWeather.offsets[it.id] = offs ? offs[it.id] : { dx: 0, dy: 0 }; });
+  return true;
+}
+function weatherRenderTierMarkers(map, tier, items) {
+  if (!window.L || typeof window.L.marker !== 'function' || typeof window.L.divIcon !== 'function') return;
+  items.forEach(function (it) {
+    const w = weatherPointData(it.key);
+    const off = mapWeather.offsets[it.id];
+    if (!w || !off) return;
+    let mk = null;
+    try {
+      const info = weatherInfo(w);
+      const icon = window.L.divIcon({
+        className: 'wx-marker wx-marker-' + tier,
+        html: weatherPillHtml(it, info, off, mapWeather.cardId === it.id),
+        iconSize: [0, 0], iconAnchor: [0, 0]
+      });
+      mk = window.L.marker([it.lat, it.lng], { icon: icon, title: it.name + ' 날씨', keyboard: false });
+      if (mk && typeof mk.addTo === 'function') mk.addTo(map);
+      if (mk && typeof mk.on === 'function') {
+        try { mk.on('click', function () { weatherOpenCard(it.id); }); } catch (e) {}
+      }
+    } catch (e) { mk = null; }
+    if (mk) mapWeather.markers[it.id] = mk;
+  });
+}
+function weatherRenderTier(map, tier, autoFetch) {
+  if (!map) return;
+  const items = (tier === 'district') ? weatherDistrictItems(map) : weatherLocalItems(map);
+  mapWeather.items = items;
+  weatherClearMarkers(map);
+  if (!weatherTierLayout(map, tier, items)) return;
+  weatherRenderTierMarkers(map, tier, items);
+  if (autoFetch !== false) {
+    const seen = {};
+    const missing = [];
+    items.forEach(function (it) {
+      if (seen[it.key]) return;
+      seen[it.key] = 1;
+      if (!weatherPointFresh(it.key)) missing.push(it);
+    });
+    if (missing.length) weatherFetchPoints(missing);
+  }
+  if (mapWeather.cardId) {
+    if (weatherFindItem(mapWeather.cardId)) weatherOpenCard(mapWeather.cardId);
+    else weatherCloseCard();
+  }
+}
+/* z9~11 시·군·구 · z12+ 동네 포인트 · 탭/현재 위치 카드 — id 하나로 찾는다 */
+function weatherFindItem(id) {
+  for (let i = 0; i < WEATHER_REGIONS.length; i++) {
+    if (WEATHER_REGIONS[i].id === id) {
+      const w = mapWeather.current[id];
+      return w ? { item: WEATHER_REGIONS[i], w: w, kind: 'region' } : null;
+    }
+  }
+  const items = mapWeather.items || [];
+  for (let j = 0; j < items.length; j++) {
+    if (items[j].id === id) {
+      const pw = weatherPointData(items[j].key);
+      return pw ? { item: items[j], w: pw, kind: items[j].kind } : null;
+    }
+  }
+  const tp = (mapWeather.tapped && mapWeather.tapped[id]) || null;
+  if (tp) {
+    const tw = weatherPointData(tp.key);
+    return tw ? { item: tp, w: tw, kind: 'tap' } : null;
+  }
+  return null;
+}
+/* 지도 탭(z9 이상) → 그 지점의 동네 날씨 카드 */
+function weatherOnMapClick(e) {
+  if (!mapWeather.on || !e) return;
+  const map = weatherMap();
+  const z = weatherZoom(map);
+  if (z == null || z < WEATHER_DISTRICT_MIN_ZOOM) return;
+  try {
+    const oe = e.originalEvent || null;
+    let t = oe && oe.target;
+    let guard = 0;
+    while (t && guard++ < 8) {
+      if (t.getAttribute) {
+        if (t.getAttribute('data-wx') || t.getAttribute('data-fuel-id') || t.getAttribute('data-wx-card')) return;
+      }
+      t = t.parentNode;
+    }
+  } catch (err) {}
+  const ll = e.latlng || null;
+  if (!ll) return;
+  const lat = Number(typeof ll.lat === 'function' ? ll.lat() : ll.lat);
+  const lng = Number(typeof ll.lng === 'function' ? ll.lng() : ll.lng);
+  if (!isFinite(lat) || !isFinite(lng)) return;
+  weatherShowTapPoint(lat, lng, { gps: false });
+}
+/* ⌖(현재 위치) 로 이동한 뒤 — 그 자리의 동네 날씨 카드 */
+function weatherOnLocate(lat, lng, opts) {
+  if (!mapWeather.on) return;
+  const m = weatherMap();
+  const z = weatherZoom(m);
+  if (z == null || z < WEATHER_DISTRICT_MIN_ZOOM) return;
+  weatherShowTapPoint(Number(lat), Number(lng), { gps: true });
+  weatherRelayout();
+}
+function weatherGeoKey(lat, lng) { return Number(lat).toFixed(2) + ',' + Number(lng).toFixed(2); }
+/* Nominatim 응답에서 읍·면·동이 포함된 이름만 추림 — 없으면 빈 문자열(추측 금지) */
+function weatherGeocodeName(d) {
+  const a = (d && d.address) || null;
+  if (!a) {
+    const dn = (d && typeof d.display_name === 'string') ? d.display_name.trim() : '';
+    if (!dn) return '';
+    const parts = dn.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+    if (parts.length && /^(대한민국|South Korea|Korea)$/i.test(parts[parts.length - 1])) parts.pop();
+    return parts.slice(0, 3).reverse().join(' ');
+  }
+  const pick = function () {
+    for (let i = 0; i < arguments.length; i++) {
+      const v = a[arguments[i]];
+      if (typeof v === 'string' && v.trim()) return v.trim();
+    }
+    return '';
+  };
+  const dong = pick('neighbourhood', 'suburb', 'quarter', 'village', 'hamlet', 'town');
+  const mid = pick('borough', 'city_district', 'county', 'municipality', 'city', 'district');
+  const state = pick('province', 'state');
+  const parts = [];
+  [state, mid, dong].forEach(function (v) { if (v && parts.indexOf(v) === -1) parts.push(v); });
+  if (!parts.length) return '';
+  return parts.slice(-3).join(' ');
+}
+function weatherGeocode(lat, lng, cb) {
+  const key = weatherGeoKey(lat, lng);
+  const hit = mapWeather.geo[key];
+  if (hit && hit.at && (Date.now() - Number(hit.at)) < WEATHER_TTL_MS) { cb(hit); return; }
+  if (typeof fetch !== 'function') { cb(null); return; }
+  const url = WEATHER_NOMINATIM_URL + '?format=jsonv2&lat=' + Number(lat).toFixed(6) + '&lon=' + Number(lng).toFixed(6) + '&zoom=14&addressdetails=1&accept-language=ko';
+  try {
+    fetch(url)
+      .then(function (r) { return (r && r.ok) ? r.json() : null; })
+      .then(function (d) {
+        const name = weatherGeocodeName(d);
+        const res = { at: Date.now(), name: name, ok: !!name };
+        mapWeather.geo[key] = res;
+        weatherWriteGeoCache();
+        cb(res);
+      })
+      .catch(function () {
+        mapWeather.geo[key] = { at: Date.now(), name: '', ok: false };   // 실패도 10분 기억(반복 요청 방지)
+        cb(null);
+      });
+  } catch (e) { cb(null); }
+}
+function weatherNearestCivic(lat, lng) {
+  let best = null, bd = Infinity;
+  for (let i = 0; i < WEATHER_CIVIC_NEAR.length; i++) {
+    const c = WEATHER_CIVIC_NEAR[i];
+    const d = haversineMeters(lat, lng, Number(c.lat), Number(c.lng));
+    if (d < bd) { bd = d; best = c; }
+  }
+  return best ? { name: weatherCivicFull(best), dist: bd } : null;
+}
+/* 역지오코딩 실패 시 — 좌표 + 가까운 행정구역명만 정직하게(동네 이름 추측 0) */
+function weatherFallbackNote(lat, lng) {
+  const near = weatherNearestCivic(lat, lng);
+  const coords = Number(lat).toFixed(4) + ', ' + Number(lng).toFixed(4);
+  if (near) {
+    const dm = near.dist < 1000 ? Math.round(near.dist) + ' m' : (near.dist / 1000).toFixed(1) + ' km';
+    return '가까운 행정구역: ' + near.name + ' · ' + dm + ' · 좌표 ' + coords + ' · 역지오코딩 미확인';
+  }
+  return '좌표 ' + coords + ' · 역지오코딩 미확인';
+}
+function weatherShowTapPoint(lat, lng, opts) {
+  const o = opts || {};
+  lat = Number(lat); lng = Number(lng);
+  if (!isFinite(lat) || !isFinite(lng) || !mapWeather.on) return;
+  const key = weatherPointKey(lat, lng);
+  const id = 'tap_' + key;
+  const item = {
+    id: id, kind: 'tap', key: key, lat: lat, lng: lng,
+    name: o.gps ? '현재 위치' : '선택한 지점', short: o.gps ? '현재' : '',
+    placeNote: '', geoState: 'pending'
+  };
+  mapWeather.tapped[id] = item;
+  weatherGeocode(lat, lng, function (geo) {
+    if (geo && geo.ok && geo.name) {
+      item.name = geo.name;
+      item.geoState = 'ok';
+      item.placeNote = '위치 · OpenStreetMap Nominatim 역지오코딩 · ' + Number(lat).toFixed(4) + ', ' + Number(lng).toFixed(4);
+    } else {
+      item.geoState = 'fallback';
+      item.placeNote = weatherFallbackNote(lat, lng);
+    }
+    if (mapWeather.cardId === id) weatherOpenCard(id);
+  });
+  if (weatherPointFresh(key)) weatherOpenCard(id);
+  else weatherFetchPoints([item], id);
+}
+
 /* ===== v8.6 주유소·LPG·고급휘발유 실시간 유가 지도 레이어 — 오피넷 프록시(Cloudflare Worker) =====
-   · 설정 슬롯 OPINET_PROXY_URL(빈 문자열 = 미연결) · window.ROCENT_FUEL_ENDPOINT 오버라이드(테스트/즉시 연결)
+   · 설정 슬롯 OPINET_PROXY_URL(라이브 Cloudflare Worker 프록시 연결 · v8.7) · window.ROCENT_FUEL_ENDPOINT 오버라이드(값 우선 · 빈 문자열 = 강제 미연결)
    · Worker: GET {endpoint}?lat={WGS84}&lng={WGS84}&radius=5000 → { updatedAt, source, stations[] }
    · 미연결 상태에서는 가짜 데이터 없이 차분한 안내 카드만 표시
    · 마커: 일반=뉴트럴 가격 핀(예: 1,650) · LPG=구분 색 · 고급휘발유 판매처=다크 네이비/골드 림 + '고급' 배지
    · 유종 필터 칩: 전체 · 고급휘발유 · 휘발유 · 경유 · LPG · 토글 #mapFuelBtn(기본 OFF) ↔ 드로어 #navFuelToggle */
-const OPINET_PROXY_URL = '';   // 배포한 Worker 주소(예: https://<worker-host>/api/stations)를 여기에 연결한다
+const OPINET_PROXY_URL = 'https://rocent-opinet-proxy.atmcasa22.workers.dev/api/stations';   // v8.7 라이브 오피넷 Worker 프록시(오피넷 키는 Worker 시크릿에만)
 const FUEL_TTL_MS = 2 * 60 * 1000;          // Worker Edge Cache 120초와 동일
 const FUEL_CACHE_KEY = 'rocent_fuel_map_v1';
 const FUEL_TOGGLE_KEY = 'rocent_fuel_layer';
@@ -8600,9 +9176,11 @@ const mapFuel = {
   bound: false
 };
 function fuelEndpoint() {
-  let override = '';
-  try { override = (window && window.ROCENT_FUEL_ENDPOINT) ? String(window.ROCENT_FUEL_ENDPOINT) : ''; } catch (e) {}
-  return String(override || OPINET_PROXY_URL || '').trim();
+  /* window.ROCENT_FUEL_ENDPOINT 가 정의돼 있으면 그 값 우선(빈 문자열 = 강제 미연결 · 테스트/끄기용) — 없으면 라이브 Worker 프록시 */
+  try {
+    if (window && window.ROCENT_FUEL_ENDPOINT !== undefined && window.ROCENT_FUEL_ENDPOINT !== null) return String(window.ROCENT_FUEL_ENDPOINT).trim();
+  } catch (e) {}
+  return String(OPINET_PROXY_URL || '').trim();
 }
 function fuelConnected() { return fuelEndpoint().length > 0; }
 function fuelUrl(lat, lng) {
@@ -9028,7 +9606,10 @@ if (navMapEl) navMapEl.addEventListener('click', ev => {
     }
     el = el.parentNode;
   }
-  if (mapWeather.cardId) weatherCloseCard();   // 지도 빈 곳 탭 → 카드 닫기
+  /* v8.7: z9 이상 날씨 레이어 ON 이면 지도 탭은 Leaflet click(weatherOnMapClick)이 받아 동네 날씨 카드를 연다 */
+  const wzNow = (typeof weatherZoom === 'function' && typeof weatherMap === 'function') ? weatherZoom(weatherMap()) : null;
+  const wxTapOwn = !!(mapWeather.on && wzNow != null && wzNow >= WEATHER_DISTRICT_MIN_ZOOM);
+  if (mapWeather.cardId && !wxTapOwn) weatherCloseCard();   // 지도 빈 곳 탭 → 카드 닫기
   if (mapFuel.cardId) fuelCloseCard();
 });
 updateMuteUI();
