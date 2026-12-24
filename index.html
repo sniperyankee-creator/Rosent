@@ -828,6 +828,98 @@ body[data-mode="pro"] .drive-end { min-height: 52px; font-size: 15px; }
   color: var(--gold-ink);
 }
 
+/* ---------- 라이더 카페·식당 (rider-spots.js · 2026-12-24 갱신) ---------- */
+.rider-filters {
+  margin: 0 0 10px;
+}
+.rider-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(232px, 1fr);
+  gap: 10px;
+  overflow-x: auto;
+  padding: 2px 2px 5px;
+  margin: 0 -2px;
+  min-width: 0;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+@media (min-width: 760px) {
+  .rider-strip {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: visible;
+  }
+}
+.rider-card {
+  scroll-snap-align: start;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  padding: 13px 14px 12px;
+  display: grid;
+  gap: 5px;
+  align-content: start;
+  cursor: pointer;
+  font-family: inherit;
+  min-height: 150px;
+  transition: transform 0.08s ease, border-color 0.15s ease;
+}
+.rider-card:active { transform: scale(0.985); }
+.rider-card[data-kind="food"] { border-color: var(--gold-line); }
+.rider-badge {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--forest-tint, var(--gold-tint));
+  border: 1px solid var(--line-strong);
+  color: var(--forest-ink);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+.rider-card[data-kind="food"] .rider-badge {
+  background: var(--gold-tint);
+  border-color: var(--gold-line);
+  color: var(--gold-ink);
+}
+.rider-name {
+  font-family: Hahmlet, Pretendard, serif;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+}
+.rider-meta {
+  font-size: 11.5px;
+  color: var(--forest-ink);
+  font-weight: 700;
+}
+.rider-desc {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.rider-go {
+  margin-top: 2px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--gold-ink);
+}
+body[data-mode="pro"] .rider-card { border-width: 2px; }
+body[data-mode="pro"] .rider-name { font-size: 19px; }
+body[data-mode="pro"] .rider-desc { font-size: 13px; }
+
 /* ---------- Pro collection (라이더·전문가) ---------- */
 .section-request {
   justify-self: start;
@@ -2263,6 +2355,20 @@ body[data-mode="pro"] .pro-count { font-size: 32px; }
     <p class="section-request-note">라이더 성지·맛집·카페는 검색과 권역 필터로도 둘러볼 수 있어요.</p>
   </section>
 
+  <section class="section" id="riderSection" hidden aria-label="라이더 카페·식당">
+    <div class="section-head">
+      <h2>라이더 카페·식당 <span class="festival-head-badge" id="riderBadge">전국 40곳</span></h2>
+      <span id="riderUpdated">2026.12.24 갱신</span>
+    </div>
+    <div class="filters rider-filters" role="group" aria-label="라이더 카페·식당 종류 필터" id="riderKindFilters">
+      <button type="button" class="chip rider-kind-chip" data-kind="전체" aria-pressed="true">전체</button>
+      <button type="button" class="chip rider-kind-chip" data-kind="cafe" aria-pressed="false">카페</button>
+      <button type="button" class="chip rider-kind-chip" data-kind="food" aria-pressed="false">식당</button>
+    </div>
+    <div class="rider-strip" id="riderStrip"></div>
+    <p class="section-request-note">전국 6대 권역의 라이더 카페·식당만 담았어요 · 카드를 누르면 지도와 도슨트 해설로 이어집니다.</p>
+  </section>
+
   <div class="main-grid" id="mainGrid">
     <div class="main-col">
       <section class="sign-outer" aria-label="현재 안내 표지판">
@@ -2385,6 +2491,7 @@ body[data-mode="pro"] .pro-count { font-size: 32px; }
         <button type="button" class="chip cat-chip" data-cat="전체" aria-pressed="true">전체</button>
         <button type="button" class="chip cat-chip" data-cat="라이더 성지" aria-pressed="false">라이더 성지</button>
         <button type="button" class="chip cat-chip" data-cat="맛집·카페" aria-pressed="false">맛집·카페</button>
+        <button type="button" class="chip cat-chip" data-cat="라이더 카페·식당" aria-pressed="false">라이더 카페·식당</button>
         <button type="button" class="chip cat-chip" data-cat="랜드마크" aria-pressed="false">랜드마크</button>
         <button type="button" class="chip cat-chip" data-cat="역사·문화" aria-pressed="false">역사·문화</button>
         <button type="button" class="chip cat-chip" data-cat="자연·라이딩" aria-pressed="false">자연·라이딩</button>
@@ -2427,6 +2534,7 @@ body[data-mode="pro"] .pro-count { font-size: 32px; }
 <script src="odii-data.js"></script>
 <script src="odii-audio.js"></script>
 <script src="festivals.js"></script>
+<script src="rider-spots.js"></script>
 <script>
 const REGIONS = ['수도권', '강원', '세종·충청', '전라', '경상', '제주'];
 const REGION_SHORT = { '수도권': '수도', '강원': '강원', '세종·충청': '충청', '전라': '전라', '경상': '경상', '제주': '제주' };
@@ -3634,6 +3742,96 @@ function openFestival(id) {
   } catch (e) {}
 }
 
+/* ===== v5.4 라이더 카페·식당 (rider-spots.js · 2026-12-24 갱신) ===== */
+const RIDER_RAW = Array.isArray(window.ROCENT_RIDER_SPOTS) ? window.ROCENT_RIDER_SPOTS : [];
+const RIDER_UPDATED = window.ROCENT_RIDER_SPOTS_UPDATED || '';
+const RIDER_KIND_LABEL = { cafe: '카페', food: '식당' };
+function riderToPlace(s) {
+  const lat = Number(s.lat), lng = Number(s.lng);
+  return {
+    id: 'rider_' + s.id,
+    rider: true,
+    riderKind: s.kind,
+    region: s.region,
+    cat: '라이더 카페·식당',
+    name: s.name,
+    addr: s.addr || '',
+    lat: lat, lng: lng,
+    theme: s.area || '',
+    story: String(s.story || ''),
+    tip: [s.tip, s.parking ? '주차: ' + s.parking : ''].filter(Boolean).join(' '),
+    mapsUrl: 'https://maps.google.com/?q=' + lat.toFixed(6) + ',' + lng.toFixed(6)
+  };
+}
+const RIDER_PLACES = RIDER_RAW.map(riderToPlace);
+const RIDER_BY_ID = new Map(RIDER_PLACES.map(p => [p.id, p]));
+let riderKind = '전체';
+
+function getRiderSpots() {
+  return RIDER_PLACES.filter(p => riderKind === '전체' || p.riderKind === riderKind);
+}
+
+function updateRiderBadge() {
+  const badge = document.getElementById('riderBadge');
+  const upd = document.getElementById('riderUpdated');
+  if (upd) upd.textContent = RIDER_UPDATED ? (RIDER_UPDATED.replace(/-/g, '.') + ' 갱신') : '';
+  if (badge) {
+    const list = getRiderSpots();
+    const cafeN = list.filter(p => p.riderKind === 'cafe').length;
+    const foodN = list.filter(p => p.riderKind === 'food').length;
+    badge.textContent = (riderKind === '전체' ? '전국 ' : '') + list.length + '곳 · 카페 ' + cafeN + ' · 식당 ' + foodN;
+  }
+}
+
+function renderRiderStrip() {
+  const strip = document.getElementById('riderStrip');
+  const section = document.getElementById('riderSection');
+  if (!strip || !section) return;
+  const list = getRiderSpots();
+  updateRiderBadge();
+  strip.innerHTML = '';
+  for (const lm of list) {
+    const kindLabel = RIDER_KIND_LABEL[lm.riderKind] || '카페';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'rider-card';
+    btn.dataset.rider = lm.id.slice(6);
+    btn.dataset.kind = lm.riderKind;
+    btn.dataset.region = lm.region;
+    btn.setAttribute('aria-label', lm.region + ' 라이더 ' + kindLabel + ' ' + lm.name + ' · 지도와 해설 열기');
+    btn.innerHTML =
+      '<span class="rider-badge">' + escapeHtml(lm.region) + ' · ' + escapeHtml(kindLabel) + '</span>' +
+      '<strong class="rider-name">' + escapeHtml(lm.name) + '</strong>' +
+      '<span class="rider-meta">' + escapeHtml(lm.theme || lm.addr) + '</span>' +
+      '<span class="rider-desc">' + escapeHtml(lm.story) + '</span>' +
+      '<span class="rider-go">지도 보기 · 도슨트 해설 듣기 →</span>';
+    btn.addEventListener('click', () => openRider(lm.id.slice(6)));
+    strip.appendChild(btn);
+  }
+  section.hidden = state.mode !== 'pro';
+}
+
+function setRiderKind(kind) {
+  riderKind = (kind === 'cafe' || kind === 'food') ? kind : '전체';
+  document.querySelectorAll('.rider-kind-chip').forEach(c =>
+    c.setAttribute('aria-pressed', String(c.dataset.kind === riderKind))
+  );
+  renderRiderStrip();
+}
+
+/* 라이더 카페·식당 카드 탭: 지도·해설 대상을 그곳으로 옮기고 차임벨과 함께 도슨트 해설을 재생 */
+function openRider(id) {
+  const lm = RIDER_BY_ID.get('rider_' + id);
+  if (!lm) return;
+  updateActiveSign(lm, true);
+  setStatus('live', '라이더 ' + (RIDER_KIND_LABEL[lm.riderKind] || '카페') + ' · ' + lm.name + ' (' + (lm.theme || lm.region) + ')');
+  speakLandmark(lm, { userInitiated: true });
+  try {
+    const sign = document.querySelector('.sign-outer');
+    if (sign && typeof sign.scrollIntoView === 'function') sign.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) {}
+}
+
 /* ===== v5.1 음성 해설 플레이어: ① 오디 공식 성우 MP3 → ② 내장 AI 음성 → ③ 기기 TTS ===== */
 const ODII_AUDIO = (window.ODII_AUDIO && window.ODII_AUDIO.items) ? window.ODII_AUDIO : null;
 const AUDIO_BASE = ODII_AUDIO ? (ODII_AUDIO.base || '') : '';
@@ -4513,7 +4711,7 @@ function fmtDist(m) {
 }
 
 function getLandmark(id) {
-  return PLACE_BY_ID.get(id) || FESTIVAL_BY_ID.get(id) || ALL_PLACES[0];
+  return PLACE_BY_ID.get(id) || FESTIVAL_BY_ID.get(id) || RIDER_BY_ID.get(id) || ALL_PLACES[0];
 }
 
 function getCourse(id) {
@@ -4540,11 +4738,14 @@ function matchesQuery(l, tokens) {
 
 function getFiltered() {
   const tokens = searchTokens(state.query);
+  // 검색·라이더 카페·식당 분류에서는 라이더 카페·식당(rider-spots.js)도 함께 조회
+  const withRiders = tokens.length > 0 || state.filterCat === '라이더 카페·식당';
+  const pool = withRiders ? ALL_PLACES.concat(RIDER_PLACES) : ALL_PLACES;
   let items;
   if (state.courseId && !tokens.length) {
     items = getCoursePlaces();
   } else {
-    items = ALL_PLACES.filter(l => {
+    items = pool.filter(l => {
       const regionOk = tokens.length ? true : (state.filterRegion === '전국' || l.region === state.filterRegion);
       const catOk = state.filterCat === '전체' || l.cat === state.filterCat;
       return regionOk && catOk && matchesQuery(l, tokens);
@@ -4576,10 +4777,11 @@ function applyHeroCopy() {
   } else {
     const riders = fmtNum(countCat('라이더 성지'));
     const foods = fmtNum(countCat('맛집·카페'));
+    const riderSpots = fmtNum(RIDER_PLACES.length);
     document.getElementById('heroTitle').textContent = '라이더·전문가를 위한 길 위의 도슨트';
-    document.getElementById('heroLead').textContent = '라이더 성지 ' + riders + '곳과 맛집·카페 ' + foods + '곳을 고대비 화면으로 한눈에';
-    document.getElementById('heroSub').textContent = '전문가용 확장 예정 · 와인딩·해안도로·휴식 포인트 큐레이션을 이어서 채워 갑니다';
-    document.getElementById('proNotice').textContent = '전문가용 확장 예정 · 지금은 라이더 성지 ' + riders + '곳과 맛집·카페 ' + foods + '곳을 먼저 담았어요. HUD 주행 모드와 주유·휴식 포인트는 이어서 추가됩니다.';
+    document.getElementById('heroLead').textContent = '라이더 성지 ' + riders + '곳 · 라이더 카페·식당 ' + riderSpots + '곳을 고대비 화면으로 한눈에';
+    document.getElementById('heroSub').textContent = '전국 6대 권역 라이더 카페·식당 ' + riderSpots + '곳과 와인딩·해안도로·휴식 포인트를 함께 담았어요';
+    document.getElementById('proNotice').textContent = '라이더 성지 ' + riders + '곳, 맛집·카페 ' + foods + '곳에 전국 라이더 카페·식당 ' + riderSpots + '곳을 더했어요. HUD 주행 모드와 주유·휴식 포인트는 이어서 추가됩니다.';
   }
 }
 
@@ -4595,6 +4797,9 @@ function setMode(mode) {
   applyHeroCopy();
   document.getElementById('proNotice').hidden = fam;
   document.getElementById('proPanel').hidden = fam;
+  const riderSection = document.getElementById('riderSection');
+  if (riderSection) riderSection.hidden = fam;
+  if (!fam) renderRiderStrip();
   document.getElementById('courseSection').hidden = !fam;
   const festSection = document.getElementById('festivalSection');
   if (festSection) festSection.hidden = !fam || !getActiveFestivals().length;
@@ -4630,9 +4835,9 @@ function updateActiveSign(lm, persist = false) {
   document.getElementById('activeRegion').textContent = lm.region;
   document.getElementById('activeCat').textContent = lm.odii
     ? ('오디 공식' + (lm.theme ? ' · ' + lm.theme : ''))
-    : (lm.partner ? (lm.cat + ' · 로컬 파트너') : lm.cat);
+    : (lm.rider ? (lm.cat + ' · ' + (RIDER_KIND_LABEL[lm.riderKind] || '카페')) : (lm.partner ? (lm.cat + ' · 로컬 파트너') : lm.cat));
   const storyLabel = document.getElementById('storyLabel');
-  if (storyLabel) storyLabel.textContent = lm.odii ? '오디 공식 안내' : (lm.festival ? '이달의 축제 안내' : '표지판 25초 해설');
+  if (storyLabel) storyLabel.textContent = lm.odii ? '오디 공식 안내' : (lm.festival ? '이달의 축제 안내' : (lm.rider ? '라이더 카페·식당 안내' : '표지판 25초 해설'));
   document.getElementById('activeTitle').textContent = lm.name;
   document.getElementById('activeAddr').textContent = lm.odii
     ? (lm.addr + ' · ' + lm.lat.toFixed(5) + ', ' + lm.lng.toFixed(5))
@@ -5001,7 +5206,9 @@ function renderList() {
       const heard = isHeard(lm.id);
       const sub = lm.odii
         ? (lm.region + ' · 오디 공식' + (lm.theme ? ' · ' + lm.theme : '') + ' · ' + lm.addr)
-        : (lm.region + ' · ' + lm.cat + ' · ' + lm.addr);
+        : (lm.rider
+          ? (lm.region + ' · ' + lm.cat + ' (' + (RIDER_KIND_LABEL[lm.riderKind] || '카페') + ') · ' + lm.addr)
+          : (lm.region + ' · ' + lm.cat + ' · ' + lm.addr));
       const stopIdx = coursePlaces ? coursePlaces.findIndex(p => p.id === lm.id) : -1;
 
       btn.innerHTML =
@@ -5724,6 +5931,9 @@ document.getElementById('shareCopyBtn').addEventListener('click', copyShareText)
 
 document.getElementById('proRider').addEventListener('click', () => setCategory('라이더 성지'));
 document.getElementById('proFood').addEventListener('click', () => setCategory('맛집·카페'));
+document.querySelectorAll('.rider-kind-chip').forEach(ch => {
+  ch.addEventListener('click', () => setRiderKind(ch.dataset.kind));
+});
 
 document.querySelectorAll('.mode-tab').forEach(tab => {
   tab.addEventListener('click', () => {
@@ -5811,6 +6021,7 @@ document.getElementById('proFoodCount').textContent = fmtNum(countCat('맛집·�
 applyRate(state.rate);
 renderCourseStrip();
 renderFestivalStrip();
+renderRiderStrip();
 updateActiveSign(getLandmark(state.selectedId), false);
 setDriveUI(false);
 
