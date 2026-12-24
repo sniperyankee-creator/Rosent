@@ -1,5 +1,5 @@
 /* 로슨트 PWA 서비스워커
-   - 정적 쉘(index.html · odii-data.js · odii-audio.js · festivals.js · rider-spots.js · rider-themes.js · public-places.js · manifest · 아이콘)과 내장 오디오(audio/*.mp3)를 캐싱
+   - 정적 쉘(index.html · odii-data.js · odii-audio.js · festivals.js · rider-spots.js · rider-themes.js · public-places.js · civic-places.js · manifest · 아이콘)과 내장 오디오(audio/*.mp3)를 캐싱
    - 외부 오디 CDN(ktcdn.co.kr) 스트리밍은 가로채지 않고 네트워크로 그대로 통과시킴
    - v5: 실제 도로 내비의 외부 지도 타일(basemaps.cartocdn.com · tile.openstreetmap.org),
      OSRM 경로 서버(router.project-osrm.org), Leaflet CDN(unpkg · jsdelivr · cdnjs)도 다른 출처라
@@ -18,8 +18,10 @@
      미니 플레이어 -15s 되감기 · 상용 내비 런처 · 드로어 간격 수정) 반영, 정적 쉘 파일 목록은 v10과 동일(캐시 이름만 상향).
    - v12: v8.1 원탭 시작 레이더 버튼(#companionRadar 를 실제 <button> 으로 — 대기 '자동 해설 시작' 탭 → startDrive() ·
      활성 '감지 중 · 다음 명소 약 X.X km' + '중지' 재탭 → 정지) 반영, 정적 쉘 파일 목록은 v11과 동일(캐시 이름만 상향).
+   - v13: v8.2 대한민국 행정구역(광역 17 · 기초 227 · 행정시 2) + 국가 주요 상징 기관(청와대·국회의사당·정부세종청사 등) civic-places.js
+     프리캐시 추가 · 미니 플레이어 음소거/처음부터 다시 듣기 · 지도 내 위치 파란 점 · 최하단 실시간 뉴스 티커 · 라이더 탭 1줄 요약 반영
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v12';
+const CACHE = 'rocent-pwa-v13';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',
@@ -29,7 +31,7 @@ const LOCAL_AUDIO_FILES = [
 
 const SHELL = [
   './', './index.html', './manifest.json',
-  './odii-data.js', './odii-audio.js', './festivals.js', './rider-spots.js', './rider-themes.js', './public-places.js',
+  './odii-data.js', './odii-audio.js', './festivals.js', './rider-spots.js', './rider-themes.js', './public-places.js', './civic-places.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
   './icons/apple-touch-icon-180.png', './icons/og-image.png',
   './icons/favicon.ico', './icons/favicon-32.png', './icons/favicon-16.png'
