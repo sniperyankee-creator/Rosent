@@ -451,7 +451,8 @@ body[data-tab="nav"] .wrap { padding-bottom: 0; }
   overflow: hidden;
   border: 1px solid var(--line);
   background: var(--map-bg);
-  height: clamp(320px, calc(100dvh - 350px - var(--safe-top) - var(--safe-bottom)), 760px);
+  /* v8.0: 지도 아래 레이더 1줄 + 상용 내비 런처 1줄이 들어가도록 지도 높이를 80px 줄여 미니 플레이어와 겹침 방지 */
+  height: clamp(320px, calc(100dvh - 430px - var(--safe-top) - var(--safe-bottom)), 760px);
 }
 .nav-map { position: absolute; inset: 0; width: 100%; height: 100%; background: var(--map-bg); }
 .nav-map-fallback {
