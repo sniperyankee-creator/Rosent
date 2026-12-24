@@ -3011,10 +3011,15 @@ body[data-mode="pro"] .tab-btn { min-height: 58px; }
 #viewNav > .controls .ctrl-row .btn.warn { background: #FDECEC; border-color: #F3B8B8; color: #A93226; }
 #viewNav > .controls .ctrl-row .btn .glyph { width: 15px; height: 15px; }
 #viewNav > .controls .toggle-chip { min-height: 36px; padding: 5px 11px; font-size: 12px; }
+#viewNav > .controls .toggle-chip[aria-pressed="true"] {
+  background: var(--sky-tint);
+  border-color: rgba(29, 86, 188, 0.32);
+  color: var(--blue);
+}
 #viewNav > .controls .status-line { font-size: 12px; }
 
 /* 3) 1 → 2 → 3 스텝 가이드 바 (#quickGuideSteps) — 내비 카드 바로 위 */
-.quick-guide-wrap { display: grid; gap: 6px; min-width: 0; }
+.quick-guide-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; }
 .quick-guide {
   list-style: none;
   margin: 0;
@@ -3023,6 +3028,7 @@ body[data-mode="pro"] .tab-btn { min-height: 58px; }
   align-items: center;
   gap: 5px;
   min-width: 0;
+  flex: 1 1 320px;
   max-width: 620px;
 }
 .qg-step {
