@@ -77,6 +77,13 @@
   --wx-rain-bg: rgba(42, 92, 154, 0.10);
   --wx-warn: #B26A0C;
   --wx-warn-bg: rgba(178, 106, 12, 0.12);
+  /* v8.6 주유소·유가 레이어 포인트 (라이트: 고급휘발유 다크 네이비/골드 · LPG 청록) */
+  --fuel-premium-navy: #1E3A5F;
+  --fuel-premium-gold: #C59B27;
+  --fuel-premium-bg: rgba(197, 155, 39, 0.14);
+  --fuel-premium-ink: #7A5B0E;
+  --fuel-lpg: #0E7C6B;
+  --fuel-lpg-bg: rgba(14, 124, 107, 0.12);
 
   /* legacy token aliases kept for JS-rendered labels */
   --paper: var(--bg);
@@ -138,6 +145,12 @@
     --wx-rain-bg: rgba(127, 174, 232, 0.14);
     --wx-warn: #E4AE58;
     --wx-warn-bg: rgba(228, 174, 88, 0.16);
+    --fuel-premium-navy: #1F3F66;
+    --fuel-premium-gold: #E0BC58;
+    --fuel-premium-bg: rgba(224, 188, 88, 0.14);
+    --fuel-premium-ink: #E8C76A;
+    --fuel-lpg: #5CC9B8;
+    --fuel-lpg-bg: rgba(92, 201, 184, 0.14);
     --paper: var(--bg);
     --card: var(--surface);
     --card-soft: var(--surface-2);
@@ -184,6 +197,12 @@
   --wx-rain-bg: rgba(127, 174, 232, 0.14);
   --wx-warn: #E4AE58;
   --wx-warn-bg: rgba(228, 174, 88, 0.16);
+  --fuel-premium-navy: #1F3F66;
+  --fuel-premium-gold: #E0BC58;
+  --fuel-premium-bg: rgba(224, 188, 88, 0.14);
+  --fuel-premium-ink: #E8C76A;
+  --fuel-lpg: #5CC9B8;
+  --fuel-lpg-bg: rgba(92, 201, 184, 0.14);
   --paper: var(--bg);
   --card: var(--surface);
   --card-soft: var(--surface-2);
@@ -731,6 +750,113 @@ body[data-tab="nav"] .wrap { padding-bottom: 0; }
 .wx-flag-warn { color: var(--wx-warn); border-color: var(--wx-warn); background: var(--wx-warn-bg); }
 .wx-card-src { margin: 8px 0 0; font-size: 10.5px; line-height: 1.45; color: var(--ink-muted); }
 .wx-card-time { font-variant-numeric: tabular-nums; }
+/* ---------- v8.6 주유소·LPG·고급휘발유 실시간 유가 레이어 — 미니멀 가격 핀 · 유종 필터 · 토글/카드 ----------
+   ⌖(#mapLocateBtn) → 날씨(#mapWeatherBtn, top 60) 아래 40px 원형 #mapFuelBtn(top 108, 기본 OFF) · 드로어 #navFuelToggle 동기
+   일반 = 뉴트럴 가격 핀(예: 1,650) · LPG = 구분 색(청록) · 고급휘발유 판매처 = 다크 네이비/골드 림 + '고급' 배지 */
+.map-fuel-btn {
+  position: absolute; top: 108px; right: 12px; z-index: 1001;
+  width: 40px; height: 40px; border-radius: 999px;
+  display: grid; place-items: center;
+  border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 92%, transparent);
+  color: var(--ink-muted); box-shadow: var(--shadow); cursor: pointer;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.map-fuel-btn svg { width: 20px; height: 20px; display: block; }
+.map-fuel-btn:active { background: var(--surface-2); }
+.map-fuel-btn.is-on { color: var(--accent); border-color: var(--accent-soft); }
+.fuel-filters {
+  position: absolute; z-index: 1001; left: 10px; right: 10px; bottom: 10px;
+  display: flex; align-items: center; gap: 6px; overflow-x: auto;
+  padding: 0 2px; scrollbar-width: none; pointer-events: none;
+}
+.fuel-filters::-webkit-scrollbar { display: none; }
+.fuel-filters[hidden] { display: none; }
+.fuel-chip {
+  flex: 0 0 auto; pointer-events: auto;
+  height: 30px; padding: 0 11px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--surface) 94%, transparent);
+  color: var(--ink-muted); font: inherit; font-size: 12px; font-weight: 600; line-height: 1; white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 6px 14px -8px rgba(0, 0, 0, 0.25);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); cursor: pointer;
+}
+.fuel-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.fuel-chip[data-fuel-filter="premium"][aria-pressed="true"] { background: var(--fuel-premium-navy); border-color: var(--fuel-premium-gold); color: var(--fuel-premium-gold); }
+.fuel-marker { background: transparent; border: 0; }
+.fuel-anchor { position: relative; display: block; width: 0; height: 0; pointer-events: none; }
+.fuel-dot {
+  position: absolute; left: -2px; top: -2px; width: 4px; height: 4px; border-radius: 999px;
+  background: var(--ink); opacity: 0.55; pointer-events: none;
+}
+.fuel-pin {
+  position: absolute; left: 0; bottom: 8px; transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 3px;
+  height: 22px; padding: 0 7px; border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
+  color: var(--ink); font: inherit; font-size: 11px; font-weight: 650; line-height: 1; font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em; white-space: nowrap; cursor: pointer; pointer-events: auto;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 14px -8px rgba(0, 0, 0, 0.28);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.fuel-pin::after {
+  content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: 7px;
+  background: var(--line-strong); transform: translateX(-50%);
+}
+.fuel-pin.is-lpg { color: var(--fuel-lpg); border-color: var(--fuel-lpg); background: color-mix(in srgb, var(--fuel-lpg-bg) 90%, var(--surface)); }
+.fuel-pin.is-premium {
+  height: 24px; padding-left: 4px; border-color: var(--fuel-premium-gold); font-weight: 750;
+  box-shadow: 0 0 0 1.5px var(--fuel-premium-navy), 0 1px 2px rgba(0, 0, 0, 0.08), 0 8px 18px -8px rgba(0, 0, 0, 0.35);
+}
+.fuel-pin.is-premium::after { height: 8px; background: var(--fuel-premium-gold); }
+.fuel-pin.is-active { box-shadow: 0 0 0 2px var(--accent-soft), 0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 16px -8px rgba(0, 0, 0, 0.3); }
+.fuel-pin.is-premium.is-active { box-shadow: 0 0 0 1.5px var(--fuel-premium-navy), 0 0 0 3.5px var(--accent-soft), 0 1px 2px rgba(0, 0, 0, 0.08); }
+.fuel-premium-mark {
+  display: inline-flex; align-items: center; height: 15px; padding: 0 4px; border-radius: 4px;
+  background: var(--fuel-premium-navy); color: var(--fuel-premium-gold);
+  font-style: normal; font-size: 9.5px; font-weight: 700; letter-spacing: 0; line-height: 1;
+}
+.fuel-card {
+  position: absolute; z-index: 1002; top: 12px; left: 56px;
+  width: min(252px, calc(100% - 128px));
+  padding: 11px 12px 10px; border-radius: 16px;
+  border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 94%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
+  color: var(--ink); box-shadow: var(--shadow-float);
+}
+.fuel-card[hidden] { display: none; }
+.fuel-card-close {
+  position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 999px;
+  border: 0; background: transparent; color: var(--ink-muted); font-size: 12px; line-height: 1;
+  display: grid; place-items: center; cursor: pointer;
+}
+.fuel-card-head { display: flex; align-items: center; gap: 5px; padding-right: 22px; }
+.fuel-card-name { font-size: 13px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.3; }
+.fuel-flag {
+  flex: 0 0 auto; display: inline-flex; align-items: center; height: 17px; padding: 0 5px; border-radius: 5px;
+  background: var(--fuel-premium-navy); color: var(--fuel-premium-gold); font-size: 10px; font-weight: 700; line-height: 1;
+}
+.fuel-flag.is-lpg { background: var(--fuel-lpg-bg); color: var(--fuel-lpg); border: 1px solid var(--fuel-lpg); }
+.fuel-card-meta { display: flex; align-items: center; gap: 5px; margin-top: 3px; font-size: 11.5px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.fuel-card-dot { opacity: 0.6; }
+.fuel-price-table { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 9px 0 0; }
+.fuel-price-row { border-radius: 10px; background: var(--surface-2); padding: 6px 8px; }
+.fuel-price-row dt { font-size: 10.5px; color: var(--ink-muted); margin: 0; }
+.fuel-price-row dd { margin: 1px 0 0; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.fuel-price-row dd.is-empty { color: var(--ink-muted); font-weight: 500; }
+.fuel-price-row.is-premium { background: var(--fuel-premium-bg); box-shadow: inset 0 0 0 1px var(--fuel-premium-gold); }
+.fuel-price-row.is-premium dt { color: var(--fuel-premium-ink); font-weight: 600; }
+.fuel-card-src { margin: 8px 0 0; font-size: 10.5px; line-height: 1.45; color: var(--ink-muted); }
+.fuel-card-time { font-variant-numeric: tabular-nums; }
+.fuel-card-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.fuel-link {
+  min-height: 30px; padding: 5px 10px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+  font-size: 11.5px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center;
+}
+.fuel-link.kakao, .fuel-link.naver { color: var(--accent); border-color: var(--accent-soft); }
+.fuel-notice-title { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: -0.01em; padding-right: 22px; }
+.fuel-notice-text { margin: 4px 0 0; font-size: 12px; font-weight: 600; line-height: 1.5; color: var(--ink); word-break: keep-all; }
+.fuel-notice-sub { margin: 5px 0 0; font-size: 10.5px; line-height: 1.5; color: var(--ink-muted); word-break: keep-all; }
 /* ---------- v8.4 크리스마스 시즌 장식 (클라이언트 날짜 12.1~12.31 자동 ON · 1.1 자동 OFF) ----------
    과한 눈송이·이모지 도배 없이 탑바 워드마크 옆 15px 홀리 가지(잎 2 + 열매 3 + 작은 골드 반짝임) 하나만.
    light/dark 는 --xmas-red / --xmas-green / --xmas-gold 토큰으로 자동 대응. */
@@ -1484,6 +1610,21 @@ body[data-mode="pro"] .panel, body[data-mode="pro"] .pro-card { border-color: va
             <button type="button" class="wx-card-close" id="weatherCardClose" aria-label="날씨 닫기">✕</button>
             <div class="wx-card-body" id="weatherCardBody"></div>
           </div>
+          <!-- v8.6 지도 주유소·유가 레이어 토글 — 날씨 버튼 아래, 기본 OFF(드로어 #navFuelToggle 과 동기) -->
+          <button type="button" class="map-fuel-btn" id="mapFuelBtn" aria-label="주유소 유가 레이어" aria-pressed="false" title="주유소 유가 레이어"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V5.6A1.6 1.6 0 0 1 6.6 4h6A1.6 1.6 0 0 1 14.2 5.6V20"/><path d="M3.8 20h11.4"/><path d="M7.6 8.4h4"/><path d="M14.2 10.2h2a1.8 1.8 0 0 1 1.8 1.8v4.2a1.2 1.2 0 0 0 2.4 0V9.2l-2-2.4"/></svg></button>
+          <!-- v8.6 주유소·유가 상세 카드 — 마커 탭 시 가격표·출처·길찾기, 프록시 미연결 시 정직한 안내 -->
+          <div class="fuel-card" id="fuelCard" role="dialog" aria-label="주유소 유가" hidden>
+            <button type="button" class="fuel-card-close" id="fuelCardClose" aria-label="주유소 닫기">✕</button>
+            <div class="fuel-card-body" id="fuelCardBody"></div>
+          </div>
+          <!-- v8.6 유종 필터 칩 — 레이어 활성 시 지도 하단에 슬림하게 -->
+          <div class="fuel-filters" id="fuelFilters" role="group" aria-label="유종 필터" hidden>
+            <button type="button" class="fuel-chip" data-fuel-filter="all" aria-pressed="true">전체</button>
+            <button type="button" class="fuel-chip" data-fuel-filter="premium" aria-pressed="false">고급휘발유</button>
+            <button type="button" class="fuel-chip" data-fuel-filter="gasoline" aria-pressed="false">휘발유</button>
+            <button type="button" class="fuel-chip" data-fuel-filter="diesel" aria-pressed="false">경유</button>
+            <button type="button" class="fuel-chip" data-fuel-filter="lpg" aria-pressed="false">LPG</button>
+          </div>
           <div class="nav-map-fallback" id="navMapFallback" hidden>
             <p id="navMapFallbackText">지도(Leaflet)를 불러오는 중…</p>
           </div>
@@ -2002,6 +2143,7 @@ body[data-mode="pro"] .panel, body[data-mode="pro"] .pro-card { border-color: va
         <button type="button" class="toggle-chip menu-toggle" id="navRiderToggle" aria-pressed="false">라이더 스팟 포함</button>
         <button type="button" class="toggle-chip menu-toggle" id="navPublicToggle" aria-pressed="false">박물관·시장·농장 표시</button>
         <button type="button" class="toggle-chip menu-toggle" id="navWeatherToggle" aria-pressed="true">지도 날씨 레이어</button>
+        <button type="button" class="toggle-chip menu-toggle" id="navFuelToggle" aria-pressed="false">주유소·유가 레이어</button>
       </div>
     </div>
 
@@ -6016,6 +6158,7 @@ function onPosition(pos) {
   state.userLng = pos.coords.longitude;
   if (pos.coords && pos.coords.accuracy != null) navState.gpsAccuracy = Number(pos.coords.accuracy) || 0;
   if (typeof updateUserGpsDot === 'function') updateUserGpsDot(pos.coords.latitude, pos.coords.longitude, pos.coords && pos.coords.accuracy);
+  if (typeof onFuelGpsUpdate === 'function') onFuelGpsUpdate(pos.coords.latitude, pos.coords.longitude);
   if (typeof renderLiveTicker === 'function') renderLiveTicker();
   if (typeof updateCompanionRadar === 'function') updateCompanionRadar();
   const near = findNearestPlace(state.userLat, state.userLng);
@@ -7230,6 +7373,7 @@ function locateUser(opts) {
       state.userLat = lat; state.userLng = lng;
       navState.gpsAccuracy = Number(acc) || 0;
       updateUserGpsDot(lat, lng, acc);
+      if (typeof onFuelGpsUpdate === 'function') onFuelGpsUpdate(lat, lng);
       if (o.pan !== false) {
         const m = (navHasLeaflet() ? navEnsureMap() : null);
         if (m && typeof m.setView === 'function') { try { m.setView([lat, lng], o.zoom || 12); } catch (e) {} }
@@ -7256,6 +7400,7 @@ function initGpsDotOnLoad() {
             state.userLat = lat; state.userLng = lng;
             navState.gpsAccuracy = Number(acc) || 0;
             updateUserGpsDot(lat, lng, acc);
+            if (typeof onFuelGpsUpdate === 'function') onFuelGpsUpdate(lat, lng);
             if (!navState.initialLocated) {
               navState.initialLocated = true;
               const m = (navHasLeaflet() ? navEnsureMap() : null);
@@ -8289,6 +8434,7 @@ function weatherOpenCard(id) {
   const card = document.getElementById('weatherCard');
   const body = document.getElementById('weatherCardBody');
   if (!r || !w || !card || !body) return;
+  if (typeof fuelCloseCard === 'function') fuelCloseCard();
   body.innerHTML = weatherCardHtml(r, w);
   card.hidden = false;
   mapWeather.cardId = id;
@@ -8416,6 +8562,392 @@ function initWeatherLayer() {
   } catch (e) {}
 }
 
+/* ===== v8.6 주유소·LPG·고급휘발유 실시간 유가 지도 레이어 — 오피넷 프록시(Cloudflare Worker) =====
+   · 설정 슬롯 OPINET_PROXY_URL(빈 문자열 = 미연결) · window.ROCENT_FUEL_ENDPOINT 오버라이드(테스트/즉시 연결)
+   · Worker: GET {endpoint}?lat={WGS84}&lng={WGS84}&radius=5000 → { updatedAt, source, stations[] }
+   · 미연결 상태에서는 가짜 데이터 없이 차분한 안내 카드만 표시
+   · 마커: 일반=뉴트럴 가격 핀(예: 1,650) · LPG=구분 색 · 고급휘발유 판매처=다크 네이비/골드 림 + '고급' 배지
+   · 유종 필터 칩: 전체 · 고급휘발유 · 휘발유 · 경유 · LPG · 토글 #mapFuelBtn(기본 OFF) ↔ 드로어 #navFuelToggle */
+const OPINET_PROXY_URL = '';   // 배포한 Worker 주소(예: https://<worker-host>/api/stations)를 여기에 연결한다
+const FUEL_TTL_MS = 2 * 60 * 1000;          // Worker Edge Cache 120초와 동일
+const FUEL_CACHE_KEY = 'rocent_fuel_map_v1';
+const FUEL_TOGGLE_KEY = 'rocent_fuel_layer';
+const FUEL_FILTER_KEY = 'rocent_fuel_filter';
+const FUEL_RADIUS_M = 5000;
+const FUEL_SOURCE_NOTE = '출처: 한국석유공사 오피넷';
+const FUEL_UNCONNECTED_NOTE = '실시간 유가 프록시 연결 대기 중 · 오피넷 API 키 설정 후 자동 표시';
+const FUEL_FAIL_NOTE = '실시간 유가 정보를 불러오지 못했습니다 · 잠시 후 다시 시도해 주세요';
+const FUEL_EMPTY_NOTE = '주변 5km 안에 표시할 주유소 정보가 없습니다 · 한국석유공사 오피넷 기준';
+const FUEL_FILTERS = [
+  { id: 'all', label: '전체' },
+  { id: 'premium', label: '고급휘발유' },
+  { id: 'gasoline', label: '휘발유' },
+  { id: 'diesel', label: '경유' },
+  { id: 'lpg', label: 'LPG' }
+];
+const FUEL_DEFAULT_CENTER = { lat: 36.480115, lng: 127.288964 };   // GPS·지도 중심이 없을 때: 세종시청
+const mapFuel = {
+  on: false,          // 지도 주유소 유가 레이어 표시(기본 OFF · localStorage 로 기억)
+  filter: 'all',      // 유종 필터 id
+  at: 0,              // 마지막 성공 응답 시각(ms)
+  updatedAt: '',      // Worker updatedAt (ISO)
+  stations: [],       // [{ id, name, brand, lat, lng, distance, prices:{gasoline,premium,diesel,lpg}, hasPremium, isLpgOnly }]
+  center: null,       // 마지막 조회 중심 { lat, lng, source }
+  loading: false,
+  markers: {},        // id -> Leaflet marker
+  cardId: null,       // 열린 상세 카드의 주유소 id
+  notice: '',         // 열린 안내 카드 종류('unconnected' | 'fail' | 'empty' | 'filterEmpty')
+  bound: false
+};
+function fuelEndpoint() {
+  let override = '';
+  try { override = (window && window.ROCENT_FUEL_ENDPOINT) ? String(window.ROCENT_FUEL_ENDPOINT) : ''; } catch (e) {}
+  return String(override || OPINET_PROXY_URL || '').trim();
+}
+function fuelConnected() { return fuelEndpoint().length > 0; }
+function fuelUrl(lat, lng) {
+  const ep = fuelEndpoint();
+  const sep = ep.indexOf('?') >= 0 ? '&' : '?';
+  return ep + sep + 'lat=' + Number(lat).toFixed(5) + '&lng=' + Number(lng).toFixed(5) + '&radius=' + FUEL_RADIUS_M;
+}
+function fuelMap() {
+  if (typeof navHasLeaflet !== 'function' || !navHasLeaflet()) return null;
+  try { return navEnsureMap(); } catch (e) { return null; }
+}
+/* 조회 중심 — GPS 내 위치 → 주행 위치 → 지도 중심(한국 범위) → 기본(세종시청) */
+function fuelCenter() {
+  if (state.userLat != null && state.userLng != null && isFinite(Number(state.userLat)) && isFinite(Number(state.userLng))) {
+    return { lat: Number(state.userLat), lng: Number(state.userLng), source: 'gps' };
+  }
+  if (navState.pos && navState.pos.lat != null && navState.pos.lng != null && isFinite(Number(navState.pos.lat)) && isFinite(Number(navState.pos.lng))) {
+    return { lat: Number(navState.pos.lat), lng: Number(navState.pos.lng), source: 'gps' };
+  }
+  const m = fuelMap();
+  if (m && typeof m.getCenter === 'function') {
+    try {
+      const c = m.getCenter();
+      const la = Number(c && c.lat), ln = Number(c && c.lng);
+      if (isFinite(la) && isFinite(ln) && la >= 33 && la <= 39 && ln >= 124 && ln <= 132.5) return { lat: la, lng: ln, source: 'map' };
+    } catch (e) {}
+  }
+  return { lat: FUEL_DEFAULT_CENTER.lat, lng: FUEL_DEFAULT_CENTER.lng, source: 'default' };
+}
+function fuelHasData() { return mapFuel.stations.length > 0; }
+function fuelReadCache() {
+  try {
+    const raw = localStorage.getItem(FUEL_CACHE_KEY);
+    if (!raw) return null;
+    const c = JSON.parse(raw);
+    if (!c || !isFinite(Number(c.at)) || !c.center || !Array.isArray(c.stations)) return null;
+    return c;
+  } catch (e) { return null; }
+}
+function fuelWriteCache() {
+  try { localStorage.setItem(FUEL_CACHE_KEY, JSON.stringify({ at: mapFuel.at, center: mapFuel.center, updatedAt: mapFuel.updatedAt, stations: mapFuel.stations })); } catch (e) {}
+}
+function fuelCacheFreshFor(center) {
+  if (!mapFuel.at || !mapFuel.center) return false;
+  if ((Date.now() - mapFuel.at) >= FUEL_TTL_MS) return false;
+  return haversineMeters(Number(mapFuel.center.lat), Number(mapFuel.center.lng), center.lat, center.lng) < 300;
+}
+function fuelParsePayload(d) {
+  if (!d || typeof d !== 'object' || !Array.isArray(d.stations)) return null;
+  const num = function (v) { const n = Number(v); return (v != null && isFinite(n) && n > 0) ? Math.round(n) : null; };
+  const out = [];
+  d.stations.forEach(function (s) {
+    if (!s || s.id == null) return;
+    const lat = Number(s.lat), lng = Number(s.lng);
+    if (!isFinite(lat) || !isFinite(lng)) return;
+    const p = s.prices || {};
+    const prices = { gasoline: num(p.gasoline), premium: num(p.premium), diesel: num(p.diesel), lpg: num(p.lpg) };
+    out.push({
+      id: String(s.id), name: String(s.name || '주유소'), brand: String(s.brand || ''),
+      lat: lat, lng: lng,
+      distance: (s.distance != null && isFinite(Number(s.distance))) ? Number(s.distance) : null,
+      prices: prices,
+      hasPremium: !!s.hasPremium || prices.premium != null,
+      isLpgOnly: !!s.isLpgOnly || (prices.lpg != null && prices.gasoline == null && prices.premium == null && prices.diesel == null)
+    });
+  });
+  return { updatedAt: String(d.updatedAt || ''), stations: out };
+}
+function fuelFetch() {
+  const ep = fuelEndpoint();
+  if (!ep) { fuelShowNotice('unconnected'); return; }
+  if (mapFuel.loading || typeof fetch !== 'function') return;
+  const center = fuelCenter();
+  mapFuel.center = center;
+  mapFuel.loading = true;
+  const fail = function () {
+    mapFuel.loading = false;
+    mapFuel.stations = []; mapFuel.at = 0; mapFuel.updatedAt = '';
+    fuelClearMarkers(); fuelShowNotice('fail');
+  };
+  try {
+    fetch(fuelUrl(center.lat, center.lng))
+      .then(function (r) { return (r && r.ok) ? r.json() : null; })
+      .then(function (d) {
+        const parsed = fuelParsePayload(d);
+        if (!parsed) { fail(); return; }
+        mapFuel.loading = false;
+        mapFuel.at = Date.now();
+        mapFuel.updatedAt = parsed.updatedAt;
+        mapFuel.stations = parsed.stations;
+        mapFuel.center = center;
+        fuelWriteCache();
+        if (mapFuel.on) fuelRender();
+      })
+      .catch(fail);
+  } catch (e) { fail(); }
+}
+function fuelRefresh() {
+  if (!mapFuel.on) return;
+  const ep = fuelEndpoint();
+  if (!ep) { fuelShowNotice('unconnected'); return; }
+  const center = fuelCenter();
+  if (fuelCacheFreshFor(center)) { fuelRender(); return; }
+  fuelFetch();
+}
+function fuelFmtWon(n) {
+  const v = Math.round(Number(n));
+  if (!isFinite(v)) return '—';
+  return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+function fuelDistanceText(d) {
+  if (d == null) return '—';
+  const n = Number(d);
+  if (!isFinite(n)) return '—';
+  if (n < 1000) return Math.round(n) + ' m';
+  return (n / 1000).toFixed(1) + ' km';
+}
+function fuelFmtTime(iso) {
+  const t = Date.parse(String(iso || ''));
+  if (!isFinite(t)) return '';
+  const d = new Date(t + 9 * 3600 * 1000);
+  const mm = d.getUTCMonth() + 1, dd = d.getUTCDate();
+  const hh = d.getUTCHours(), mi = d.getUTCMinutes();
+  return mm + '.' + dd + ' ' + (hh < 10 ? '0' + hh : hh) + ':' + (mi < 10 ? '0' + mi : mi);
+}
+function fuelPriceForStation(st, filter) {
+  const p = (st && st.prices) || {};
+  if (filter === 'premium') return p.premium != null ? p.premium : null;
+  if (filter === 'gasoline') return p.gasoline != null ? p.gasoline : null;
+  if (filter === 'diesel') return p.diesel != null ? p.diesel : null;
+  if (filter === 'lpg') return p.lpg != null ? p.lpg : null;
+  if (p.gasoline != null) return p.gasoline;
+  if (p.premium != null) return p.premium;
+  if (p.diesel != null) return p.diesel;
+  if (p.lpg != null) return p.lpg;
+  return null;
+}
+function fuelFilteredStations() {
+  const f = mapFuel.filter;
+  return mapFuel.stations.filter(function (st) {
+    if (f === 'all') return true;
+    if (f === 'premium') return !!st.hasPremium;
+    return !!(st.prices && st.prices[f] != null);
+  });
+}
+function fuelPinHtml(st, price, active) {
+  const lpg = !!st.isLpgOnly;
+  const cls = 'fuel-pin' + (st.hasPremium ? ' is-premium' : '') + (lpg ? ' is-lpg' : '') + (active ? ' is-active' : '');
+  const text = price != null ? fuelFmtWon(price) : '—';
+  const badge = st.hasPremium ? '<i class="fuel-premium-mark">고급</i>' : '';
+  const label = st.name + ' ' + text + (price != null ? '원' : '') + (st.hasPremium ? ' · 고급휘발유' : '') + (lpg ? ' · LPG' : '');
+  return '<span class="fuel-anchor"><i class="fuel-dot" aria-hidden="true"></i>' +
+    '<button type="button" class="' + cls + '" data-fuel-id="' + escapeHtml(st.id) + '" aria-label="' + escapeHtml(label) + '">' +
+    badge + '<span class="fuel-pin-price">' + text + '</span></button></span>';
+}
+function fuelCardHtml(st) {
+  const p = st.prices || {};
+  const row = function (key, label) {
+    const v = p[key];
+    return '<div class="fuel-price-row' + (key === 'premium' && v != null ? ' is-premium' : '') + '">' +
+      '<dt>' + label + '</dt><dd' + (v == null ? ' class="is-empty"' : '') + '>' + (v != null ? fuelFmtWon(v) + '원' : '—') + '</dd></div>';
+  };
+  const time = fuelFmtTime(mapFuel.updatedAt);
+  const lat = Number(st.lat).toFixed(6), lng = Number(st.lng).toFixed(6);
+  const kUrl = 'https://map.kakao.com/link/to/' + encodeURIComponent(st.name) + ',' + lat + ',' + lng;
+  const nUrl = 'https://map.naver.com/p/search/' + encodeURIComponent(st.name);
+  return '<div class="fuel-card-head"><span class="fuel-card-name">' + escapeHtml(st.name) + '</span>' +
+    (st.hasPremium ? '<span class="fuel-flag">고급</span>' : '') +
+    (st.isLpgOnly ? '<span class="fuel-flag is-lpg">LPG</span>' : '') + '</div>' +
+    '<div class="fuel-card-meta"><span>' + escapeHtml(st.brand || '주유소') + '</span><span class="fuel-card-dot">·</span><span>' + fuelDistanceText(st.distance) + '</span></div>' +
+    '<dl class="fuel-price-table">' +
+    row('gasoline', '휘발유') + row('premium', '고급휘발유') + row('diesel', '경유') + row('lpg', 'LPG') +
+    '</dl>' +
+    '<p class="fuel-card-src">' + (time ? '<span class="fuel-card-time">' + time + ' 기준</span> · ' : '') + FUEL_SOURCE_NOTE + '</p>' +
+    '<div class="fuel-card-links">' +
+    '<a class="fuel-link kakao" href="' + kUrl + '" target="_blank" rel="noopener noreferrer">카카오맵 길찾기</a>' +
+    '<a class="fuel-link naver" href="' + nUrl + '" target="_blank" rel="noopener noreferrer">네이버지도</a>' +
+    '</div>';
+}
+function fuelNoticeHtml(kind) {
+  const head = '<p class="fuel-notice-title">주유소 · 유가 레이어</p>';
+  if (kind === 'unconnected') {
+    return '<div class="fuel-notice" data-fuel-notice="unconnected">' + head +
+      '<p class="fuel-notice-text">' + FUEL_UNCONNECTED_NOTE + '</p>' +
+      '<p class="fuel-notice-sub">오피넷 프록시(OPINET_PROXY_URL)를 연결하면 현재 위치 반경 5km의 휘발유 · 고급휘발유 · 경유 · LPG 가격이 여기에 표시됩니다.</p></div>';
+  }
+  if (kind === 'fail') {
+    return '<div class="fuel-notice" data-fuel-notice="fail">' + head + '<p class="fuel-notice-text">' + FUEL_FAIL_NOTE + '</p></div>';
+  }
+  if (kind === 'filterEmpty') {
+    const label = (FUEL_FILTERS.filter(function (x) { return x.id === mapFuel.filter; })[0] || {}).label || '';
+    return '<div class="fuel-notice" data-fuel-notice="filterEmpty">' + head +
+      '<p class="fuel-notice-text">주변 5km 안에 ' + escapeHtml(label) + '을(를) 파는 주유소가 없습니다 · 유종 필터를 바꿔 보세요</p></div>';
+  }
+  return '<div class="fuel-notice" data-fuel-notice="empty">' + head + '<p class="fuel-notice-text">' + FUEL_EMPTY_NOTE + '</p></div>';
+}
+function fuelShowNotice(kind) {
+  const card = document.getElementById('fuelCard');
+  const body = document.getElementById('fuelCardBody');
+  if (!card || !body) return;
+  if (typeof weatherCloseCard === 'function') weatherCloseCard();
+  mapFuel.notice = kind;
+  mapFuel.cardId = null;
+  body.innerHTML = fuelNoticeHtml(kind);
+  card.hidden = false;
+  fuelMarkActive();
+}
+function fuelHideNotice() {
+  if (!mapFuel.notice) return;
+  mapFuel.notice = '';
+  if (!mapFuel.cardId) { const card = document.getElementById('fuelCard'); if (card) card.hidden = true; }
+}
+function fuelMarkActive() {
+  Object.keys(mapFuel.markers).forEach(function (id) {
+    const mk = mapFuel.markers[id];
+    try {
+      const el = (mk && typeof mk.getElement === 'function') ? mk.getElement() : null;
+      const btn = (el && typeof el.querySelector === 'function') ? el.querySelector('.fuel-pin') : null;
+      if (btn && btn.classList) btn.classList.toggle('is-active', id === mapFuel.cardId);
+    } catch (e) {}
+  });
+}
+function fuelOpenCard(id) {
+  const st = mapFuel.stations.filter(function (x) { return x.id === id; })[0];
+  const card = document.getElementById('fuelCard');
+  const body = document.getElementById('fuelCardBody');
+  if (!st || !card || !body) return;
+  if (typeof weatherCloseCard === 'function') weatherCloseCard();
+  mapFuel.notice = '';
+  body.innerHTML = fuelCardHtml(st);
+  card.hidden = false;
+  mapFuel.cardId = id;
+  fuelMarkActive();
+}
+function fuelCloseCard() {
+  const card = document.getElementById('fuelCard');
+  if (card) card.hidden = true;
+  mapFuel.notice = '';
+  if (mapFuel.cardId) { mapFuel.cardId = null; fuelMarkActive(); }
+}
+function fuelClearMarkers(map) {
+  const m = map || fuelMap();
+  Object.keys(mapFuel.markers).forEach(function (id) {
+    const mk = mapFuel.markers[id];
+    if (!mk) return;
+    try {
+      if (m && typeof m.removeLayer === 'function') m.removeLayer(mk);
+      else if (typeof mk.remove === 'function') mk.remove();
+    } catch (e) {}
+  });
+  mapFuel.markers = {};
+}
+function fuelRenderMarkers(map) {
+  if (!window.L || typeof window.L.marker !== 'function' || typeof window.L.divIcon !== 'function') return;
+  const target = map || fuelMap();
+  if (!target) return;
+  fuelFilteredStations().forEach(function (st) {
+    const price = fuelPriceForStation(st, mapFuel.filter);
+    let mk = null;
+    try {
+      const icon = window.L.divIcon({
+        className: 'fuel-marker',
+        html: fuelPinHtml(st, price, mapFuel.cardId === st.id),
+        iconSize: [0, 0], iconAnchor: [0, 0]
+      });
+      mk = window.L.marker([st.lat, st.lng], { icon: icon, title: st.name + ' 유가', keyboard: false });
+      if (mk && typeof mk.addTo === 'function') mk.addTo(target);
+      if (mk && typeof mk.on === 'function') {
+        try { mk.on('click', function () { fuelOpenCard(st.id); }); } catch (e) {}
+      }
+    } catch (e) { mk = null; }
+    if (mk) mapFuel.markers[st.id] = mk;
+  });
+}
+function fuelRender() {
+  const map = fuelMap();
+  if (map) fuelClearMarkers(map);
+  const list = fuelFilteredStations();
+  if (!list.length) {
+    if (mapFuel.stations.length === 0) fuelShowNotice('empty');
+    else fuelShowNotice('filterEmpty');
+    return;
+  }
+  if (mapFuel.notice) fuelHideNotice();
+  if (!map) return;
+  fuelRenderMarkers(map);
+  if (mapFuel.cardId) fuelOpenCard(mapFuel.cardId);
+}
+function fuelSyncUI() {
+  ['mapFuelBtn', 'navFuelToggle'].forEach(function (id) {
+    const b = document.getElementById(id);
+    if (b) b.setAttribute('aria-pressed', String(!!mapFuel.on));
+  });
+  const btn = document.getElementById('mapFuelBtn');
+  if (btn && btn.classList) btn.classList.toggle('is-on', !!mapFuel.on);
+  const bar = document.getElementById('fuelFilters');
+  if (bar) bar.hidden = !mapFuel.on;
+  document.querySelectorAll('.fuel-chip').forEach(function (ch) {
+    ch.setAttribute('aria-pressed', String(ch.getAttribute('data-fuel-filter') === mapFuel.filter));
+  });
+}
+function fuelSetFilter(f) {
+  if (!FUEL_FILTERS.some(function (x) { return x.id === f; })) return;
+  mapFuel.filter = f;
+  try { localStorage.setItem(FUEL_FILTER_KEY, f); } catch (e) {}
+  fuelSyncUI();
+  if (mapFuel.on && fuelConnected() && mapFuel.stations.length) fuelRender();
+}
+function setFuelLayerOn(on, persist) {
+  mapFuel.on = !!on;
+  if (persist !== false) { try { localStorage.setItem(FUEL_TOGGLE_KEY, mapFuel.on ? '1' : '0'); } catch (e) {} }
+  fuelSyncUI();
+  if (mapFuel.on) {
+    if (!fuelConnected()) { fuelClearMarkers(); fuelShowNotice('unconnected'); return; }   // 미연결: 가짜 데이터 없이 안내만
+    fuelRefresh();
+  } else {
+    fuelClearMarkers(); fuelCloseCard();
+  }
+}
+/* GPS 위치가 갱신되면(500m 이상 이동) 레이어가 켜져 있을 때만 중심을 옮겨 새로 조회 */
+function onFuelGpsUpdate(lat, lng) {
+  if (!mapFuel.on || !fuelConnected()) return;
+  const la = Number(lat), ln = Number(lng);
+  if (!isFinite(la) || !isFinite(ln)) return;
+  const moved = (mapFuel.center && isFinite(Number(mapFuel.center.lat)) && isFinite(Number(mapFuel.center.lng)))
+    ? haversineMeters(Number(mapFuel.center.lat), Number(mapFuel.center.lng), la, ln) : Infinity;
+  if (moved > 500 && !mapFuel.loading) { mapFuel.at = 0; fuelFetch(); }
+}
+function initFuelLayer() {
+  try {
+    const saved = localStorage.getItem(FUEL_TOGGLE_KEY);
+    if (saved === '1' || saved === 'on') mapFuel.on = true;   // 기본 OFF — 사용자가 켠 경우에만 복원
+    const f = localStorage.getItem(FUEL_FILTER_KEY);
+    if (f && FUEL_FILTERS.some(function (x) { return x.id === f; })) mapFuel.filter = f;
+  } catch (e) {}
+  const c = fuelReadCache();
+  if (c && c.at && (Date.now() - Number(c.at)) < FUEL_TTL_MS) {
+    mapFuel.at = Number(c.at); mapFuel.center = c.center; mapFuel.updatedAt = String(c.updatedAt || '');
+    const parsed = fuelParsePayload({ updatedAt: c.updatedAt, stations: c.stations });
+    mapFuel.stations = parsed ? parsed.stations : [];
+  }
+  fuelSyncUI();
+  if (mapFuel.on) setFuelLayerOn(true, false);
+}
+
 /* ---------- Wiring ---------- */
 document.getElementById('gpsBtn').addEventListener('click', toggleGps);
 document.getElementById('simBtn').addEventListener('click', toggleSim);
@@ -8471,6 +9003,19 @@ const navWeatherToggleEl = document.getElementById('navWeatherToggle');
 if (navWeatherToggleEl) navWeatherToggleEl.addEventListener('click', () => setWeatherLayerOn(!mapWeather.on));
 const weatherCardCloseEl = document.getElementById('weatherCardClose');
 if (weatherCardCloseEl) weatherCardCloseEl.addEventListener('click', ev => { if (ev && ev.stopPropagation) ev.stopPropagation(); weatherCloseCard(); });
+/* v8.6 주유소·유가 레이어 — 토글(#mapFuelBtn · 드로어 #navFuelToggle) · 유종 필터 칩 · 상세 카드 닫기 */
+const mapFuelBtnEl = document.getElementById('mapFuelBtn');
+if (mapFuelBtnEl) mapFuelBtnEl.addEventListener('click', () => setFuelLayerOn(!mapFuel.on));
+const navFuelToggleEl = document.getElementById('navFuelToggle');
+if (navFuelToggleEl) navFuelToggleEl.addEventListener('click', () => setFuelLayerOn(!mapFuel.on));
+const fuelCardCloseEl = document.getElementById('fuelCardClose');
+if (fuelCardCloseEl) fuelCardCloseEl.addEventListener('click', ev => { if (ev && ev.stopPropagation) ev.stopPropagation(); fuelCloseCard(); });
+document.querySelectorAll('.fuel-chip').forEach(function (ch) {
+  ch.addEventListener('click', function (ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    fuelSetFilter(ch.getAttribute('data-fuel-filter'));
+  });
+});
 const navMapEl = document.getElementById('navMap');
 if (navMapEl) navMapEl.addEventListener('click', ev => {
   let el = ev && ev.target;
@@ -8478,10 +9023,13 @@ if (navMapEl) navMapEl.addEventListener('click', ev => {
     if (el.getAttribute) {
       const wid = el.getAttribute('data-wx');
       if (wid) { weatherOpenCard(wid); return; }
+      const fid = el.getAttribute('data-fuel-id');
+      if (fid) { fuelOpenCard(fid); return; }
     }
     el = el.parentNode;
   }
   if (mapWeather.cardId) weatherCloseCard();   // 지도 빈 곳 탭 → 카드 닫기
+  if (mapFuel.cardId) fuelCloseCard();
 });
 updateMuteUI();
 const companionRadarEl = document.getElementById('companionRadar');
@@ -8507,6 +9055,7 @@ document.addEventListener('keydown', e => {
   if (ds.drawer === 'open') setDrawerOpen(false);
   else if (ds.sheet === 'open') setSheetOpen(false);
   else if (mapWeather.cardId) weatherCloseCard();
+  else if (mapFuel.cardId) fuelCloseCard();
 });
 
 // v6.2 자동 음성 슬라이딩 스위치 — 탭 자체가 사용자 제스처: 같은 순간 오디오 잠금을 풀고 상태를 바꿔요
@@ -8741,6 +9290,8 @@ initTheme();
 initXmasSeason();
 /* v8.5 지도 날씨 레이어 — 기본 ON(저장값 우선) · 10분 캐시 있으면 즉시 표시, 없으면 조용히 호출 */
 initWeatherLayer();
+/* v8.6 주유소·유가 레이어 — 기본 OFF(저장값 우선) · 미연결이면 안내만, 연결 시 2분 캐시/조회 */
+initFuelLayer();
 setDrawerOpen(false);
 setSheetOpen(false);
 /* v8.0: 첫 방문 2-모드 선택(미선택 시 1회) · 레이더 상태 라인 초기화 */

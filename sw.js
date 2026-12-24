@@ -27,8 +27,11 @@
    - v16: v8.5 전국 지역별 실시간 날씨·기상 주의 아이콘 지도 레이어(Open-Meteo 다중 좌표 배치 1회 호출 · 10분 캐시 ·
      미니멀 알약형 SVG 마커 12개 권역 · 눈/비/강풍/영하 결빙 위험 주의 강조 · ⌖ 아래 #mapWeatherBtn 토글 · 드로어 토글 동기 ·
      지역 상세 카드에 출처 표기) 반영(정적 쉘 파일 목록은 v15와 동일, 캐시 이름만 상향)
+   - v17: v8.6 주유소·LPG·고급휘발유 실시간 유가 지도 레이어(오피넷 Cloudflare Worker 프록시 · 설정 슬롯 OPINET_PROXY_URL + window.ROCENT_FUEL_ENDPOINT 오버라이드 ·
+     ⌖→날씨 아래 #mapFuelBtn 토글(기본 OFF)·드로어 동기 · 유종 필터 칩(전체·고급휘발유·휘발유·경유·LPG) · 뉴트럴 가격 핀/LPG 구분 색/고급휘발유 네이비·골드 림 + '고급' 배지 ·
+     #fuelCard 가격표·출처·길찾기 링크 · 미연결 시 정직한 안내 카드) 반영(정적 셸 파일 목록은 v16과 동일, 캐시 이름만 상향)
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v16';
+const CACHE = 'rocent-pwa-v17';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',
