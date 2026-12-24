@@ -1,8 +1,8 @@
 /* 로슨트 PWA 서비스워커
-   - 정적 쉘(index.html · odii-data.js · odii-audio.js · festivals.js · rider-spots.js · manifest · 아이콘)과 내장 오디오(audio/*.mp3)를 캐싱
+   - 정적 쉘(index.html · odii-data.js · odii-audio.js · festivals.js · rider-spots.js · rider-themes.js · manifest · 아이콘)과 내장 오디오(audio/*.mp3)를 캐싱
    - 외부 오디 CDN(ktcdn.co.kr) 스트리밍은 가로채지 않고 네트워크로 그대로 통과시킴
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v3';
+const CACHE = 'rocent-pwa-v4';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',
@@ -12,7 +12,7 @@ const LOCAL_AUDIO_FILES = [
 
 const SHELL = [
   './', './index.html', './manifest.json',
-  './odii-data.js', './odii-audio.js', './festivals.js', './rider-spots.js',
+  './odii-data.js', './odii-audio.js', './festivals.js', './rider-spots.js', './rider-themes.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
   './icons/apple-touch-icon-180.png', './icons/og-image.png'
 ].concat(LOCAL_AUDIO_FILES.map(f => './' + f));

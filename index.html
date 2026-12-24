@@ -82,6 +82,12 @@
   --gold-tint: rgba(201, 138, 24, 0.09);
   --forest-tint: rgba(31, 94, 72, 0.08);
 
+  /* 겨울 안전 · 블랙아이스(얼음톤) */
+  --ice-ink: #0F5C8C;
+  --ice-deep: #0B3E60;
+  --ice-line: rgba(56, 152, 214, 0.45);
+  --ice-tint: rgba(56, 152, 214, 0.10);
+
   --radius: 20px;
   --radius-sm: 14px;
   --shadow: 0 1px 2px rgba(52, 35, 20, 0.05), 0 14px 34px -22px rgba(52, 35, 20, 0.38);
@@ -114,6 +120,11 @@
     --gold-line: rgba(224, 169, 59, 0.4);
     --gold-tint: rgba(224, 169, 59, 0.1);
     --forest-tint: rgba(110, 211, 171, 0.1);
+
+    --ice-ink: #8FD3FF;
+    --ice-deep: #BFE6FF;
+    --ice-line: rgba(120, 200, 255, 0.4);
+    --ice-tint: rgba(120, 200, 255, 0.12);
 
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 40px -24px rgba(0, 0, 0, 0.85);
     --sign-shadow: 0 2px 4px rgba(0, 0, 0, 0.45), 0 20px 40px -20px rgba(0, 0, 0, 0.9);
@@ -852,7 +863,7 @@ body[data-mode="pro"] .drive-end { min-height: 52px; font-size: 15px; }
     overflow: visible;
   }
 }
-.rider-card {
+.rider-card, .theme-card, .ice-card {
   scroll-snap-align: start;
   text-align: left;
   border: 1px solid var(--line);
@@ -869,7 +880,7 @@ body[data-mode="pro"] .drive-end { min-height: 52px; font-size: 15px; }
   min-height: 150px;
   transition: transform 0.08s ease, border-color 0.15s ease;
 }
-.rider-card:active { transform: scale(0.985); }
+.rider-card:active, .theme-card:active, .ice-card:active { transform: scale(0.985); }
 .rider-card[data-kind="food"] { border-color: var(--gold-line); }
 .rider-badge {
   justify-self: start;
@@ -916,9 +927,84 @@ body[data-mode="pro"] .drive-end { min-height: 52px; font-size: 15px; }
   font-weight: 700;
   color: var(--gold-ink);
 }
-body[data-mode="pro"] .rider-card { border-width: 2px; }
+body[data-mode="pro"] .rider-card, body[data-mode="pro"] .theme-card, body[data-mode="pro"] .ice-card { border-width: 2px; }
 body[data-mode="pro"] .rider-name { font-size: 19px; }
 body[data-mode="pro"] .rider-desc { font-size: 13px; }
+
+/* ---------- 라이더 테마 코스 · 겨울철 블랙아이스 주의 구간 (rider-themes.js · 2026-12-24 갱신) ---------- */
+.theme-card[data-kind="pass"] { border-color: var(--gold-line); }
+.theme-card[data-kind="pass"] .theme-badge {
+  background: var(--gold-tint);
+  border-color: var(--gold-line);
+  color: var(--gold-ink);
+}
+.theme-badge {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--forest-tint, var(--gold-tint));
+  border: 1px solid var(--line-strong);
+  color: var(--forest-ink);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+.ice-head-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 7px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--ice-tint);
+  border: 1px solid var(--ice-line);
+  color: var(--ice-ink);
+  font-family: Pretendard, -apple-system, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.ice-notice {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--ice-tint);
+  border: 1px solid var(--ice-line);
+  color: var(--ice-ink);
+  font-size: 11.5px;
+  line-height: 1.55;
+  font-weight: 600;
+}
+.ice-card {
+  border-color: var(--ice-line);
+}
+.ice-card .ice-badge {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ice-tint);
+  border: 1px solid var(--ice-line);
+  color: var(--ice-ink);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+.ice-card .rider-meta { color: var(--ice-ink); }
+.ice-card .rider-go { color: var(--ice-ink); }
+.ice-source {
+  font-size: 10.5px;
+  color: var(--ink-muted);
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 
 /* ---------- Pro collection (라이더·전문가) ---------- */
 .section-request {
@@ -2369,6 +2455,30 @@ body[data-mode="pro"] .pro-count { font-size: 32px; }
     <p class="section-request-note">전국 6대 권역의 라이더 카페·식당만 담았어요 · 카드를 누르면 지도와 도슨트 해설로 이어집니다.</p>
   </section>
 
+  <section class="section" id="themeSection" hidden aria-label="라이더 테마 투어 코스">
+    <div class="section-head">
+      <h2>라이더 테마 코스 <span class="festival-head-badge" id="themeBadge">5대 호수 · 대표 고갯길</span></h2>
+      <span id="themeUpdated">2026.12.24 갱신</span>
+    </div>
+    <div class="filters rider-filters" role="group" aria-label="테마 코스 종류 필터" id="themeKindFilters">
+      <button type="button" class="chip theme-kind-chip" data-kind="전체" aria-pressed="true">전체</button>
+      <button type="button" class="chip theme-kind-chip" data-kind="lake" aria-pressed="false">5대 호수</button>
+      <button type="button" class="chip theme-kind-chip" data-kind="pass" aria-pressed="false">대표 고갯길</button>
+    </div>
+    <div class="rider-strip theme-strip" id="themeStrip"></div>
+    <p class="section-request-note">공개된 테마 아이디어(호수 일주·고갯길)만 참고해 해설은 순수 창작했어요 · 경유지 좌표는 지도 조회로 확인했고, 카드를 누르면 지도와 코스 해설로 이어집니다.</p>
+  </section>
+
+  <section class="section" id="iceSection" hidden aria-label="겨울철 결빙·블랙아이스 주의 구간">
+    <div class="section-head">
+      <h2>겨울철 블랙아이스 주의 구간 <span class="ice-head-badge" id="iceBadge">겨울 안전 · 16곳</span></h2>
+      <span id="iceUpdated">2026.12.24 갱신</span>
+    </div>
+    <div class="ice-notice" id="iceNotice">실시간 노면 센서·실시간 기상 관측이 아니라, 공공에 공개된 결빙 취약구간 기준의 참고 정보입니다. 실제 노면 상태와 다를 수 있으니 출발 전 기상특보와 도로 교통 정보를 확인하세요.</div>
+    <div class="rider-strip ice-strip" id="iceStrip"></div>
+    <p class="section-request-note">행정안전부 상습 결빙구간·국토교통부 보도자료 등 공개 자료에서 확인된 곳만 담았어요 · 카드를 누르면 지도와 안전 안내로 이어집니다.</p>
+  </section>
+
   <div class="main-grid" id="mainGrid">
     <div class="main-col">
       <section class="sign-outer" aria-label="현재 안내 표지판">
@@ -2535,6 +2645,7 @@ body[data-mode="pro"] .pro-count { font-size: 32px; }
 <script src="odii-audio.js"></script>
 <script src="festivals.js"></script>
 <script src="rider-spots.js"></script>
+<script src="rider-themes.js"></script>
 <script>
 const REGIONS = ['수도권', '강원', '세종·충청', '전라', '경상', '제주'];
 const REGION_SHORT = { '수도권': '수도', '강원': '강원', '세종·충청': '충청', '전라': '전라', '경상': '경상', '제주': '제주' };
@@ -3832,6 +3943,211 @@ function openRider(id) {
   } catch (e) {}
 }
 
+/* ===== v5.5 라이더 테마 코스 · 계절별 안전 안내 (rider-themes.js · 2026-12-24 갱신) ===== */
+const THEME_RAW = Array.isArray(window.ROCENT_RIDER_COURSES) ? window.ROCENT_RIDER_COURSES : [];
+const THEME_UPDATED = window.ROCENT_RIDER_COURSES_UPDATED || '';
+const THEME_KIND_LABEL = { lake: '호수 일주', pass: '고갯길' };
+const ICE_RAW = Array.isArray(window.ROCENT_SEASON_ALERTS) ? window.ROCENT_SEASON_ALERTS : [];
+const ICE_UPDATED = window.ROCENT_SEASON_ALERTS_UPDATED || '';
+const ICE_META = window.ROCENT_SEASON_ALERTS_META || {};
+const SEASON_LABEL = { winter: '겨울', spring: '봄', summer: '여름', autumn: '가을' };
+
+/* 계절 판정 — season 값은 'winter' 기본, 다른 계절 값으로 확장 가능 */
+function currentSeason(date) {
+  const d = date || new Date();
+  const m = d.getMonth() + 1;
+  if (m === 12 || m <= 2) return 'winter';
+  if (m <= 5) return 'spring';
+  if (m <= 8) return 'summer';
+  return 'autumn';
+}
+function seasonLabel(s) {
+  return SEASON_LABEL[s || currentSeason()] || '계절';
+}
+
+function themeToPlace(c) {
+  const stops = Array.isArray(c.stops) ? c.stops : [];
+  const first = stops[0] || { lat: 0, lng: 0 };
+  const lat = Number(first.lat), lng = Number(first.lng);
+  const stopNames = stops.map(s => s.name).join(' → ');
+  return {
+    id: 'theme_' + c.id,
+    themeCourse: true,
+    themeKind: c.kind,
+    kindLabel: c.kindLabel || THEME_KIND_LABEL[c.kind] || '테마',
+    region: c.region,
+    cat: '라이더 테마 코스',
+    name: c.title,
+    addr: (c.area || c.region || '') + ' · ' + stops.length + '개 경유지',
+    lat: lat, lng: lng,
+    themeArea: c.area || '',
+    story: String(c.story || ''),
+    tip: [c.tip, stopNames ? '경유지: ' + stopNames : ''].filter(Boolean).join(' '),
+    naverQuery: first.name ? (first.name + ' ' + (first.addr || '')) : c.title,
+    mapsUrl: 'https://maps.google.com/?q=' + lat.toFixed(6) + ',' + lng.toFixed(6)
+  };
+}
+const THEME_PLACES = THEME_RAW.map(themeToPlace);
+const THEME_BY_ID = new Map(THEME_PLACES.map(p => [p.id, p]));
+let themeKind = '전체';
+
+function iceToPlace(a) {
+  const lat = Number(a.lat), lng = Number(a.lng);
+  return {
+    id: 'ice_' + a.id,
+    ice: true,
+    alertType: a.alertType || 'blackice',
+    season: a.season || 'winter',
+    region: a.region,
+    cat: '겨울 안전 · 블랙아이스',
+    name: a.name,
+    addr: a.addr || '',
+    lat: lat, lng: lng,
+    story: String(a.voiceScript || ''),
+    voiceScript: String(a.voiceScript || ''),
+    speechTip: String(a.tip || ''),
+    tip: [a.tip, a.source ? '출처: ' + a.source : ''].filter(Boolean).join(' · '),
+    source: a.source || '',
+    sourceDetail: a.sourceDetail || '',
+    mapsUrl: 'https://maps.google.com/?q=' + lat.toFixed(6) + ',' + lng.toFixed(6)
+  };
+}
+const ICE_PLACES = ICE_RAW.map(iceToPlace);
+const ICE_BY_ID = new Map(ICE_PLACES.map(p => [p.id, p]));
+
+function getSeasonAlerts(season) {
+  const s = season || currentSeason();
+  return ICE_PLACES.filter(p => p.season === s || (Array.isArray(p.season) && p.season.indexOf(s) !== -1));
+}
+
+function getThemeCourses() {
+  return THEME_PLACES.filter(p => themeKind === '전체' || p.themeKind === themeKind);
+}
+
+function updateThemeBadge() {
+  const badge = document.getElementById('themeBadge');
+  const upd = document.getElementById('themeUpdated');
+  if (upd) upd.textContent = THEME_UPDATED ? (THEME_UPDATED.replace(/-/g, '.') + ' 갱신') : '';
+  if (badge) {
+    const list = getThemeCourses();
+    const lakeN = list.filter(p => p.themeKind === 'lake').length;
+    const passN = list.filter(p => p.themeKind === 'pass').length;
+    badge.textContent = '5대 호수 ' + lakeN + ' · 고갯길 ' + passN;
+  }
+}
+
+function renderThemeStrip() {
+  const strip = document.getElementById('themeStrip');
+  const section = document.getElementById('themeSection');
+  if (!strip || !section) return;
+  const list = getThemeCourses();
+  updateThemeBadge();
+  strip.innerHTML = '';
+  for (const lm of list) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'theme-card';
+    btn.dataset.theme = lm.id.slice(6);
+    btn.dataset.kind = lm.themeKind;
+    btn.setAttribute('aria-label', lm.kindLabel + ' 테마 코스 ' + lm.name + ' · 지도와 해설 열기');
+    btn.innerHTML =
+      '<span class="rider-badge theme-badge">' + escapeHtml(lm.kindLabel) + ' · ' + escapeHtml(lm.region) + '</span>' +
+      '<strong class="rider-name">' + escapeHtml(lm.name) + '</strong>' +
+      '<span class="rider-meta">' + escapeHtml(lm.addr) + '</span>' +
+      '<span class="rider-desc">' + escapeHtml(lm.story) + '</span>' +
+      '<span class="rider-go">지도 보기 · 코스 해설 듣기 →</span>';
+    btn.addEventListener('click', () => openTheme(lm.id.slice(6)));
+    strip.appendChild(btn);
+  }
+  section.hidden = state.mode !== 'pro';
+}
+
+function setThemeKind(kind) {
+  themeKind = (kind === 'lake' || kind === 'pass') ? kind : '전체';
+  document.querySelectorAll('.theme-kind-chip').forEach(c =>
+    c.setAttribute('aria-pressed', String(c.dataset.kind === themeKind))
+  );
+  renderThemeStrip();
+}
+
+/* 테마 코스 카드 탭: 코스 출발 지점으로 지도·표지판을 옮기고 차임벨과 함께 코스 해설을 재생 */
+function openTheme(id) {
+  const lm = THEME_BY_ID.get('theme_' + id);
+  if (!lm) return;
+  updateActiveSign(lm, true);
+  setStatus('live', '라이더 테마 코스 · ' + lm.name + ' (' + (lm.themeArea || lm.region) + ')');
+  speakLandmark(lm, { userInitiated: true });
+  try {
+    const sign = document.querySelector('.sign-outer');
+    if (sign && typeof sign.scrollIntoView === 'function') sign.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) {}
+}
+
+function updateIceBadge(list) {
+  const badge = document.getElementById('iceBadge');
+  const upd = document.getElementById('iceUpdated');
+  if (upd) upd.textContent = ICE_UPDATED ? (ICE_UPDATED.replace(/-/g, '.') + ' 갱신') : '';
+  if (badge) {
+    const arr = list || getSeasonAlerts();
+    badge.textContent = seasonLabel() + ' 안전 · ' + arr.length + '곳';
+  }
+}
+
+function renderIceStrip() {
+  const strip = document.getElementById('iceStrip');
+  const section = document.getElementById('iceSection');
+  if (!strip || !section) return;
+  const list = getSeasonAlerts();
+  updateIceBadge(list);
+  const notice = document.getElementById('iceNotice');
+  if (notice && ICE_META.disclaimer) {
+    notice.textContent = ICE_META.disclaimer + (ICE_META.seasonNote ? ' ' + ICE_META.seasonNote : '');
+  }
+  strip.innerHTML = '';
+  for (const lm of list) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ice-card';
+    btn.dataset.ice = lm.id.slice(4);
+    btn.dataset.alertType = lm.alertType;
+    btn.dataset.season = lm.season;
+    btn.setAttribute('aria-label', '겨울 안전 ' + lm.region + ' ' + lm.name + ' 블랙아이스 주의 구간 · 지도와 안전 안내 열기');
+    btn.innerHTML =
+      '<span class="ice-badge">겨울 안전 · ' + escapeHtml(lm.region) + '</span>' +
+      '<strong class="rider-name">' + escapeHtml(lm.name) + '</strong>' +
+      '<span class="rider-meta">' + escapeHtml(lm.addr) + '</span>' +
+      '<span class="rider-desc">' + escapeHtml(lm.story) + '</span>' +
+      '<span class="ice-source">' + escapeHtml('출처: ' + lm.source) + '</span>' +
+      '<span class="rider-go">지도 보기 · 안전 안내 듣기 →</span>';
+    btn.addEventListener('click', () => openIce(lm.id.slice(4)));
+    strip.appendChild(btn);
+  }
+  section.hidden = state.mode !== 'pro' || !list.length;
+}
+
+/* 겨울철 블랙아이스 주의 구간 카드 탭: 해당 지점으로 지도·표지판을 옮기고 차임벨과 함께 안전 안내를 재생 */
+function openIce(id) {
+  const lm = ICE_BY_ID.get('ice_' + id);
+  if (!lm) return;
+  updateActiveSign(lm, true);
+  setStatus('live', '겨울 안전 · ' + lm.name + ' (' + lm.region + ')');
+  speakLandmark(lm, { userInitiated: true });
+  try {
+    const sign = document.querySelector('.sign-outer');
+    if (sign && typeof sign.scrollIntoView === 'function') sign.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) {}
+}
+
+/* 반경 안에 새로 들어온 계절 안전 안내 지점 찾기 (주행 모드·가상 주행 연결용) */
+function nearestSeasonAlert(lat, lng, maxM) {
+  let best = null, bestD = Infinity;
+  for (const ice of getSeasonAlerts()) {
+    const d = haversineMeters(lat, lng, ice.lat, ice.lng);
+    if (d <= maxM && d < bestD) { bestD = d; best = ice; }
+  }
+  return best ? { place: best, dist: bestD } : null;
+}
+
 /* ===== v5.1 음성 해설 플레이어: ① 오디 공식 성우 MP3 → ② 내장 AI 음성 → ③ 기기 TTS ===== */
 const ODII_AUDIO = (window.ODII_AUDIO && window.ODII_AUDIO.items) ? window.ODII_AUDIO : null;
 const AUDIO_BASE = ODII_AUDIO ? (ODII_AUDIO.base || '') : '';
@@ -3963,6 +4279,9 @@ function localSourceFor(lm) {
 }
 
 function audioSourceFor(lm) {
+  // 테마 코스·겨울 안전 안내는 같은 이름의 오디 관광지가 있어도 공식 성우 녹음을 쓰지 않고
+  // 코스 해설·안전 voiceScript 를 구어체 도슨트 TTS 로 들려줌
+  if (lm && (lm.ice || lm.themeCourse)) return null;
   const e = odiiAudioEntry(lm);
   if (e && e[0]) {
     const raw = e[2] || lm.name;
@@ -3986,6 +4305,14 @@ function buildDocentScript(lm, opts) {
   const name = cleanDocentName(lm.name);
   const addr = cleanDocentText(lm.addr || '');
   const theme = cleanDocentText(lm.theme || '');
+  if (lm.ice) {
+    // 겨울철 블랙아이스 안전 안내: 지도 위 지점 안내가 아니라 짧은 경고문 그대로 들려줌
+    const out = [cleanDocentText(lm.voiceScript || lm.story || '')];
+    const speechTip = cleanDocentText(lm.speechTip || '');
+    if (speechTip) out.push(speechTip);
+    out.push(DOCENT_CLOSINGS[quizHash(String(lm.id || name)) % DOCENT_CLOSINGS.length]);
+    return dedupeDocentSentences(out.join(' '));
+  }
   const parts = ['지금 지나시는 곳은 ' + region + '의 ' + name + '입니다.'];
 
   if (mode === 'intro') {
@@ -4711,7 +5038,7 @@ function fmtDist(m) {
 }
 
 function getLandmark(id) {
-  return PLACE_BY_ID.get(id) || FESTIVAL_BY_ID.get(id) || RIDER_BY_ID.get(id) || ALL_PLACES[0];
+  return PLACE_BY_ID.get(id) || FESTIVAL_BY_ID.get(id) || RIDER_BY_ID.get(id) || THEME_BY_ID.get(id) || ICE_BY_ID.get(id) || ALL_PLACES[0];
 }
 
 function getCourse(id) {
@@ -4799,7 +5126,11 @@ function setMode(mode) {
   document.getElementById('proPanel').hidden = fam;
   const riderSection = document.getElementById('riderSection');
   if (riderSection) riderSection.hidden = fam;
-  if (!fam) renderRiderStrip();
+  const themeSection = document.getElementById('themeSection');
+  if (themeSection) themeSection.hidden = fam;
+  const iceSection = document.getElementById('iceSection');
+  if (iceSection) iceSection.hidden = fam || !getSeasonAlerts().length;
+  if (!fam) { renderRiderStrip(); renderThemeStrip(); renderIceStrip(); }
   document.getElementById('courseSection').hidden = !fam;
   const festSection = document.getElementById('festivalSection');
   if (festSection) festSection.hidden = !fam || !getActiveFestivals().length;
@@ -4824,7 +5155,8 @@ function googleMapUrl(lm) {
   return 'https://www.google.com/maps/search/?api=1&query=' + lm.lat.toFixed(6) + ',' + lm.lng.toFixed(6);
 }
 function naverMapUrl(lm) {
-  return 'https://map.naver.com/p/search/' + encodeURIComponent(lm.name + (lm.addr ? ' ' + lm.addr : ''));
+  const q = lm.naverQuery || (lm.name + (lm.addr ? ' ' + lm.addr : ''));
+  return 'https://map.naver.com/p/search/' + encodeURIComponent(q);
 }
 function kakaoMapUrl(lm) {
   return 'https://map.kakao.com/link/map/' + encodeURIComponent(lm.name) + ',' + lm.lat.toFixed(6) + ',' + lm.lng.toFixed(6);
@@ -4835,9 +5167,15 @@ function updateActiveSign(lm, persist = false) {
   document.getElementById('activeRegion').textContent = lm.region;
   document.getElementById('activeCat').textContent = lm.odii
     ? ('오디 공식' + (lm.theme ? ' · ' + lm.theme : ''))
-    : (lm.rider ? (lm.cat + ' · ' + (RIDER_KIND_LABEL[lm.riderKind] || '카페')) : (lm.partner ? (lm.cat + ' · 로컬 파트너') : lm.cat));
+    : (lm.ice ? lm.cat
+      : (lm.themeCourse ? (lm.cat + ' · ' + (lm.kindLabel || THEME_KIND_LABEL[lm.themeKind] || '테마'))
+        : (lm.rider ? (lm.cat + ' · ' + (RIDER_KIND_LABEL[lm.riderKind] || '카페')) : (lm.partner ? (lm.cat + ' · 로컬 파트너') : lm.cat))));
   const storyLabel = document.getElementById('storyLabel');
-  if (storyLabel) storyLabel.textContent = lm.odii ? '오디 공식 안내' : (lm.festival ? '이달의 축제 안내' : (lm.rider ? '라이더 카페·식당 안내' : '표지판 25초 해설'));
+  if (storyLabel) storyLabel.textContent = lm.odii ? '오디 공식 안내'
+    : (lm.festival ? '이달의 축제 안내'
+      : (lm.ice ? '겨울 안전 안내'
+        : (lm.themeCourse ? '라이더 테마 코스 안내'
+          : (lm.rider ? '라이더 카페·식당 안내' : '표지판 25초 해설'))));
   document.getElementById('activeTitle').textContent = lm.name;
   document.getElementById('activeAddr').textContent = lm.odii
     ? (lm.addr + ' · ' + lm.lat.toFixed(5) + ', ' + lm.lng.toFixed(5))
@@ -5279,7 +5617,11 @@ function drainNarrationQueue() {
   if (!next || !next.lm) return false;
   if (state.simTimer) {
     updateActiveSign(next.lm, true);
-    setStatus('sim', '가상 주행 중 · [' + next.lm.region + '] "' + next.lm.name + '" 표지판 통과 감지!');
+    if (next.lm.ice) {
+      setStatus('sim', '가상 주행 중 · 겨울 안전 · [' + next.lm.region + '] "' + next.lm.name + '" 결빙 주의 구간 안내');
+    } else {
+      setStatus('sim', '가상 주행 중 · [' + next.lm.region + '] "' + next.lm.name + '" 표지판 통과 감지!');
+    }
   } else if (autoOn) {
     markDrivePlayed(next.lm.id);
     updateActiveSign(next.lm, true);
@@ -5342,6 +5684,8 @@ let autoOn = false;              // 주행 모드(자동 음성) 켜짐 여부
 let driveWakeLock = null;        // 화면 꺼짐 방지 Wake Lock 센티널
 let driveUnlockCtx = null;       // AudioContext 언락용
 let driveZone = new Set();       // 직전 GPS 측정에서 반경 안에 있던 명소 id
+let iceZone = new Set();         // 직전 GPS 측정에서 반경 안에 있던 겨울철 안전 안내(블랙아이스) id
+const SIM_ICE_RADIUS_M = 2000;   // 가상 주행에서 '지금 지나는 곳' 주변 블랙아이스 안내를 대기열에 올리는 반경
 const sessionPlayed = new Map(); // id -> timestamp(ms), 10분 쿨다운 (메모리 전용)
 
 function fmtRadius(m) {
@@ -5478,6 +5822,21 @@ function findNearestPlace(lat, lng) {
   return { place: place, dist: dist };
 }
 
+/* 반경 안에 새로 들어온 겨울철 블랙아이스 주의 구간 — 이미 안내한 곳(10분 쿨다운)·이미 들어가 있던 곳은 건너뜀 */
+function findNewSeasonAlert(lat, lng, maxM) {
+  let best = null, bestD = Infinity;
+  const zone = new Set();
+  for (const ice of getSeasonAlerts()) {
+    const d = haversineMeters(lat, lng, ice.lat, ice.lng);
+    if (d <= maxM) {
+      zone.add(ice.id);
+      if (!iceZone.has(ice.id) && canDrivePlay(ice.id) && d < bestD) { bestD = d; best = ice; }
+    }
+  }
+  iceZone = zone;
+  return best ? { place: best, dist: bestD } : null;
+}
+
 function computeDriveZone(lat, lng) {
   const zone = new Set();
   for (const lm of ALL_PLACES) {
@@ -5530,7 +5889,26 @@ function evaluateDriveAtPosition() {
   const zone = computeDriveZone(state.userLat, state.userLng);
   const newlyEntered = new Set();
   for (const id of zone) { if (!driveZone.has(id)) newlyEntered.add(id); }
-  driveZone = zone;
+
+  // 겨울철 블랙아이스 주의 구간: 반경에 새로 들어오면 앞 해설을 끊지 않고 대기열에 올려 안내
+  const iceNow = findNewSeasonAlert(state.userLat, state.userLng, state.radiusM);
+  if (iceNow) {
+    if (isNarrationActive() || narrationQueue.length) {
+      if (enqueueNarration(iceNow.place, iceNow.dist)) {
+        const cur = getLandmark(state.speakingId || state.pendingId);
+        setStatus('live', '주행 중 · ' + (cur ? cur.name + ' 해설이 끝나면 ' : '') + '겨울 안전 · ' + iceNow.place.name + ' 안내를 이어서 들려드려요 (대기 ' + narrationQueue.length + '건)');
+      }
+      driveZone = zone;
+    } else {
+      markDrivePlayed(iceNow.place.id);
+      updateActiveSign(iceNow.place, true);
+      setStatus('live', '주행 자동 안내 · 겨울 안전 · ' + iceNow.place.name + ' 결빙 주의 구간 반경 진입 (' + fmtDist(iceNow.dist) + ')');
+      if (state.autoSpeak) speakLandmark(iceNow.place);
+      return;
+    }
+  } else {
+    driveZone = zone;
+  }
 
   if (isNarrationActive()) {
     // 재생 중에도 반경에 새로 들어온 미재생 명소가 있으면 대기열에 넣어 해설이 끝난 뒤 자연스럽게 이어서 안내
@@ -5584,6 +5962,7 @@ function startDrive() {
   stopSim();
   stopSpeaking();
   driveZone = new Set();
+  iceZone = new Set();
   setDriveUI(true);
   requestDriveWakeLock();
   if (navigator.geolocation) {
@@ -5606,6 +5985,7 @@ function endDrive(showStatus) {
   autoOn = false;
   driveUnlocked = false;
   driveZone = new Set();
+  iceZone = new Set();
   clearNarrationQueue();
   stopGps();
   releaseDriveWakeLock();
@@ -5728,11 +6108,25 @@ function runSimStep() {
     // 앞선 해설을 뚝 끊지 않고 대기열(최대 2건)에 넣었다가 끝난 뒤 차임벨과 함께 이어서 안내
     const queued = enqueueNarration(lm, null);
     if (queued) setStatus('sim', '가상 주행 중 · [' + lm.region + '] "' + lm.name + '" 대기열 추가 (앞 해설이 끝나면 이어서 안내)');
+    queueSimSeasonAlert(lm);
     return;
   }
   updateActiveSign(lm, true);
   setStatus('sim', '가상 주행 중 · [' + lm.region + '] "' + lm.name + '" 표지판 통과 감지!');
   if (state.autoSpeak) speakLandmark(lm);
+  queueSimSeasonAlert(lm);
+}
+
+/* 가상 주행: 지금 지나는 명소 좌표 반경(SIM_ICE_RADIUS_M) 안에 블랙아이스 주의 구간이 있으면
+   앞 해설이 끝난 뒤 이어 들을 수 있게 대기열에 올린다 (기본 화면·기존 시나리오는 그대로 유지) */
+function queueSimSeasonAlert(lm) {
+  if (!lm) return false;
+  const near = nearestSeasonAlert(lm.lat, lm.lng, SIM_ICE_RADIUS_M);
+  if (!near || !canDrivePlay(near.place.id)) return false;
+  markDrivePlayed(near.place.id);
+  const queued = enqueueNarration(near.place, near.dist);
+  if (queued) setStatus('sim', '가상 주행 중 · 겨울 안전 · "' + near.place.name + '" 대기열 추가 (앞 해설이 끝나면 이어서 안내)');
+  return queued;
 }
 
 function toggleSim() {
@@ -5934,6 +6328,9 @@ document.getElementById('proFood').addEventListener('click', () => setCategory('
 document.querySelectorAll('.rider-kind-chip').forEach(ch => {
   ch.addEventListener('click', () => setRiderKind(ch.dataset.kind));
 });
+document.querySelectorAll('.theme-kind-chip').forEach(ch => {
+  ch.addEventListener('click', () => setThemeKind(ch.dataset.kind));
+});
 
 document.querySelectorAll('.mode-tab').forEach(tab => {
   tab.addEventListener('click', () => {
@@ -6030,6 +6427,8 @@ applyRate(state.rate);
 renderCourseStrip();
 renderFestivalStrip();
 renderRiderStrip();
+renderThemeStrip();
+renderIceStrip();
 updateActiveSign(getLandmark(state.selectedId), false);
 setDriveUI(false);
 
