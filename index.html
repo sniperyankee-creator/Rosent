@@ -3599,7 +3599,10 @@ function renderFestivalStrip() {
   if (!list.length) { section.hidden = true; strip.innerHTML = ''; return; }
   section.hidden = state.mode === 'pro';
   strip.innerHTML = '';
-  if (badge) badge.textContent = '이달의 축제 ' + list.length + '곳';
+  if (badge) {
+    const nowN = list.filter(x => festivalStatus(x).key === 'now').length;
+    badge.textContent = '총 ' + list.length + '곳 · 진행 중 ' + nowN + '곳';
+  }
   for (const f of list) {
     const st = festivalStatus(f);
     const btn = document.createElement('button');
