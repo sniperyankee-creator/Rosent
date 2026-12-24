@@ -16,8 +16,10 @@
      바텀 시트 · 슬림 탑바/검색/맵) 반영, 정적 쉘 파일 목록은 v9와 동일(캐시 이름만 상향).
    - v11: v8.0 오디오 컴패니언 피벗(브랜드 태그라인 · 첫 방문 2-모드 선택 · 들은 핀 회색 디밍 · 라이브 레이더 상태 라인 ·
      미니 플레이어 -15s 되감기 · 상용 내비 런처 · 드로어 간격 수정) 반영, 정적 쉘 파일 목록은 v10과 동일(캐시 이름만 상향).
+   - v12: v8.1 원탭 시작 레이더 버튼(#companionRadar 를 실제 <button> 으로 — 대기 '자동 해설 시작' 탭 → startDrive() ·
+     활성 '감지 중 · 다음 명소 약 X.X km' + '중지' 재탭 → 정지) 반영, 정적 쉘 파일 목록은 v11과 동일(캐시 이름만 상향).
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v11';
+const CACHE = 'rocent-pwa-v12';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',
