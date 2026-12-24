@@ -5962,6 +5962,14 @@ function applySearch(q) {
     document.querySelectorAll('.region-chip').forEach(c =>
       c.setAttribute('aria-pressed', String(c.dataset.region === '전국'))
     );
+    // 검색어가 있으면 분류 필터를 전체로 풀어 라이더 카페·식당 등 모든 결과를 찾을 수 있게 함
+    if (state.filterCat !== '전체') {
+      state.filterCat = '전체';
+      document.querySelectorAll('.cat-chip').forEach(c =>
+        c.setAttribute('aria-pressed', String(c.dataset.cat === '전체'))
+      );
+      updateProCards();
+    }
   }
   searchClear.hidden = !q;
   renderList();
