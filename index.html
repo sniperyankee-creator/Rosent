@@ -439,7 +439,7 @@ body[data-tab="nav"] .wrap { padding-bottom: 0; }
   overflow: hidden;
   border: 1px solid var(--line);
   background: var(--map-bg);
-  height: clamp(320px, calc(100dvh - 300px - var(--safe-top) - var(--safe-bottom)), 760px);
+  height: clamp(320px, calc(100dvh - 350px - var(--safe-top) - var(--safe-bottom)), 760px);
 }
 .nav-map { position: absolute; inset: 0; width: 100%; height: 100%; background: var(--map-bg); }
 .nav-map-fallback {
@@ -969,7 +969,7 @@ body[data-drawer="open"] .menu-scrim { opacity: 1; pointer-events: auto; }
 }
 .quick-btn .glyph { width: 16px; height: 16px; color: var(--accent); }
 .btn {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+  display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%;
   min-height: 48px; padding: 10px 14px; border: 0; background: transparent;
   text-align: left; font-size: 13.5px; font-weight: 600; color: var(--ink);
 }
@@ -1170,8 +1170,6 @@ body[data-mode="pro"] .panel, body[data-mode="pro"] .pro-card { border-color: va
           </div>
         </div>
 
-        <p class="nav-notice" id="navNotice" role="status" aria-live="polite" hidden>출발지와 목적지를 고르면 무료 오픈 지도(OSRM 공개 경로 서버)에서 실제 도로 경로를 찾아 지도에 그리고, 경로 주변 명소·이달의 축제·블랙아이스 주의 구간을 안내해요.</p>
-
         <div class="nav-pins-wrap" id="navPinsWrap" hidden>
           <p class="nav-pins-head" id="navPinsHead">경로 주변 안내 (도로 회랑 기준)</p>
           <div class="nav-pins" id="navPins" aria-label="경로 주변 명소·축제·라이더·블랙아이스 목록"></div>
@@ -1179,6 +1177,7 @@ body[data-mode="pro"] .panel, body[data-mode="pro"] .pro-card { border-color: va
 
         <details class="fold nav-info-fold">
           <summary>경로 안내 정보 · 외부 지도 앱</summary>
+          <p class="nav-notice" id="navNotice" role="status" aria-live="polite" hidden>출발지와 목적지를 고르면 무료 오픈 지도(OSRM 공개 경로 서버)에서 실제 도로 경로를 찾아 지도에 그리고, 경로 주변 명소·이달의 축제·블랙아이스 주의 구간을 안내해요.</p>
           <p class="nav-route-meta" id="navRouteMeta">출발지 선택: 내 위치(GPS) 또는 프리셋·검색 · 목적지 선택: 자동완성 검색·빠른 목적지 칩</p>
           <div class="nav-legend" id="navLegend" aria-hidden="true">
             <span><i style="background:#1E3A5F"></i>실제 도로 경로</span>
