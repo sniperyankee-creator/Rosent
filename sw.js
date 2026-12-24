@@ -13,7 +13,7 @@
    - v9: v6.3 프리미엄 모빌리티 폴리시(모드 전환 0px 고정 · 종료 버튼 크림슨 고대비 · 글래스 헤더/하단 탭 ·
      슬림 미니 필 '미리보기' · 라이더·전문가 딥 네이비 콕핏) 반영, 정적 쉘 파일 목록은 v8과 동일(캐시 이름만 상향).
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v9';
+const CACHE = 'rocent-pwa-v10';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',
