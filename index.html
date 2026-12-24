@@ -665,6 +665,12 @@ body[data-tab="nav"] .wrap { padding-bottom: 0; }
   position: absolute; left: -1.5px; top: -1.5px; width: 3px; height: 3px; border-radius: 999px;
   background: var(--ink); opacity: 0.5; pointer-events: none;
 }
+/* 겹침으로 알약이 옆으로 비켜 놓으면 → 실제 좌표 점과 알약을 잇는 1px 실선 */
+.wx-lead {
+  position: absolute; left: 0; top: 0; height: 1px; width: var(--wx-len, 0px);
+  background: var(--ink); opacity: 0.32; transform-origin: 0 50%;
+  transform: translateY(-0.5px) rotate(var(--wx-ang, 0deg)); pointer-events: none;
+}
 .wx-pill {
   position: absolute; left: var(--wx-dx, 0px); top: var(--wx-dy, 0px);
   transform: translate(-50%, -50%);
@@ -8197,8 +8203,11 @@ function weatherPillHtml(r, info, off, active) {
   const tone = info.kind === 'snow' ? ' wx-snow' : (info.kind === 'rain' ? ' wx-rain' : '');
   const tip = r.name + ' ' + weatherTempText(info.rawTemp) + ' · ' + info.text +
     (info.windWarn ? ' · 강풍 주의' : '') + (info.iceWarn ? ' · 영하 결빙 위험' : '');
+  const lead = (dx || dy)
+    ? '<i class="wx-lead" style="--wx-len:' + Math.round(Math.sqrt(dx * dx + dy * dy)) + 'px;--wx-ang:' + (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1) + 'deg" aria-hidden="true"></i>'
+    : '';
   return '<span class="wx-anchor">' +
-    '<i class="wx-dot" aria-hidden="true"></i>' +
+    '<i class="wx-dot" aria-hidden="true"></i>' + lead +
     '<button type="button" class="wx-pill wx-kind-' + info.kind + tone + (warn ? ' wx-warn' : '') + (active ? ' is-active' : '') + '"' +
     ' data-wx="' + r.id + '" style="--wx-dx:' + dx + 'px;--wx-dy:' + dy + 'px"' +
     ' aria-label="' + escapeHtml(tip) + '">' +

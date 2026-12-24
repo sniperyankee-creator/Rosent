@@ -140,7 +140,7 @@ npx vercel --prod        # Framework Preset: Other, Output Directory: . (현재 
 `web/rocent-pwa-test/` 에 테스트 전용 하네스가 있습니다 (앱 폴더 밖, 배포 불필요).
 
 ```bash
-python3 web/rocent-pwa-test/run.py              # QuickJS/DOM 시나리오 551개 (v8.5 S36 전국 날씨 레이어 · Open-Meteo 배치·10분 캐시·알약 마커·주의 조건·토글·실패 생략 + v8.4 S35 + v8.3 S34)
+python3 web/rocent-pwa-test/run.py              # QuickJS/DOM 시나리오 552개 (v8.5 S36 전국 날씨 레이어 · Open-Meteo 배치·10분 캐시·알약 마커·주의 조건·토글·실패 생략 + v8.4 S35 + v8.3 S34)
 python3 web/rocent-pwa-test/test_http_and_sw.py # 로컬 HTTP·오디 CDN 표본·manifest/아이콘·sw.js 동작 432개 (v8.5 S36 정적 검사·캐시 v16 포함)
 python3 web/rocent-pwa-test/make_icons.py       # 블루 나침반 아이콘·파비콘·OG 이미지 재생성 (Pillow)
 ```
