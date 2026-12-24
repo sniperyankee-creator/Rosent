@@ -8475,6 +8475,7 @@ document.querySelectorAll('.mode-tab').forEach(tab => {
       setCategory('전체');
     }
     setMode(m);
+    if (m === 'family' && state.tab === 'rider') setTab('nav');
   });
 });
 
@@ -8534,9 +8535,21 @@ document.querySelectorAll('.cat-chip').forEach(ch => {
   ch.addEventListener('click', () => setCategory(ch.dataset.cat));
 });
 
-/* v6.0 하단 5탭 + 공공데이터 통합 탐색 칩 */
+/* v6.0 하단 5탭 + 공공데이터 통합 탐색 칩
+   · 라이더·안전 탭으로 들어가면 라이더·전문가 모드로, 축제·여권 탭으로 들어가면 가족·교육 모드로 자동 전환 */
 document.querySelectorAll('.tab-btn').forEach(btn => {
-  btn.addEventListener('click', () => setTab(btn.dataset.tab));
+  btn.addEventListener('click', () => {
+    const tab = btn.dataset.tab;
+    if (tab === 'rider' && state.mode !== 'pro') {
+      if (state.courseId) { state.courseId = null; updateCourseUI(); }
+      setCategory('라이더 성지');
+      setMode('pro');
+    } else if ((tab === 'festival' || tab === 'passport') && state.mode === 'pro') {
+      if (state.filterCat === '라이더 성지' || state.filterCat === '맛집·카페') setCategory('전체');
+      setMode('family');
+    }
+    setTab(tab);
+  });
 });
 document.querySelectorAll('.pub-kind-chip').forEach(ch => {
   ch.addEventListener('click', () => setPublicKind(ch.dataset.kind));
