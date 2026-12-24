@@ -7278,6 +7278,7 @@ const NAV_PLACE_CAP = 8;
 const NAV_ICE_CAP = 4;
 const NAV_FEST_CAP = 2;
 const NAV_RIDER_CAP = 3;
+const NAV_PUBLIC_CAP = 3;
 const NAV_TRIGGER_RADIUS_M = 3000;
 const NAV_SIM_TICK_MS = 300;
 const NAV_SIM_DURATION_MS = 45000;
@@ -7757,8 +7758,9 @@ function navBuildCorridor(route, riderInclude) {
   proj.filter(x => x.kind === 'festival').sort((a, b) => a.score - b.score).slice(0, NAV_FEST_CAP).forEach(x => tryPick(x, 0));
   const placeGap = Math.max(3000, route.distanceM * 0.035);
   const pubOn = navPublicIncluded();
-  const placeList = proj.filter(x => x.kind === 'place' || (pubOn && x.kind === 'public')).sort((a, b) => a.score - b.score);
-  const placeCap = riderInclude ? Math.max(1, NAV_PLACE_CAP - 1) : NAV_PLACE_CAP;
+  const placeList = proj.filter(x => x.kind === 'place').sort((a, b) => a.score - b.score);
+  let placeCap = riderInclude ? Math.max(1, NAV_PLACE_CAP - 1) : NAV_PLACE_CAP;
+  if (pubOn) placeCap = Math.max(1, placeCap - NAV_PUBLIC_CAP);   // 공공데이터 몫을 따로 비워 둠
   let placeCount = 0;
   for (let i = 0; i < placeList.length && placeCount < placeCap; i++) {
     if (tryPick(placeList[i], placeGap)) placeCount++;
@@ -7768,6 +7770,13 @@ function navBuildCorridor(route, riderInclude) {
     let riderCount = 0;
     for (let i = 0; i < riderList.length && riderCount < NAV_RIDER_CAP; i++) {
       if (tryPick(riderList[i], placeGap / 2)) riderCount++;
+    }
+  }
+  if (pubOn) {
+    const pubList = proj.filter(x => x.kind === 'public').sort((a, b) => a.score - b.score);
+    let pubCount = 0;
+    for (let i = 0; i < pubList.length && pubCount < NAV_PUBLIC_CAP; i++) {
+      if (tryPick(pubList[i], placeGap / 2)) pubCount++;
     }
   }
   picked.sort((a, b) => a.along - b.along);
@@ -7827,14 +7836,14 @@ function navRenderRouteMeta() {
   const left = o ? o.name : '내 위치(GPS) (출발지 미설정)';
   const right = d ? d.name : '목적지 미설정';
   if (!r) { el.textContent = left + ' → ' + right + ' · [경로 찾기]를 누르면 실제 도로 경로를 찾아요'; return; }
-  const counts = { place: 0, festival: 0, rider: 0, ice: 0 };
+  const counts = { place: 0, festival: 0, rider: 0, ice: 0, public: 0 };
   for (let i = 0; i < navState.corridor.length; i++) {
     const k = navState.corridor[i].kind;
     if (counts[k] != null) counts[k]++;
   }
   el.textContent = left + ' → ' + right + ' · ' + (r.source === 'osrm' ? 'OSRM 실제 도로 경로' : '직선 참고 경로(폴백)') +
     ' ' + navFmtKm(r.distanceM) + ' · 약 ' + navFmtTime(r.durationS) +
-    ' · 경로 주변 ' + navState.corridor.length + '곳 (명소 ' + counts.place + ' · 축제 ' + counts.festival + ' · 라이더 ' + counts.rider + ' · 블랙아이스 ' + counts.ice + ')';
+    ' · 경로 주변 ' + navState.corridor.length + '곳 (명소 ' + counts.place + ' · 축제 ' + counts.festival + ' · 라이더 ' + counts.rider + ' · 블랙아이스 ' + counts.ice + (counts.public ? ' · 공공 명소 ' + counts.public : '') + ')';
 }
 function navRenderPins() {
   const box = document.getElementById('navPins');
