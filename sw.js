@@ -38,8 +38,12 @@
      '고급' 배지 옆에는 반드시 실제 고급휘발유(B034) 가격만) · 일반·경유·LPG 핀 유종 꼬리표 · 유종 필터별 정확한 가격(휘발유 필터에는 고급 배지 제외) ·
      같은 자리(근접 좌표·겹치는 픽셀) 주유소·LPG 핀 위로 쌓아 비켜 배치(가람Self ↔ SK 남세종충전소) · 유가 핀 전용 pane(z-index 640)으로 날씨 알약 위에 표시
      반영(정적 셸 파일 목록은 v18과 동일, 캐시 이름만 상향)
+   - v20: v9.0 스냅맵(Snap Map) 풀블리드 100dvh 지도 캔버스 · Apple 리퀴드 글래스(Liquid Glass) UI(라이트·다크 자동 · prefers-reduced-transparency/구형 WebView 폴백) ·
+     접이식 하단 독(#dockCollapseBtn ▾/▴ · 슬림 필 로슨트 · 재생/일시정지 + 펼치기 · localStorage rocent_dock_collapsed_v1 · 탭 전환 자동 펼침) ·
+     탐색·축제·라이더·여권 내부 스크롤 바텀 시트 · 공공데이터 API 허브(public-api-hub.js 프리캐시 · window.ROCENT_API_HUB · ☰ 드로어 목록) 반영
+     (정적 셸 파일 목록은 v19 + public-api-hub.js)
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v19';
+const CACHE = 'rocent-pwa-v20';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',
@@ -49,7 +53,7 @@ const LOCAL_AUDIO_FILES = [
 
 const SHELL = [
   './', './index.html', './manifest.json',
-  './odii-data.js', './odii-audio.js', './festivals.js', './rider-spots.js', './rider-themes.js', './public-places.js', './civic-places.js', './hot-places.js',
+  './odii-data.js', './odii-audio.js', './festivals.js', './rider-spots.js', './rider-themes.js', './public-places.js', './civic-places.js', './hot-places.js', './public-api-hub.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
   './icons/apple-touch-icon-180.png', './icons/og-image.png',
   './icons/favicon.ico', './icons/favicon-32.png', './icons/favicon-16.png'

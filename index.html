@@ -1487,6 +1487,421 @@ body[data-mode="pro"] .panel, body[data-mode="pro"] .pro-card { border-color: va
 .mode-intro-card .mic-sub { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
 .mode-intro-card .mic-desc { font-size: 12.5px; font-weight: 500; color: var(--muted); line-height: 1.55; word-break: keep-all; }
 
+/* ==========================================================================
+   v9.0 — Snap Map 풀블리드 100dvh · Apple Liquid Glass · 접이식 하단 독 · 공공 API 허브
+   --------------------------------------------------------------------------
+   · 앱 셸(.wrap)은 100dvh 고정, 지도(#navStage)가 화면 전체를 채우고
+     상단 바·검색 필·우측 클러스터·유종 칩·하단 독은 지도 위 플로팅 레이어.
+   · 탐색·축제·라이더·여권 탭은 지도 위로 올라오는 내부 스크롤 바텀 시트.
+   · 글래스 표면: rgba(255,255,255,0.68) 라이트 / rgba(18,22,30,0.62) 다크,
+     blur(22px) saturate(180%), 1px 스페큘러 헤어라인, inset 상단 하이라이트.
+   · 과한 네온·그라데이션·새 키프레임 0 (절제된 프리미엄 글래스만).
+   · 접힌 독: body[data-dock="collapsed"] → 슬림 필 1줄 + 지도 85%+ 열림.
+   ========================================================================== */
+:root, :root[data-theme="light"] {
+  --glass-bg: rgba(255, 255, 255, 0.68);
+  --glass-bg-strong: rgba(255, 255, 255, 0.84);
+  --glass-border: rgba(255, 255, 255, 0.58);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  --glass-shadow: 0 1px 1px rgba(0, 0, 0, 0.04), 0 12px 30px -14px rgba(0, 0, 0, 0.30);
+  --glass-shadow-up: 0 -1px 1px rgba(0, 0, 0, 0.03), 0 -16px 36px -18px rgba(0, 0, 0, 0.34);
+  --glass-blur: blur(22px) saturate(180%);
+  --glass-radius: 26px;
+  --glass-radius-sm: 22px;
+  /* v9.0 하단 독 스택(아래→위): 티커 36 + 간격 10 + 5탭 62 + 간격 8 + 미니 플레이어 85 + 간격 8 + 레이더·런처 행 32 = 241 */
+  --dock-stack-h: 241px;
+  --dock-row-bottom: calc(209px + var(--safe-bottom));
+  --dock-collapsed-h: 56px;
+  --dock-sheet-h: calc(var(--ticker-h) + 10px + 62px + var(--safe-bottom));
+  /* 플로팅 레이어 좌우 여백 — 모바일 10/12px · 데스크톱은 중앙 760px 컬럼에 맞춤 */
+  --edge: 12px;
+  --edge-tight: 10px;
+}
+@media (min-width: 820px) {
+  :root, :root[data-theme="light"], :root[data-theme="dark"] {
+    --edge: max(14px, calc(50% - 368px));
+    --edge-tight: max(12px, calc(50% - 370px));
+  }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --glass-bg: rgba(18, 22, 30, 0.62);
+    --glass-bg-strong: rgba(18, 22, 30, 0.82);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    --glass-shadow: 0 1px 1px rgba(0, 0, 0, 0.5), 0 16px 36px -14px rgba(0, 0, 0, 0.85);
+    --glass-shadow-up: 0 -1px 1px rgba(0, 0, 0, 0.5), 0 -18px 40px -18px rgba(0, 0, 0, 0.9);
+  }
+}
+:root[data-theme="dark"] {
+  --glass-bg: rgba(18, 22, 30, 0.62);
+  --glass-bg-strong: rgba(18, 22, 30, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --glass-shadow: 0 1px 1px rgba(0, 0, 0, 0.5), 0 16px 36px -14px rgba(0, 0, 0, 0.85);
+  --glass-shadow-up: 0 -1px 1px rgba(0, 0, 0, 0.5), 0 -18px 40px -18px rgba(0, 0, 0, 0.9);
+}
+
+/* ---------- 풀블리드 앱 셸 (100dvh · 스크롤 잠김 없음) ---------- */
+html, body { height: 100%; }
+body { overflow: hidden; overscroll-behavior: none; padding-bottom: 0; }
+.wrap {
+  position: fixed; inset: 0; height: 100dvh; max-width: none; margin: 0; padding: 0;
+  display: block; overflow: hidden; overscroll-behavior: none; gap: 0;
+}
+@media (min-width: 820px) {
+  .wrap { padding-left: 0; padding-right: 0; gap: 0; }
+}
+
+/* ---------- 상단 슬림 리퀴드 글래스 바 ---------- */
+.topbar {
+  position: fixed; top: calc(var(--safe-top) + 8px);
+  left: calc(var(--edge-tight) + var(--safe-left)); right: calc(var(--edge-tight) + var(--safe-right));
+  height: 48px; padding: 0 5px 0 14px; margin: 0;
+  border-radius: 24px;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  z-index: 900;
+}
+@media (min-width: 820px) {
+  .topbar { margin-left: 0; margin-right: 0; padding-left: 16px; padding-right: 6px; }
+}
+.topbar .icon-btn { border-radius: 999px; }
+.topbar .icon-btn:active { background: var(--surface-2); }
+
+/* ---------- 지도 캔버스 레이어 (#viewNav 항상 깔림 · 내부 z 격리) ---------- */
+body[data-tab] #viewNav {
+  display: block; position: absolute; inset: 0; min-width: 0; z-index: 1; isolation: isolate;
+  gap: 0;
+}
+.nav-section { position: static; }
+.nav-card { display: block; }
+.nav-stage {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  border-radius: 0; border: 0; overflow: hidden; background: var(--map-bg);
+}
+#navMap, #navMap .leaflet-container, .leaflet-container { touch-action: none; }
+/* leaflet 컨트롤 — 검색 필 아래 · 하단 독 위로 */
+.leaflet-top.leaflet-left { top: calc(var(--safe-top) + 120px); left: calc(var(--edge-tight) - 10px); }
+.leaflet-bottom.leaflet-right { bottom: calc(var(--dock-stack-h) + 6px + var(--safe-bottom)); right: calc(var(--edge-tight) - 10px); }
+.leaflet-bar {
+  border: 1px solid var(--glass-border) !important; border-radius: 14px !important; overflow: hidden;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-highlight), var(--glass-shadow) !important;
+}
+.leaflet-bar a, .leaflet-touch .leaflet-bar a {
+  width: 34px; height: 34px; line-height: 34px; background: transparent; color: var(--ink); border-bottom-color: var(--line);
+}
+.leaflet-bar a.leaflet-disabled { color: var(--ink-muted); background: transparent; }
+.leaflet-control-attribution {
+  background: var(--glass-bg) !important; color: var(--ink-muted) !important; font-size: 10px !important;
+  border-radius: 10px; padding: 1px 6px; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+.leaflet-control-attribution a { color: var(--ink-muted) !important; }
+
+/* ---------- 플로팅 목적지 검색 필 ---------- */
+.search-float {
+  position: fixed; z-index: 1050;
+  top: calc(var(--safe-top) + 64px);
+  left: calc(var(--edge-tight) + var(--safe-left)); right: calc(var(--edge-tight) + var(--safe-right));
+}
+.search-bar {
+  min-height: 48px; padding: 4px 5px 4px 14px;
+  border-radius: 24px;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+.search-bar .nav-input { min-height: 38px; }
+.search-bar .nav-side-btn { border-radius: 999px; padding: 8px 16px; }
+.nav-search-extra {
+  max-height: 52dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  border-radius: 22px;
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+
+/* ---------- 우측 플로팅 클러스터 (⌖ · 날씨 · 유가) ---------- */
+.map-locate-btn, .map-weather-btn, .map-fuel-btn {
+  width: 44px; height: 44px; right: calc(var(--edge) + var(--safe-right));
+  border-radius: 999px;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  color: var(--ink);
+}
+.map-locate-btn { top: calc(var(--safe-top) + 124px); }
+.map-weather-btn { top: calc(var(--safe-top) + 180px); }
+.map-fuel-btn { top: calc(var(--safe-top) + 236px); }
+.map-weather-btn, .map-fuel-btn { color: var(--ink-muted); }
+.map-weather-btn.is-on, .map-fuel-btn.is-on { color: var(--accent); border-color: var(--glass-border); }
+.map-locate-btn:active, .map-weather-btn:active, .map-fuel-btn:active { background: var(--glass-bg-strong); }
+
+/* ---------- 지도 위 상세 카드 (날씨 · 유가) — 글래스 ---------- */
+.wx-card, .fuel-card {
+  top: calc(var(--safe-top) + 126px); left: calc(var(--edge) + 40px);
+  width: min(262px, calc(100% - 122px));
+  border-radius: 20px;
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+
+/* ---------- 하단 경로 HUD · 유종 칩 · 코리도 목록 · 안내 접기 ---------- */
+.nav-hud {
+  z-index: 1010; left: calc(var(--edge-tight) + var(--safe-left)); right: calc(var(--edge-tight) + var(--safe-right));
+  bottom: calc(var(--dock-stack-h) + 10px + var(--safe-bottom));
+  border-radius: 22px;
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+.fuel-filters {
+  z-index: 1012; left: calc(var(--edge-tight) + var(--safe-left)); right: calc(var(--edge-tight) + var(--safe-right));
+  bottom: calc(var(--dock-stack-h) + 16px + var(--safe-bottom));
+}
+.fuel-chip {
+  border-color: var(--glass-border); background: var(--glass-bg); color: var(--ink-muted);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+.fuel-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.fuel-chip[data-fuel-filter="premium"][aria-pressed="true"] { background: var(--fuel-premium-navy); border-color: var(--fuel-premium-gold); color: var(--fuel-premium-gold); }
+.nav-pins-wrap {
+  position: fixed; z-index: 1008;
+  left: calc(var(--edge-tight) + var(--safe-left)); right: calc(var(--edge-tight) + var(--safe-right));
+  bottom: calc(var(--dock-stack-h) + 118px + var(--safe-bottom));
+  max-height: 30dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding: 10px 12px; border-radius: 22px;
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+details.nav-info-fold {
+  position: fixed; z-index: 1006;
+  top: calc(var(--safe-top) + 190px); left: calc(var(--edge) + var(--safe-left));
+  width: min(290px, calc(100% - 82px)); max-height: 44dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 8px 12px; border-radius: 18px;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+details.nav-info-fold[open] { padding-bottom: 12px; background: var(--glass-bg-strong); }
+details.nav-info-fold > summary { font-size: 11.5px; }
+
+/* ---------- 레이더 · 상용 내비 런처 (하단 독 위 1줄) ---------- */
+.companion-radar {
+  position: fixed; z-index: 1010;
+  left: calc(var(--edge) + var(--safe-left)); bottom: var(--dock-row-bottom);
+  max-width: calc(100% - 262px);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  color: var(--accent);
+}
+.companion-radar.is-live { background: var(--glass-bg-strong); color: var(--ink); }
+#companionRadarText { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-launcher {
+  position: fixed; z-index: 1010;
+  right: calc(var(--edge) + 40px + var(--safe-right)); bottom: var(--dock-row-bottom);
+  padding: 0;
+}
+.nav-launch-chip {
+  min-height: 28px; padding: 0 9px; font-size: 11px;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+@media (max-width: 560px) {
+  .nav-launcher-note { display: none; }
+}
+
+/* ---------- 하단 독: 미니 플레이어 · 5탭 · 티커 — 리퀴드 글래스 ---------- */
+.mini-player {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--glass-radius);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+.mini-cover { background: var(--surface-2); }
+.mini-back, .mini-replay, .mini-mute { background: var(--surface-2); border-color: var(--line); }
+.bottom-tabs {
+  padding: 5px;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: 28px;
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+.live-ticker {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border-top: 1px solid var(--glass-border);
+}
+
+/* 접이식 하단 독 핸들 + 접힌 슬림 필 */
+.dock-pill {
+  position: fixed; z-index: 880;
+  right: calc(var(--edge) + var(--safe-right)); bottom: var(--dock-row-bottom);
+  display: flex; align-items: center;
+}
+.dock-pill-brand, .dock-pill-sep, .dock-pill-play { display: none; }
+.dock-collapse-btn {
+  width: 34px; height: 34px; padding: 0; border-radius: 999px;
+  display: grid; place-items: center;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  color: var(--ink); font: inherit; font-size: 12px; font-weight: 700; line-height: 1;
+  transition: transform 0.18s ease;
+}
+.dock-collapse-btn:active { transform: scale(0.94); }
+.dock-collapse-ico { display: block; line-height: 1; }
+body[data-dock="collapsed"] .dock-pill {
+  left: 50%; right: auto; transform: translateX(-50%);
+  bottom: calc(10px + var(--safe-bottom));
+  gap: 7px; height: 46px; padding: 0 6px 0 16px; border-radius: 23px;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+body[data-dock="collapsed"] .dock-pill-brand {
+  display: inline-block; font-size: 12.5px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); white-space: nowrap;
+}
+body[data-dock="collapsed"] .dock-pill-sep { display: inline-block; font-size: 12px; color: var(--muted); }
+body[data-dock="collapsed"] .dock-pill-play {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 34px; padding: 0 11px; border-radius: 999px;
+  border: 0; background: var(--accent); color: var(--accent-ink);
+  font: inherit; font-size: 12px; font-weight: 700; line-height: 1; white-space: nowrap;
+}
+body[data-dock="collapsed"] .dock-pill-play.playing { background: var(--ink); color: var(--bg); }
+.dock-pill-play-ico { font-size: 10px; line-height: 1; }
+body[data-dock="collapsed"] #companionRadar,
+body[data-dock="collapsed"] .nav-launcher,
+body[data-dock="collapsed"] .mini-player,
+body[data-dock="collapsed"] .bottom-tabs,
+body[data-dock="collapsed"] .live-ticker,
+body[data-dock="collapsed"] .nav-pins-wrap,
+body[data-dock="collapsed"] details.nav-info-fold { display: none; }
+body[data-dock="collapsed"] .nav-hud { bottom: calc(var(--dock-collapsed-h) + 10px + var(--safe-bottom)); }
+body[data-dock="collapsed"] .fuel-filters { bottom: calc(var(--dock-collapsed-h) + 14px + var(--safe-bottom)); }
+body[data-dock="collapsed"] .leaflet-bottom.leaflet-right { bottom: calc(var(--dock-collapsed-h) + 6px); }
+body[data-dock="collapsed"] .toast,
+body[data-dock="collapsed"] .audio-recovery-chip { bottom: calc(var(--dock-collapsed-h) + 18px + var(--safe-bottom)); }
+body:not([data-tab="nav"]) .dock-pill { display: none; }
+body:not([data-tab="nav"]) .search-float,
+body:not([data-tab="nav"]) .companion-radar,
+body:not([data-tab="nav"]) .nav-launcher,
+body:not([data-tab="nav"]) .nav-pins-wrap,
+body:not([data-tab="nav"]) details.nav-info-fold,
+body:not([data-tab="nav"]) .nav-hud,
+body:not([data-tab="nav"]) .fuel-filters,
+body:not([data-tab="nav"]) .map-locate-btn,
+body:not([data-tab="nav"]) .map-weather-btn,
+body:not([data-tab="nav"]) .map-fuel-btn,
+body:not([data-tab="nav"]) .wx-card,
+body:not([data-tab="nav"]) .fuel-card { display: none; }
+
+/* 토스트 · 복구 칩은 하단 독 위로 */
+.toast { bottom: calc(var(--dock-stack-h) + 14px + var(--safe-bottom)); border-radius: 999px; }
+.audio-recovery-chip { bottom: calc(var(--dock-stack-h) + 14px + var(--safe-bottom)); }
+
+/* ---------- 탐색 · 축제 · 라이더 · 여권 — 지도 위로 올라오는 내부 스크롤 바텀 시트 ---------- */
+body[data-tab="explore"] #viewExplore,
+body[data-tab="festival"] #viewFestival,
+body[data-tab="rider"] #viewRider,
+body[data-tab="passport"] #viewPassport {
+  position: fixed; left: 0; right: 0; bottom: 0; top: auto;
+  z-index: 700; width: min(720px, 100%); margin: 0 auto;
+  max-height: 78dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain; touch-action: pan-y;
+  padding: 10px 14px calc(var(--dock-sheet-h) + 18px);
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border); border-bottom: 0;
+  border-radius: 28px 28px 0 0;
+  box-shadow: var(--glass-highlight), var(--glass-shadow-up);
+}
+body[data-tab="explore"] #viewExplore::before,
+body[data-tab="festival"] #viewFestival::before,
+body[data-tab="rider"] #viewRider::before,
+body[data-tab="passport"] #viewPassport::before {
+  content: ''; justify-self: center; width: 40px; height: 4px; border-radius: 999px; background: var(--line-strong);
+}
+body[data-tab="explore"] #viewExplore > *, body[data-tab="festival"] #viewFestival > *,
+body[data-tab="rider"] #viewRider > *, body[data-tab="passport"] #viewPassport > * { flex-shrink: 0; }
+
+/* 상세 시트 · 설정 드로어도 같은 글래스 언어로 */
+body[data-sheet="open"] #viewNav { z-index: 1100; }
+.detail-sheet {
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-highlight), 0 -18px 50px -20px rgba(0, 0, 0, 0.45);
+}
+.menu-drawer {
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border-left-color: var(--glass-border);
+}
+
+/* ---------- 공공데이터 API 허브 (☰ 드로어) ---------- */
+.api-hub-card { padding: 0; }
+.api-hub-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 12px 14px 10px; }
+.api-hub-title { font-size: 13px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
+.api-hub-summary { font-size: 10.5px; font-weight: 600; color: var(--ink-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.api-hub-list { display: grid; }
+.api-item { display: grid; gap: 3px; padding: 11px 14px; border-top: 1px solid var(--line); }
+.api-hub-list .api-item:first-child { border-top: 0; }
+.api-item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.api-item-name { font-size: 12.5px; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; line-height: 1.35; }
+.api-badge {
+  flex-shrink: 0; display: inline-flex; align-items: center; height: 20px; padding: 0 8px;
+  border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: 0; white-space: nowrap;
+  border: 1px solid var(--line-strong);
+}
+.api-badge.is-live { color: var(--accent); border-color: var(--accent-soft); background: var(--accent-tint); }
+.api-badge.is-bundle { color: var(--ink); border-color: var(--line-strong); background: var(--surface-2); }
+.api-badge.is-waiting { color: var(--ink-muted); border-color: var(--line); background: transparent; }
+.api-item-provider { font-size: 10.5px; font-weight: 600; color: var(--ink-muted); }
+.api-item-purpose { margin: 1px 0 0; font-size: 11px; font-weight: 500; color: var(--ink-muted); line-height: 1.5; word-break: keep-all; }
+.api-item-link { justify-self: start; margin-top: 2px; font-size: 11px; font-weight: 600; color: var(--accent); text-decoration: none; }
+.api-hub-note { margin: 0; padding: 0 6px; font-size: 11px; font-weight: 500; color: var(--ink-muted); line-height: 1.55; word-break: keep-all; }
+
+/* ---------- 구형 WebView · 투명도 줄이기 폴백 (불투명도 상승) ---------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root, :root[data-theme="light"] { --glass-bg: rgba(255, 255, 255, 0.94); --glass-bg-strong: rgba(255, 255, 255, 0.97); }
+  :root[data-theme="dark"] { --glass-bg: rgba(18, 22, 30, 0.95); --glass-bg-strong: rgba(18, 22, 30, 0.97); }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --glass-bg: rgba(18, 22, 30, 0.95); --glass-bg-strong: rgba(18, 22, 30, 0.97); }
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root, :root[data-theme="light"] { --glass-bg: rgba(255, 255, 255, 0.95); --glass-bg-strong: rgba(255, 255, 255, 0.97); }
+  :root[data-theme="dark"] { --glass-bg: rgba(18, 22, 30, 0.95); --glass-bg-strong: rgba(18, 22, 30, 0.97); }
+  .topbar, .search-bar, .mini-player, .bottom-tabs, .live-ticker, .map-locate-btn, .map-weather-btn, .map-fuel-btn,
+  .dock-collapse-btn, .dock-pill, .companion-radar, .nav-launch-chip, .fuel-chip, .nav-hud, .wx-card, .fuel-card {
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+}
+
 </style>
 
 <body data-mode="family" data-tab="nav">
@@ -2183,6 +2598,19 @@ body[data-mode="pro"] .panel, body[data-mode="pro"] .pro-card { border-color: va
       </div>
     </div>
 
+    <!-- v9.0 공공데이터 API 허브 — Live·번들·키 대기 상태를 정직하게 표시 (public-api-hub.js) -->
+    <div class="menu-group" id="apiHubGroup">
+      <div class="menu-group-label">공공데이터 API 허브</div>
+      <div class="menu-card api-hub-card">
+        <div class="api-hub-head">
+          <span class="api-hub-title">공공기관 API 연결 현황</span>
+          <span class="api-hub-summary" id="apiHubSummary">연결 현황 불러오는 중</span>
+        </div>
+        <div class="api-hub-list" id="apiHubList" role="list" aria-label="공공데이터 API 연결 목록"></div>
+      </div>
+      <p class="api-hub-note" id="apiHubNote">키가 필요한 API는 Cloudflare Worker 시크릿에 키를 등록한 뒤 준비되면 지도 레이어로 연결돼요. 키 값은 앱 코드에 넣지 않으며, 연결되지 않은 API는 ‘키 대기’로 정직하게 표시합니다.</p>
+    </div>
+
     <div class="menu-group">
       <div class="menu-group-label">안내</div>
       <div class="menu-card">
@@ -2218,6 +2646,19 @@ body[data-mode="pro"] .panel, body[data-mode="pro"] .pro-card { border-color: va
   <div class="live-ticker-track" id="liveTickerTrack"></div>
 </div>
 
+<!-- v9.0 리퀴드 글래스 접이식 하단 독 — 펼침: ▾ 핸들 · 접힘: 슬림 필(로슨트 · 재생/일시정지 + 펼치기 ▴) -->
+<div class="dock-pill" id="dockPill" role="group" aria-label="접힌 하단 독">
+  <span class="dock-pill-brand">로슨트</span>
+  <span class="dock-pill-sep" aria-hidden="true">·</span>
+  <button type="button" class="dock-pill-play" id="dockPillPlay" aria-label="재생" aria-pressed="false">
+    <span class="dock-pill-play-ico" id="dockPillPlayIcon" aria-hidden="true">▶</span>
+    <span class="dock-pill-play-label" id="dockPillPlayLabel">재생</span>
+  </button>
+  <button type="button" class="dock-collapse-btn" id="dockCollapseBtn" aria-expanded="true" aria-label="하단 독 접기" title="하단 독 접기" aria-controls="bottomTabs liveTicker miniPlayer companionRadar">
+    <span class="dock-collapse-ico" id="dockCollapseIcon" aria-hidden="true">▾</span>
+  </button>
+</div>
+
 <nav class="bottom-tabs" id="bottomTabs" role="tablist" aria-label="화면 전환">
   <button type="button" class="tab-btn" id="tabNav" data-tab="nav" role="tab" aria-selected="true" aria-controls="viewNav">
     <span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#glyph-tab-nav"></use></svg></span>
@@ -2249,6 +2690,7 @@ body[data-mode="pro"] .panel, body[data-mode="pro"] .pro-card { border-color: va
 <script src="public-places.js"></script>
 <script src="civic-places.js"></script>
 <script src="hot-places.js"></script>
+<script src="public-api-hub.js"></script>
 <!-- v6.0 실제 도로 내비: Leaflet 1.9.4 공식 CDN(unpkg). 실패 시 인라인 스크립트가 jsdelivr·cdnjs 로 폴백 로드 -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
@@ -4404,6 +4846,7 @@ function updateAudioToggleUI() {
   icon.textContent = playing ? '❚❚' : '▶';
   tg.setAttribute('aria-label', playing ? '일시정지' : (paused ? '계속 듣기' : '재생'));
   if (playing) tg.classList.add('playing'); else tg.classList.remove('playing');
+  if (typeof syncDockPillPlay === 'function') syncDockPillPlay();
 }
 
 function updatePlayerProgress() {
@@ -5113,6 +5556,67 @@ function getFiltered() {
   return items;
 }
 
+/* ---------- v9.0 Snap Map · 접이식 하단 독 (localStorage rocent_dock_collapsed_v1) ----------
+   펼침(expanded): 레이더·런처·미니 플레이어·5탭·티커 + 핸들 ▾
+   접힘(collapsed): 하단 독을 숨기고 슬림 플로팅 글래스 필(로슨트 · 재생/일시정지 + 펼치기 ▴)만 남긴다.
+   탭을 옮기면(탐색·축제·라이더·여권) 자동으로 펼침. */
+const DOCK_KEY = 'rocent_dock_collapsed_v1';
+let dockCollapsed = false;
+function dockReadCollapsed() {
+  try { return localStorage.getItem(DOCK_KEY) === '1'; } catch (e) { return false; }
+}
+function dockSaveCollapsed(on) {
+  try { localStorage.setItem(DOCK_KEY, on ? '1' : '0'); } catch (e) {}
+}
+function updateDockCollapseUI() {
+  const btn = document.getElementById('dockCollapseBtn');
+  const ico = document.getElementById('dockCollapseIcon');
+  const pill = document.getElementById('dockPill');
+  if (document.body && document.body.dataset) document.body.dataset.dock = dockCollapsed ? 'collapsed' : 'expanded';
+  if (btn) {
+    btn.setAttribute('aria-expanded', String(!dockCollapsed));
+    btn.setAttribute('aria-label', dockCollapsed ? '하단 독 펼치기' : '하단 독 접기');
+    btn.setAttribute('title', dockCollapsed ? '하단 독 펼치기' : '하단 독 접기');
+  }
+  if (ico) ico.textContent = dockCollapsed ? '▴' : '▾';
+  if (pill) pill.classList.toggle('is-collapsed', dockCollapsed);
+}
+function setDockCollapsed(on, opts) {
+  dockCollapsed = !!on;
+  updateDockCollapseUI();
+  if (!opts || opts.persist !== false) dockSaveCollapsed(dockCollapsed);
+}
+function toggleDockCollapsed() { setDockCollapsed(!dockCollapsed); }
+function syncDockPillPlay() {
+  const btn = document.getElementById('dockPillPlay');
+  if (!btn) return;
+  const ico = document.getElementById('dockPillPlayIcon');
+  const lbl = document.getElementById('dockPillPlayLabel');
+  let playing = false, paused = false;
+  if (audioState.mode === 'tts') {
+    playing = audioState.ttsActive && audioState.ttsStarted && !audioState.ttsPaused;
+    paused = audioState.ttsActive && audioState.ttsStarted && audioState.ttsPaused;
+  } else if (audioEl) {
+    playing = !audioEl.paused && !audioEl.ended;
+    paused = audioEl.paused && !audioEl.ended && (audioEl.currentTime > 0);
+    if (audioState.blocked) { playing = false; paused = false; }
+  }
+  if (ico) ico.textContent = playing ? '❚❚' : '▶';
+  if (lbl) lbl.textContent = playing ? '일시정지' : (paused ? '계속 듣기' : '재생');
+  btn.setAttribute('aria-label', playing ? '일시정지' : (paused ? '계속 듣기' : '재생'));
+  btn.setAttribute('aria-pressed', String(playing));
+  btn.classList.toggle('playing', playing);
+}
+function initDock() {
+  dockCollapsed = dockReadCollapsed();
+  updateDockCollapseUI();
+  const btn = document.getElementById('dockCollapseBtn');
+  if (btn) btn.addEventListener('click', toggleDockCollapsed);
+  const play = document.getElementById('dockPillPlay');
+  if (play) play.addEventListener('click', () => { if (!state.speakingId) unlockAudio(); onAudioToggleClick(); });
+  syncDockPillPlay();
+}
+
 const TAB_LABELS = { nav: '내비', explore: '탐색', festival: '축제', rider: '라이더·안전', passport: '여권' };
 function setTab(tab) {
   if (!TAB_LABELS[tab]) tab = 'nav';
@@ -5124,6 +5628,8 @@ function setTab(tab) {
     b.setAttribute('aria-selected', String(on));
     b.setAttribute('tabindex', on ? '0' : '-1');
   });
+  /* v9.0: 탭을 옮기면 접혀 있던 하단 독을 자동으로 펼침 (README: 탭 전환 시 자동 펼침) */
+  if (tab !== 'nav' && typeof setDockCollapsed === 'function') setDockCollapsed(false);
   try { if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') window.scrollTo(0, 0); } catch (e) {}
 }
 
@@ -9671,6 +10177,99 @@ function initFuelLayer() {
   if (mapFuel.on) setFuelLayerOn(true, false);
 }
 
+/* ---------- v9.0 공공데이터 API 허브 — ☰ 드로어 목록 렌더 + 지도 레이어 브리지 ----------
+   window.ROCENT_API_HUB(public-api-hub.js)가 대한민국 공공기관 API를 한 스키마로 관리한다.
+   키가 Worker에 추가되면 프런트 1줄 설정으로 바로 지도 레이어에 붙는다:
+     window.ROCENT_API_HUB_CONFIG = { 'airkorea': { endpoint: 'https://…/api/air' } };
+     또는 ROCENT_API_HUB.enable('airkorea', { endpoint: 'https://…/api/air' }) */
+const apiHubLayers = {};
+const API_HUB_STATUS_LABEL = { live: '실시간', bundle: '번들', waiting: '키 대기' };
+function apiHubClearLayer(id) {
+  const group = apiHubLayers[id];
+  if (group && navState && navState.map && typeof navState.map.removeLayer === 'function') {
+    try { navState.map.removeLayer(group); } catch (e) {}
+  }
+  delete apiHubLayers[id];
+}
+function apiHubDrawLayer(id, data) {
+  const hub = window.ROCENT_API_HUB;
+  const map = navState ? navState.map : null;
+  if (!hub || !map || !navHasLeaflet()) return 0;
+  const items = hub.extractItems(data);
+  apiHubClearLayer(id);
+  if (!items.length) return 0;
+  const L = window.L;
+  let group = null;
+  try { group = (typeof L.layerGroup === 'function') ? L.layerGroup() : null; } catch (e) { group = null; }
+  if (!group) return 0;
+  const glyph = id === 'airkorea' ? '공' : (id === 'kma-forecast' ? '날' : (id === 'its' ? '교' : (id === 'ex-rest' ? '휴' : '·')));
+  for (let i = 0; i < items.length && i < 300; i++) {
+    try {
+      const marker = L.marker([items[i].lat, items[i].lng], {
+        icon: L.divIcon({ className: 'nav-map-pin nav-pin-public', html: '<span>' + glyph + '</span>', iconSize: [28, 28], iconAnchor: [14, 14] }),
+        title: items[i].name || id
+      });
+      if (marker && typeof marker.addTo === 'function') marker.addTo(group);
+    } catch (e) {}
+  }
+  try { group.addTo(map); } catch (e) { return 0; }
+  apiHubLayers[id] = group;
+  return items.length;
+}
+function apiHubFetch(id, params) {
+  const hub = window.ROCENT_API_HUB;
+  if (!hub) return Promise.resolve({ ok: false, reason: 'no-hub' });
+  return hub.fetchData(id, params).then(res => {
+    if (res && res.ok) apiHubDrawLayer(id, res.data);
+    return res;
+  });
+}
+function renderApiHub() {
+  const hub = window.ROCENT_API_HUB;
+  const listEl = document.getElementById('apiHubList');
+  const sumEl = document.getElementById('apiHubSummary');
+  if (!listEl) return;
+  listEl.innerHTML = '';
+  if (!hub) { if (sumEl) sumEl.textContent = '허브 모듈 없음'; return; }
+  const items = hub.list();
+  items.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'api-item';
+    row.setAttribute('data-api-id', item.id);
+    row.setAttribute('data-api-status', item.status);
+    row.setAttribute('data-api-configured', String(!!item.configured));
+    row.setAttribute('role', 'listitem');
+    const top = document.createElement('div'); top.className = 'api-item-top';
+    const name = document.createElement('strong'); name.className = 'api-item-name'; name.textContent = item.name;
+    const badge = document.createElement('span'); badge.className = 'api-badge is-' + item.status;
+    badge.textContent = item.statusLabel || API_HUB_STATUS_LABEL[item.status] || '키 대기';
+    top.appendChild(name); top.appendChild(badge);
+    const provider = document.createElement('span'); provider.className = 'api-item-provider';
+    provider.textContent = item.provider + (item.authLabel ? ' · ' + item.authLabel : '');
+    const purpose = document.createElement('p'); purpose.className = 'api-item-purpose'; purpose.textContent = item.purpose;
+    row.appendChild(top); row.appendChild(provider); row.appendChild(purpose);
+    if (item.applyUrl) {
+      const a = document.createElement('a'); a.className = 'api-item-link';
+      a.setAttribute('href', item.applyUrl); a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener noreferrer');
+      a.textContent = (item.applyLabel || '공식 안내') + ' ↗';
+      row.appendChild(a);
+    }
+    listEl.appendChild(row);
+  });
+  const s = hub.summary();
+  if (sumEl) sumEl.textContent = '실시간 ' + s.live + ' · 번들 ' + s.bundle + ' · 키 대기 ' + s.waiting;
+}
+function initApiHub() {
+  const hub = window.ROCENT_API_HUB;
+  if (!hub) return;
+  try { if (window.ROCENT_API_HUB_CONFIG) hub.configure(window.ROCENT_API_HUB_CONFIG); } catch (e) {}
+  /* 번들 건수는 실제 내비 검색 색인 길이로 정직하게 동기화(예: 3,301건) */
+  try { if (typeof navSearchIndex === 'function') { const n = navSearchIndex().length; if (n > 0) hub.setCount('kto-bundle', n); } } catch (e) {}
+  hub.onData(res => { if (res && res.ok && res.id) apiHubDrawLayer(res.id, res.data); });
+  hub.onChange(() => renderApiHub());
+  renderApiHub();
+}
+
 /* ---------- Wiring ---------- */
 document.getElementById('gpsBtn').addEventListener('click', toggleGps);
 document.getElementById('simBtn').addEventListener('click', toggleSim);
@@ -10012,6 +10611,9 @@ setTab(initialTab);
 
 /* v7.0 테마 초기화(기본 시스템 자동) · 드로어/시트 닫힘 상태 */
 initTheme();
+/* v9.0 접이식 하단 독(저장값 복원) · 공공데이터 API 허브(드로어 목록 렌더) */
+initDock();
+initApiHub();
 /* v8.4 크리스마스 시즌 장식 — 12월에만 ON, 1월 1일부터 별도 수정 없이 자동 OFF */
 initXmasSeason();
 /* v8.5 지도 날씨 레이어 — 기본 ON(저장값 우선) · 10분 캐시 있으면 즉시 표시, 없으면 조용히 호출 */
