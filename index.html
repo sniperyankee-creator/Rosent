@@ -2069,6 +2069,7 @@ body[data-emap="open"] .em-sheet { transform: translate(-50%, 0); visibility: vi
 .em-row[aria-checked="true"] .em-switch::after { transform: translateX(16px); background: var(--accent-ink); }
 .em-note { margin: 0 0 8px; font-size: 11px; font-weight: 500; color: var(--ink-muted); line-height: 1.55; word-break: keep-all; }
 .em-summary { font-size: 11px; font-weight: 600; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.em-summary-badge { display: inline-flex; align-items: center; margin-left: 6px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 82%, transparent); font-size: 10.5px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; vertical-align: middle; }
 .em-api-list { display: grid; border-radius: 18px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 70%, transparent); overflow: hidden; }
 .em-api-item { display: grid; gap: 2px; padding: 11px 12px; border-top: 1px solid var(--line); }
 .em-api-item:first-child { border-top: 0; }
@@ -2871,9 +2872,9 @@ body[data-emap="open"] .em-sheet { transform: translate(-50%, 0); visibility: vi
     <div class="em-list" id="emLayerList" role="group" aria-label="공공기관 데이터 레이어"></div>
   </section>
   <section class="em-section" aria-label="공공기관 API 연결 현황">
-    <h3 class="em-section-title">공공기관 API 연결 현황</h3>
-    <p class="em-note">키가 필요한 확장 API입니다. 공식 신청 링크에서 키를 받아 Cloudflare Worker 시크릿에 등록하면 실시간 레이어로 연결됩니다. <span class="em-summary" id="emApiSummary"></span></p>
-    <div class="em-api-list" id="emApiList" role="list" aria-label="키 대기 공공기관 API 목록"></div>
+    <h3 class="em-section-title">공공기관 API 연결 현황 <span class="em-summary-badge" id="emApiSummary"></span></h3>
+    <p class="em-note">실시간 연결된 API는 지도와 뉴스 바에 바로 쓰이고, 키 대기 API는 공식 신청 링크에서 키를 받아 Cloudflare Worker 시크릿에 등록하면 연결됩니다.</p>
+    <div class="em-api-list" id="emApiList" role="list" aria-label="공공기관 API 연결 현황 목록"></div>
   </section>
   <p class="em-foot">키 값은 앱 코드에 넣지 않으며, 연결되지 않은 API와 데이터는 가짜로 채우지 않습니다.</p>
 </aside>
@@ -8898,6 +8899,79 @@ function tickerWeatherLabel() {
   const sp = Number(w.wind_speed_10m);
   return '날씨 ' + t + '°C · ' + wmoText(w.weather_code) + (isFinite(sp) ? ' · 바람 ' + sp.toFixed(1) + 'm/s' : '');
 }
+/* ===== v9.2 실시간 공공데이터 티커 — 에어코리아 미세먼지 · 기상청 발효 중 특보 =====
+   · 같은 Cloudflare Worker(오피넷 프록시)의 data.go.kr 라우트를 쓴다(키는 Worker 시크릿에만).
+   · 실패·오프라인·응답 이상 시 조용히 생략(가짜 값 0) · 5분 메모리 캐시(Worker Edge Cache 300초와 동일) */
+const ROCENT_DATA_PROXY = 'https://rocent-opinet-proxy.atmcasa22.workers.dev';
+const AIRKOREA_URL = ROCENT_DATA_PROXY + '/api/airkorea';
+const KMA_WARNINGS_URL = ROCENT_DATA_PROXY + '/api/kma/warnings';
+const TICKER_AIR_TTL_MS = 5 * 60 * 1000;
+const TICKER_WARN_TTL_MS = 5 * 60 * 1000;
+const tickerAir = { at: 0, sido: '', data: null, loading: false };
+const tickerWarn = { at: 0, data: null, loading: false };
+const AIR_SIDO_SHORT = {
+  '서울특별시': '서울', '부산광역시': '부산', '대구광역시': '대구', '인천광역시': '인천', '광주광역시': '광주',
+  '대전광역시': '대전', '울산광역시': '울산', '세종특별자치시': '세종', '경기도': '경기', '강원특별자치도': '강원',
+  '강원도': '강원', '충청북도': '충북', '충청남도': '충남', '전라북도': '전북', '전북특별자치도': '전북',
+  '전라남도': '전남', '경상북도': '경북', '경상남도': '경남', '제주특별자치도': '제주'
+};
+function airSidoFor(lat, lng) {
+  /* 가장 가까운 광역 행정구역(CIVIC_PLACES kind=metro)의 province → 에어코리아 시도명 */
+  const metros = (typeof CIVIC_PLACES !== 'undefined' ? CIVIC_PLACES : []).filter(function (c) {
+    return c && c.kind === 'metro' && isFinite(Number(c.lat)) && isFinite(Number(c.lng));
+  });
+  if (!metros.length) return '';
+  let best = null;
+  for (let i = 0; i < metros.length; i++) {
+    const d = haversineMeters(lat, lng, Number(metros[i].lat), Number(metros[i].lng));
+    if (!best || d < best.d) best = { d: d, province: String(metros[i].province || metros[i].name || '') };
+  }
+  if (!best) return '';
+  const short = AIR_SIDO_SHORT[best.province] || best.province.replace(/(특별시|광역시|특별자치시|특별자치도|도)$/, '');
+  return /^(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)$/.test(short) ? short : '';
+}
+function tickerAirLabel() {
+  const d = tickerAir.data;
+  if (!d || !d.summary) return '';
+  const s = d.summary;
+  const parts = [];
+  if (s.pm10Avg != null) parts.push('PM10 ' + Math.round(Number(s.pm10Avg)));
+  if (s.pm25Avg != null) parts.push('PM2.5 ' + Math.round(Number(s.pm25Avg)));
+  if (!parts.length) return '';
+  return (d.sido || '') + ' 미세먼지 ' + parts.join(', ') + (s.gradeLabel ? ' (' + s.gradeLabel + ')' : '');
+}
+function tickerWarningLabel() {
+  const d = tickerWarn.data;
+  if (!d || !Array.isArray(d.active)) return '';
+  const names = d.active.map(function (a) { return a && a.name; }).filter(Boolean);
+  return names.length ? '기상특보 ' + names.join(', ') + ' 발효 중' : '';
+}
+function refreshTickerAir() {
+  const o = tickerOrigin();
+  const sido = airSidoFor(o.lat, o.lng);
+  if (!sido || typeof fetch !== 'function' || tickerAir.loading) return;
+  const now = Date.now();
+  if (tickerAir.at && tickerAir.sido === sido && (now - tickerAir.at) < TICKER_AIR_TTL_MS) return;
+  tickerAir.loading = true;
+  try {
+    fetch(AIRKOREA_URL + '?sido=' + encodeURIComponent(sido)).then(function (r) { return (r && r.ok) ? r.json() : null; }).then(function (d) {
+      tickerAir.loading = false;
+      if (d && d.summary) { tickerAir.at = Date.now(); tickerAir.sido = sido; tickerAir.data = d; paintLiveTicker(); }
+    }).catch(function () { tickerAir.loading = false; });
+  } catch (e) { tickerAir.loading = false; }
+}
+function refreshTickerWarnings() {
+  const now = Date.now();
+  if (tickerWarn.loading || typeof fetch !== 'function') return;
+  if (tickerWarn.at && (now - tickerWarn.at) < TICKER_WARN_TTL_MS) return;
+  tickerWarn.loading = true;
+  try {
+    fetch(KMA_WARNINGS_URL + '?stnId=108').then(function (r) { return (r && r.ok) ? r.json() : null; }).then(function (d) {
+      tickerWarn.loading = false;
+      if (d && Array.isArray(d.active)) { tickerWarn.at = Date.now(); tickerWarn.data = d; paintLiveTicker(); }
+    }).catch(function () { tickerWarn.loading = false; });
+  } catch (e) { tickerWarn.loading = false; }
+}
 /* v9.1 뉴스 바 다양화 — 명소·행정구역·축제에 화제 명소·박물관/시장/농장·실시간 최저가 주유소까지 순환.
    축제 날짜는 항상 괄호 안 (YYYY.MM.DD~YYYY.MM.DD) 연·월·일 4자리 고정 표기. */
 const TICKER_PUBLIC_LABEL = { museum: '박물관', market: '시장', farm: '농장' };
@@ -8933,6 +9007,11 @@ function buildTickerItems() {
   }
   const wl = tickerWeatherLabel();
   if (wl) items.push({ k: '날씨', text: wl, id: '' });
+  /* v9.2 발효 중 기상특보(기상청) — 있을 때만 · 에어코리아 미세먼지(PM10, PM2.5) */
+  const warnL = tickerWarningLabel();
+  if (warnL) items.push({ k: '특보', text: warnL, id: '' });
+  const airL = tickerAirLabel();
+  if (airL) items.push({ k: '미세먼지', text: airL, id: '' });
   /* v9.1 실시간 최저가 주유소 — 유가 목록이 로드됐을 때만 (가짜 값 0) */
   const low = (typeof fuelLowestInfo === 'function') ? fuelLowestInfo() : null;
   if (low && low.st) {
@@ -8977,6 +9056,8 @@ function refreshTickerWeather() {
 function renderLiveTicker() {
   paintLiveTicker();
   refreshTickerWeather();
+  refreshTickerAir();
+  refreshTickerWarnings();
 }
 function initLiveTicker() {
   const box = document.getElementById('liveTicker');
@@ -10961,7 +11042,7 @@ function emApiRow(item) {
   prov.textContent = item.provider + ', ' + (item.authLabel || item.auth || '');
   const purpose = document.createElement('p'); purpose.className = 'em-api-purpose'; purpose.textContent = item.purpose;
   row.appendChild(top); row.appendChild(prov); row.appendChild(purpose);
-  if (item.applyUrl) {
+  if (item.status === 'waiting' && item.applyUrl) {
     const a = document.createElement('a'); a.className = 'em-api-link';
     a.setAttribute('href', item.applyUrl); a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener noreferrer');
     a.textContent = (item.applyLabel || '공식 안내') + ' ↗';
@@ -10996,17 +11077,17 @@ function renderEveryonesMap() {
   const hub = window.ROCENT_API_HUB;
   if (apiEl) {
     apiEl.innerHTML = '';
-    const waits = hub ? hub.list().filter(a => a.status === 'waiting') : [];
-    waits.forEach(function (item) { apiEl.appendChild(emApiRow(item)); });
-    if (!waits.length) {
+    const all = hub ? hub.list() : [];
+    all.forEach(function (item) { apiEl.appendChild(emApiRow(item)); });
+    if (!all.length) {
       const p = document.createElement('p'); p.className = 'em-note';
-      p.textContent = '키 대기 중인 API가 없습니다.';
+      p.textContent = '연결된 API가 없습니다.';
       apiEl.appendChild(p);
     }
   }
   if (sumEl && hub) {
     const s = hub.summary();
-    sumEl.textContent = '실시간 ' + s.live + ', 번들 ' + s.bundle + ', 키 대기 ' + s.waiting;
+    sumEl.textContent = '실시간 ' + s.live + ' · 번들 ' + s.bundle + ' · 키 대기 ' + s.waiting;
   }
 }
 function emToggleRow(key) {

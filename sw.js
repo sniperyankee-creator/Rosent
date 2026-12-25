@@ -47,8 +47,12 @@
      주변 최저가 주유소 '최저' 배지 · 상단 개수 칩 · 뉴스 바 (YYYY.MM.DD) 날짜 통일과 화제 명소/박물관·시장·농장/최저 유가 추가 ·
      브랜드 아이콘 호흡 애니메이션(brandBreath · prefers-reduced-motion) · Everyone's MAP 모두의 지도 시트(#everyonesMapSheet) 반영
      (정적 셸 파일 목록은 v20과 동일, 캐시 이름만 상향)
+   - v22: v9.2 공공데이터 실시간 3종 연동 — 기상청 단기예보·기상특보(kma-forecast) · 에어코리아 대기질(airkorea) · TourAPI(tourapi)를
+     Cloudflare Worker(data.go.kr 프록시) 실시간으로 연결(public-api-hub.js 9.2 · 실시간 6 · 번들 1 · 키 대기 3) ·
+     뉴스 바에 실시간 미세먼지(PM10/PM2.5)와 발효 중 기상특보 자동 추가(실패 시 조용히 생략) · 모두의 지도 API 연결 현황 전어댑터 배지
+     (정적 셸 파일 목록은 v21과 동일, 캐시 이름만 상향)
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v21';
+const CACHE = 'rocent-pwa-v22';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',

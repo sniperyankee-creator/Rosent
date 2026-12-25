@@ -1,5 +1,5 @@
 /*!
- * 로슨트 공공데이터 API 허브 (v9.1) — public-api-hub.js
+ * 로슨트 공공데이터 API 허브 (v9.2) — public-api-hub.js
  * ----------------------------------------------------------------------------
  * 대한민국 공공기관 API를 하나의 어댑터 스키마로 관리하는 정직한 연결 지도입니다.
  *  - 허위 데이터·가짜 엔드포인트·가짜 키 0건: 연결되지 않은 API는 configured:false,
@@ -30,7 +30,7 @@
 (function (global) {
   'use strict';
 
-  var HUB_VERSION = '9.1';
+  var HUB_VERSION = '9.2';
   var HUB_UPDATED = '2026-12-25';
 
   /* 어댑터 공통 스키마 — 모든 항목이 같은 필드 집합을 갖습니다 */
@@ -122,42 +122,42 @@
       updated: '월간'
     },
 
-    /* ── 확장 어댑터 슬롯 (키 등록 시 즉시 활성화 · 현재 configured:false) ── */
+    /* ── data.go.kr 실시간 연결(2026-12-25) — 기상청·에어코리아·TourAPI · 남은 확장 슬롯(키 대기) ── */
     {
       id: 'kma-forecast',
       name: '기상청 단기예보·특보',
       provider: '기상청',
       category: 'weather',
-      mode: 'adapter',
-      configured: false,
-      endpoint: '',
+      mode: 'live',
+      configured: true,
+      endpoint: 'https://rocent-opinet-proxy.atmcasa22.workers.dev/api/kma/forecast',
       auth: 'data.go.kr 인증키',
-      authLabel: '키: data.go.kr 인증키(Worker 시크릿)',
+      authLabel: '키: Cloudflare Worker 시크릿',
       layer: 'weather-warning',
-      purpose: '동네 단기예보·기상특보를 날씨 레이어와 주행 안내에 연결할 확장 슬롯',
+      purpose: '동네 단기예보(기온, 하늘, 강수확률, 풍속)를 실시간으로 받고 발효 중 기상특보는 뉴스 바에 표시합니다',
       applyUrl: 'https://www.data.go.kr/data/15084084/openapi.do',
       applyLabel: '공공데이터포털에서 신청',
       docsUrl: '',
       count: 0,
-      updated: ''
+      updated: '실시간'
     },
     {
       id: 'airkorea',
       name: '에어코리아 미세먼지',
       provider: '한국환경공단',
       category: 'air',
-      mode: 'adapter',
-      configured: false,
-      endpoint: '',
+      mode: 'live',
+      configured: true,
+      endpoint: 'https://rocent-opinet-proxy.atmcasa22.workers.dev/api/airkorea',
       auth: 'data.go.kr 인증키',
-      authLabel: '키: data.go.kr 인증키(Worker 시크릿)',
+      authLabel: '키: Cloudflare Worker 시크릿',
       layer: 'air-quality',
-      purpose: 'PM10·PM2.5 측정소 실시간 대기질을 지도 알약으로 보여 줄 확장 슬롯',
+      purpose: '시도별 측정소의 PM10, PM2.5, 통합대기환경지수를 실시간으로 받아 뉴스 바에 표시합니다',
       applyUrl: 'https://www.data.go.kr/data/15073861/openapi.do',
       applyLabel: '공공데이터포털에서 신청',
       docsUrl: '',
       count: 0,
-      updated: ''
+      updated: '실시간'
     },
     {
       id: 'its',
@@ -200,18 +200,18 @@
       name: 'TourAPI 국문 관광정보',
       provider: '한국관광공사',
       category: 'places',
-      mode: 'adapter',
-      configured: false,
-      endpoint: '',
+      mode: 'live',
+      configured: true,
+      endpoint: 'https://rocent-opinet-proxy.atmcasa22.workers.dev/api/tour',
       auth: 'data.go.kr 인증키',
-      authLabel: '키: data.go.kr 인증키(Worker 시크릿)',
+      authLabel: '키: Cloudflare Worker 시크릿',
       layer: 'places-live',
-      purpose: '국문 관광정보(관광지·행사·숙박·반려동물 동반여행)를 실시간 검색 색인에 연결할 확장 슬롯',
+      purpose: '국문 관광정보(관광지, 행사, 숙박, 음식점)를 위치 기반 실시간 검색에 연결합니다',
       applyUrl: 'https://www.data.go.kr/data/15101578/openapi.do',
       applyLabel: '공공데이터포털에서 신청',
       docsUrl: '',
       count: 0,
-      updated: ''
+      updated: '실시간'
     },
     {
       id: 'mois-ice',
