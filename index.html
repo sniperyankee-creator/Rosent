@@ -23,7 +23,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
 <!-- v9.1 웜 에디토리얼 팔레트 theme-color(라이트 아이보리 #FAF7F2 · 다크 에스프레소 #141210) -->
-<!-- v6.0 실제 도로 내비: Leaflet 1.9.4 공식 CDN(unpkg) + 실패 시 jsdelivr·cdnjs 폴백, v9.3 배경지도 국토교통부 브이월드(VWorld) Base/midnight(Cloudflare Worker 프록시 · 라이트/다크 자동 · 군사시설·보안구역 제외) -->
+<!-- v6.0 실제 도로 내비: Leaflet 1.9.4 공식 CDN(unpkg) + 실패 시 jsdelivr·cdnjs 폴백, v9.4 배경지도 국토교통부 브이월드(VWorld) Base/midnight(브라우저 직접 호출 api.vworld.kr · 도메인 제한 키 · 국내 IP 전용 · 라이트/다크 자동 · 군사시설·보안구역 제외) -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';">
 <!-- 공유 미리보기(카카오톡·유튜브·SNS). GitHub Pages 공개 주소 기준 절대 URL -->
 <meta property="og:type" content="website">
@@ -1469,10 +1469,10 @@ body[data-mode="pro"] .panel, body[data-mode="pro"] .pro-card { border-color: va
 .companion-radar.is-live .radar-dot { display: inline-block; }
 .companion-radar .radar-stop { margin-left: 2px; padding-left: 6px; border-left: 1px solid var(--line-strong); font-size: 10.5px; font-weight: 600; color: var(--muted); }
 .companion-radar .radar-stop[hidden] { display: none; }
-/* ④ 상용 내비 바로 실행 런처 — 슬림 1줄 칩 (접힘 없음) */
-.nav-launcher { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 2px; }
-.nav-launcher-note { font-size: 11.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
-.nav-launcher-chips { display: flex; align-items: center; gap: 6px; margin-left: auto; min-width: 0; }
+/* ④ 상용 내비 바로 실행 런처 — 슬림 1줄 칩 (접힘 없음) · v9.4 한 줄 고정(안내 문구·칩 줄바꿈/압축 없음 → 겹침 0) */
+.nav-launcher { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; min-width: 0; padding: 0 2px; white-space: nowrap; }
+.nav-launcher-note { flex: 0 0 auto; font-size: 11.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.nav-launcher-chips { display: flex; flex: 0 0 auto; flex-wrap: nowrap; align-items: center; gap: 6px; margin-left: auto; min-width: 0; }
 .nav-launch-chip {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 30px; padding: 4px 11px; border-radius: 999px;
@@ -2828,7 +2828,7 @@ body[data-emap="open"] .em-sheet { transform: translate(-50%, 0); visibility: vi
         </div>
         <div class="api-hub-list" id="apiHubList" role="list" aria-label="공공데이터 API 연결 목록"></div>
       </div>
-      <p class="api-hub-note" id="apiHubNote">키가 필요한 API는 Cloudflare Worker 시크릿에 키를 등록한 뒤 준비되면 지도 레이어로 연결돼요. 키 값은 앱 코드에 넣지 않으며, 연결되지 않은 API는 ‘키 대기’로 정직하게 표시합니다.</p>
+      <p class="api-hub-note" id="apiHubNote">키가 필요한 API는 Cloudflare Worker 시크릿에 키를 등록한 뒤 준비되면 지도 레이어로 연결돼요. 배경지도는 브이월드 도메인 제한 키로 브라우저가 api.vworld.kr을 직접 호출하며(국내 IP 전용), 연결되지 않은 API는 ‘키 대기’로 정직하게 표시합니다.</p>
     </div>
 
     <div class="menu-group">
@@ -2879,10 +2879,10 @@ body[data-emap="open"] .em-sheet { transform: translate(-50%, 0); visibility: vi
   </section>
   <section class="em-section" aria-label="공공기관 API 연결 현황">
     <h3 class="em-section-title">공공기관 API 연결 현황 <span class="em-summary-badge" id="emApiSummary"></span></h3>
-    <p class="em-note">실시간 연결된 API는 지도와 뉴스 바에 바로 쓰이고, 키 대기 API는 공식 신청 링크에서 키를 받아 Cloudflare Worker 시크릿에 등록하면 연결됩니다. 배경지도는 군사시설과 보안구역이 제외된 국토교통부 브이월드 지도(Base 라이트, midnight 다크)를 쓰며, 브이월드 인증키는 유효기간(약 6개월)이 있어 만료 전 재발급이 필요합니다.</p>
+    <p class="em-note">실시간 연결된 API는 지도와 뉴스 바에 바로 쓰이고, 키 대기 API는 공식 신청 링크에서 키를 받아 Cloudflare Worker 시크릿에 등록하면 연결됩니다. 배경지도는 군사시설과 보안구역이 제외된 국토교통부 브이월드 지도(Base 라이트, midnight 다크)를 쓰며, 브이월드 타일은 브라우저가 api.vworld.kr을 직접 호출(국내 IP 전용, 도메인 제한 키)합니다. 브이월드 인증키는 유효기간(약 6개월)이 있어 만료 전 재발급이 필요합니다.</p>
     <div class="em-api-list" id="emApiList" role="list" aria-label="공공기관 API 연결 현황 목록"></div>
   </section>
-  <p class="em-foot">키 값은 앱 코드에 넣지 않으며, 연결되지 않은 API와 데이터는 가짜로 채우지 않습니다.</p>
+  <p class="em-foot">비밀 키(오피넷, 공공데이터포털)는 앱 코드에 넣지 않으며, 배경지도용 브이월드 키는 공개 도메인 제한 키로만 사용합니다. 연결되지 않은 API와 데이터는 가짜로 채우지 않습니다.</p>
 </aside>
 
 <!-- v8.2 최하단 실시간 GPS 뉴스 티커 -->
@@ -7216,11 +7216,12 @@ function selectQuoteText() {
 
 /* =========================================================================
    v6.0 실제 도로 내비게이션 — Leaflet + OSRM 공개 경로
-   v9.3 배경지도: 국토교통부 브이월드(VWorld) 공식 WMTS — 군사시설·보안구역이 제외된 지도
-     · 라이트 모드 Base / 다크 모드 midnight 자동 전환(Cloudflare Worker 프록시 경유 · 키는 Worker 시크릿에만)
+   v9.4 배경지도: 국토교통부 브이월드(VWorld) 공식 WMTS — 군사시설·보안구역이 제외된 지도
+     · 라이트 모드 Base / 다크 모드 midnight 자동 전환(브라우저가 api.vworld.kr 을 직접 호출 · 도메인 제한 키 · 국내 IP 전용)
+     · VWORLD_KEY 는 vworld.kr 개발자센터에서 발급한 도메인 제한(Referer) 키로 공개 웹지도 타일 호출에만 쓰는 공개 식별자
      · Base·Hybrid·Satellite 는 최대 z19, midnight·gray 는 최대 z18(Leaflet maxNativeZoom 18 로 z19 확대 시 업스케일)
      · 타일 실패 시 다른 배경지도로 자동 폴백하지 않고 빈 배경 + 조용한 안내 배너만 표시
-   · 외부 타일(Worker)·OSRM·Leaflet CDN 요청은 sw.js 가 가로채지 않고 네트워크로 그대로 통과(캐시 미저장)
+   · 외부 타일(api.vworld.kr)·OSRM·Leaflet CDN 요청은 sw.js 가 가로채지 않고 네트워크로 그대로 통과(캐시 미저장)
    · Leaflet 을 못 불러오면 지도 그림만 생략하고 거리·시간·경로 주변 안내는 그대로 동작
    ========================================================================= */
 const NAV_OSRM_BASE = 'https://router.project-osrm.org/route/v1/driving/';
@@ -7229,8 +7230,9 @@ const NAV_LEAFLET_FALLBACKS = [
   'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js'
 ];
-const NAV_TILE_VWORLD_LIGHT = 'https://rocent-opinet-proxy.atmcasa22.workers.dev/api/vworld/Base/{z}/{y}/{x}.png';
-const NAV_TILE_VWORLD_DARK = 'https://rocent-opinet-proxy.atmcasa22.workers.dev/api/vworld/midnight/{z}/{y}/{x}.png';
+const VWORLD_KEY = '341293F0-8E1E-4132-B71E-B0D3F1A7CD7A';
+const NAV_TILE_VWORLD_LIGHT = 'https://api.vworld.kr/req/wmts/1.0.0/' + VWORLD_KEY + '/Base/{z}/{y}/{x}.png';
+const NAV_TILE_VWORLD_DARK = 'https://api.vworld.kr/req/wmts/1.0.0/' + VWORLD_KEY + '/midnight/{z}/{y}/{x}.png';
 const NAV_TILE_ATTR = '&copy; <a href="https://www.vworld.kr" target="_blank" rel="noopener">국토교통부 브이월드 (VWorld)</a>';
 const NAV_TILE_LABEL = '국토교통부 브이월드 (VWorld)';
 const NAV_TILE_FAIL_NOTICE = '국내 전용 브이월드 지도 연결 확인 중';
@@ -10834,7 +10836,7 @@ function poiClearMarkers(map) {
   });
   mapPoi.markers = {};
 }
-/* 지도 위 이미 쓰이는 자리(날씨 알약 · 유가 핀 · 상단 칩/검색 필 · 우측 버튼 · 하단 독 · 안내 접기)를 예약 박스로 돌려준다 — 축제·명소 핀이 그 위에 겹치지 않게 */
+/* 지도 위 이미 쓰이는 자리(날씨 알약 · 유가 핀 · 상단 칩/검색 필 · 우측 버튼 · 하단 독 · 자동 해설 레이더 · 상용 내비 런처 · 안내 접기)를 예약 박스로 돌려준다 — 축제·명소 핀이 그 위에 겹치지 않게 */
 function poiReservedBoxes(map) {
   const out = [];
   let cr = null;
@@ -10874,7 +10876,7 @@ function poiReservedBoxes(map) {
   } catch (e) {}
   try {
     if (cr) {
-      const els = document.querySelectorAll('.topbar, #navSearchFloat, #mapLayerChips, #mapLocateBtn, #mapWeatherBtn, #mapFuelBtn, #miniPlayer, #liveTicker, #dockPill, #bottomTabs, #companionRadar, .nav-info-fold');
+      const els = document.querySelectorAll('.topbar, #navSearchFloat, #mapLayerChips, #mapLocateBtn, #mapWeatherBtn, #mapFuelBtn, #miniPlayer, #liveTicker, #dockPill, #bottomTabs, #companionRadar, #navLauncher, .nav-info-fold');
       Array.prototype.forEach.call(els, function (el) {
         if (!el || typeof el.getBoundingClientRect !== 'function') return;
         const r = el.getBoundingClientRect();

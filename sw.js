@@ -1,7 +1,7 @@
 /* 로슨트 PWA 서비스워커
    - 정적 쉘(index.html · odii-data.js · odii-audio.js · festivals.js · rider-spots.js · rider-themes.js · public-places.js · civic-places.js · manifest · 아이콘)과 내장 오디오(audio/*.mp3)를 캐싱
    - 외부 오디 CDN(ktcdn.co.kr) 스트리밍은 가로채지 않고 네트워크로 그대로 통과시킴
-   - v5: 실제 도로 내비의 외부 지도 타일(브이월드 타일 Worker rocent-opinet-proxy.atmcasa22.workers.dev · v9.3부터 해외 오픈 배경지도 제거),
+   - v5: 실제 도로 내비의 외부 지도 타일(브이월드 타일 api.vworld.kr 직접 호출 · v9.3부터 해외 오픈 배경지도 제거),
      OSRM 경로 서버(router.project-osrm.org), Leaflet CDN(unpkg · jsdelivr · cdnjs)도 다른 출처라
      가로채지 않음 → 항상 네트워크 우선/캐시 우회(타일 용량 폭주·오래된 경로 방지).
    - v6: 공공데이터 통합 장소(public-places.js) 프리캐시 추가 · Pretendard Variable 웹폰트 CDN
@@ -57,8 +57,13 @@
      타일 실패 시 다른 배경지도로 자동 폴백하지 않고 빈 배경 + 조용한 안내 배너('국내 전용 브이월드 지도 연결 확인 중') ·
      저작권 표기 © 국토교통부 브이월드 (VWorld) · public-api-hub.js 9.3(vworld 실시간 어댑터 추가 · 실시간 7 · 번들 1 · 키 대기 3)
      (정적 셸 파일 목록은 v22와 동일, 캐시 이름만 상향)
+   - v24: v9.4 브이월드 직접 호출 전환 — Cloudflare Worker 프록시를 제거하고 브라우저가 api.vworld.kr WMTS
+     (Base 라이트 / midnight 다크 · 도메인 제한 키 · 국내 IP 전용)를 직접 호출 · 테마 자동 전환(maxNativeZoom 18/19) ·
+     타일 실패 시 폴백 금지 + 조용한 안내 배너 유지 · public-api-hub.js 9.4(vworld 어댑터 = 브라우저 직접 호출 · 실시간 7 · 번들 1 · 키 대기 3) ·
+     하단 상용 내비 런처 줄 한 줄 고정 + POI 핀 예약 박스에 #navLauncher 추가(안내 문구·칩 겹침 0)
+     (정적 셸 파일 목록은 v23과 동일, 캐시 이름만 상향)
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v23';
+const CACHE = 'rocent-pwa-v24';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',
@@ -103,7 +108,7 @@ self.addEventListener('fetch', event => {
   let url;
   try { url = new URL(req.url); } catch (e) { return; }
 
-  // 외부 출처 요청(오디 CDN · 브이월드 지도 타일 Worker · OSRM 경로 API · Leaflet CDN)은
+  // 외부 출처 요청(오디 CDN · 브이월드 지도 타일 api.vworld.kr 직접 호출 · OSRM 경로 API · Leaflet CDN)은
   // 서비스워커가 가로채지 않고 네트워크로 그대로 통과(캐시 미저장 → 용량 폭주·오래된 경로 방지)
   if (url.origin !== self.location.origin) return;
 

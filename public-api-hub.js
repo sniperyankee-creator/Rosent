@@ -30,7 +30,7 @@
 (function (global) {
   'use strict';
 
-  var HUB_VERSION = '9.3';
+  var HUB_VERSION = '9.4';
   var HUB_UPDATED = '2026-12-25';
 
   /* 어댑터 공통 스키마 — 모든 항목이 같은 필드 집합을 갖습니다 */
@@ -42,7 +42,7 @@
   var STATUS_LABELS = { live: '실시간', bundle: '번들', waiting: '키 대기' };
 
   /* --------------------------------------------------------------------------
-   * 어댑터 목록 (v9.3: vworld 배경지도 실시간 어댑터 추가 → 실시간 7 · 번들 1 · 키 대기 3)
+   * 어댑터 목록 (v9.4: vworld 배경지도를 브라우저 직접 호출(api.vworld.kr · 도메인 제한 키 · 국내 IP 전용)로 전환 → 실시간 7 · 번들 1 · 키 대기 3 유지)
    *  mode: 'live'    실시간 호출(지금 연결됨)
    *        'bundle'  정적 번들(빌드 시 반영 · 월간 업데이트)
    *        'adapter' 확장 슬롯(키·Worker 엔드포인트를 등록하면 live 로 전환)
@@ -110,11 +110,11 @@
       category: 'map',
       mode: 'live',
       configured: true,
-      endpoint: 'https://rocent-opinet-proxy.atmcasa22.workers.dev/api/vworld',
+      endpoint: 'https://api.vworld.kr/req/wmts/1.0.0',
       auth: 'vworld 인증키',
-      authLabel: '키: Cloudflare Worker 시크릿',
+      authLabel: '브라우저 직접 호출 (국내 IP 전용 · 도메인 제한 키)',
       layer: 'basemap',
-      purpose: '군사시설·보안구역이 제외된 국토교통부 브이월드 배경지도. 라이트 Base와 다크 midnight 타일을 화면 테마에 맞춰 자동 전환합니다. 인증키는 유효기간(약 6개월)이 있어 만료 전 재발급이 필요합니다',
+      purpose: '군사시설·보안구역이 제외된 국토교통부 브이월드 배경지도. 라이트 Base와 다크 midnight 타일을 화면 테마에 맞춰 자동 전환합니다. 브라우저가 api.vworld.kr을 직접 호출(도메인 제한 키, 국내 IP 전용)합니다. 인증키는 유효기간(약 6개월)이 있어 만료 전 재발급이 필요합니다',
       applyUrl: 'https://www.vworld.kr/dev/v4dv_apikey_s001.do',
       applyLabel: '브이월드 인증키 관리',
       docsUrl: 'https://www.vworld.kr/dev/v4dv_2ddataguide2_s001.do',
