@@ -10710,8 +10710,28 @@ function poiClearMarkers(map) {
 /* 지도 위 이미 쓰이는 자리(날씨 알약 · 유가 핀 · 상단 칩/검색 필 · 우측 버튼 · 하단 독 · 안내 접기)를 예약 박스로 돌려준다 — 축제·명소 핀이 그 위에 겹치지 않게 */
 function poiReservedBoxes(map) {
   const out = [];
-  const addMarker = function (mk, hw, up, down) {
+  let cr = null;
+  try {
+    const boxEl = (typeof map.getContainer === 'function') ? map.getContainer() : null;
+    cr = (boxEl && typeof boxEl.getBoundingClientRect === 'function') ? boxEl.getBoundingClientRect() : null;
+    if (!cr || !(cr.width > 0) || !(cr.height > 0)) cr = null;
+  } catch (e) { cr = null; }
+  /* 실제로 그려진 알약/핀 DOM 사각형이 있으면 그것을 그대로 예약(날씨 --wx-dx/dy · 유가 쌓기 오프셋까지 반영) */
+  const addMarker = function (mk, sel, hw, up, down) {
     if (!mk) return;
+    try {
+      const ic = mk._icon;
+      if (cr && ic && typeof ic.querySelector === 'function') {
+        const el = ic.querySelector(sel);
+        if (el) {
+          const r = el.getBoundingClientRect();
+          if (r && r.width > 0 && r.height > 0) {
+            out.push([r.left - cr.left - 3, r.top - cr.top - 3, r.right - cr.left + 3, r.bottom - cr.top + 3]);
+            return;
+          }
+        }
+      }
+    } catch (e) {}
     let ll = mk._latlng || (typeof mk.getLatLng === 'function' ? mk.getLatLng() : null);
     if (!ll) return;
     const p = poiScreenPoint(map, ll.lat != null ? ll.lat : ll[0], ll.lng != null ? ll.lng : ll[1]);
@@ -10719,16 +10739,14 @@ function poiReservedBoxes(map) {
   };
   try {
     if (typeof mapWeather !== 'undefined' && mapWeather && mapWeather.markers) {
-      Object.keys(mapWeather.markers).forEach(function (id) { addMarker(mapWeather.markers[id], 36, 28, 2); });
+      Object.keys(mapWeather.markers).forEach(function (id) { addMarker(mapWeather.markers[id], '.wx-pill', 36, 28, 2); });
     }
     if (typeof mapFuel !== 'undefined' && mapFuel && mapFuel.on && mapFuel.markers) {
-      Object.keys(mapFuel.markers).forEach(function (id) { addMarker(mapFuel.markers[id], 36, 46, 2); });
+      Object.keys(mapFuel.markers).forEach(function (id) { addMarker(mapFuel.markers[id], '.fuel-pin', 36, 46, 2); });
     }
   } catch (e) {}
   try {
-    const boxEl = (typeof map.getContainer === 'function') ? map.getContainer() : null;
-    const cr = (boxEl && typeof boxEl.getBoundingClientRect === 'function') ? boxEl.getBoundingClientRect() : null;
-    if (cr && cr.width > 0 && cr.height > 0) {
+    if (cr) {
       const els = document.querySelectorAll('.topbar, #navSearchFloat, #mapLayerChips, #mapLocateBtn, #mapWeatherBtn, #mapFuelBtn, #miniPlayer, #liveTicker, #dockPill, #bottomTabs, #companionRadar, .nav-info-fold');
       Array.prototype.forEach.call(els, function (el) {
         if (!el || typeof el.getBoundingClientRect !== 'function') return;
