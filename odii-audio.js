@@ -1,4 +1,4 @@
-/* 로슨트 v5.1 — 한국관광공사 오디(Odii) 공식 성우 음성 인덱스 (odii-audio.js)
+/* 모두의 지도 v5.1 — 한국관광공사 오디(Odii) 공식 성우 음성 인덱스 (odii-audio.js)
    출처: Odii storyBasedList (langCode=ko) 전체 6,665건 중 audioUrl 보유 3,960건 → 관광지(tlid) 1,070곳 대표 음원
    수집: 2026-12-24 · 공개 CDN 음원 경로만 수록
    형식: window.ODII_AUDIO = { base, items, titles, curated }

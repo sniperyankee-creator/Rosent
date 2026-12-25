@@ -1,4 +1,4 @@
-/* 로슨트 PWA 서비스워커
+/* 모두의 지도 PWA 서비스워커
    - 정적 쉘(index.html · odii-data.js · odii-audio.js · festivals.js · rider-spots.js · rider-themes.js · public-places.js · civic-places.js · manifest · 아이콘)과 내장 오디오(audio/*.mp3)를 캐싱
    - 외부 오디 CDN(ktcdn.co.kr) 스트리밍은 가로채지 않고 네트워크로 그대로 통과시킴
    - v5: 실제 도로 내비의 외부 지도 타일(브이월드 타일 api.vworld.kr 직접 호출 · v9.3부터 해외 오픈 배경지도 제거),
@@ -39,7 +39,7 @@
      같은 자리(근접 좌표·겹치는 픽셀) 주유소·LPG 핀 위로 쌓아 비켜 배치(가람Self ↔ SK 남세종충전소) · 유가 핀 전용 pane(z-index 640)으로 날씨 알약 위에 표시
      반영(정적 셸 파일 목록은 v18과 동일, 캐시 이름만 상향)
    - v20: v9.0 스냅맵(Snap Map) 풀블리드 100dvh 지도 캔버스 · Apple 리퀴드 글래스(Liquid Glass) UI(라이트·다크 자동 · prefers-reduced-transparency/구형 WebView 폴백) ·
-     접이식 하단 독(#dockCollapseBtn ▾/▴ · 슬림 필 로슨트 · 재생/일시정지 + 펼치기 · localStorage rocent_dock_collapsed_v1 · 탭 전환 자동 펼침) ·
+     접이식 하단 독(#dockCollapseBtn ▾/▴ · 슬림 필 모두의 지도 · 재생/일시정지 + 펼치기 · localStorage rocent_dock_collapsed_v1 · 탭 전환 자동 펼침) ·
      탐색·축제·라이더·여권 내부 스크롤 바텀 시트 · 공공데이터 API 허브(public-api-hub.js 프리캐시 · window.ROCENT_API_HUB · ☰ 드로어 목록) 반영
      (정적 셸 파일 목록은 v19 + public-api-hub.js)
    - v21: v9.1 웜 에디토리얼 톤(라이트 아이보리 #FAF7F2 · 다크 에스프레소 #141210 · 글래스 rgba(255,252,247,0.72)/rgba(26,23,20,0.66) · 앰버 #C47B2B) ·
@@ -62,8 +62,14 @@
      타일 실패 시 폴백 금지 + 조용한 안내 배너 유지 · public-api-hub.js 9.4(vworld 어댑터 = 브라우저 직접 호출 · 실시간 7 · 번들 1 · 키 대기 3) ·
      하단 상용 내비 런처 줄 한 줄 고정 + POI 핀 예약 박스에 #navLauncher 추가(안내 문구·칩 겹침 0)
      (정적 셸 파일 목록은 v23과 동일, 캐시 이름만 상향)
+   - v25: v10.0 (12.25.) 통합 — v9.4 브이월드 직접 호출(api.vworld.kr · Base/midnight · 도메인 제한 키) 유지 +
+     v10 UX: 장소 범주별 아이콘·색상(rocCat — 폭포·산 SVG · 사잠·유적·바다·카페·식당·박물관·시장·농장·전망대·공원 등) ·
+     넓은 지도(zoom < 10) 깔끔 모드(body.roc-far · Leaflet zoomend) · 하단 뉴스 바 그룹(< 명소 >·< 날씨 >·< 교통정보 >·< 지역축제 >) ·
+     터치 드래그 시트·탭 핸들(.sheet-grab/.em-grab · .tab-grab) · 자동 해설 시작 버튼 #navDestField 배치 ·
+     경로 안내 패널 ☰ 설정 드로어 이동 · 명소 카피 간결화 · 설정 v10 · 12.25. · public-api-hub.js 10.0(실시간 7 · 번들 1 · 키 대기 3 유지)
+     (정적 쉘 파일 목록은 v24와 동일, 캐시 이름만 상위)
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v24';
+const CACHE = 'rocent-pwa-v25';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',

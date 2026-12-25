@@ -1,4 +1,4 @@
-/* 로슨트 v4.0 — 한국관광공사 오디(Odii) 공식 관광지 인덱스
+/* 모두의 지도 v4.0 — 한국관광공사 오디(Odii) 공식 관광지 인덱스
    출처: apis.data.go.kr B551011/Odii/themeBasedList (langCode=ko) · 수집 2,301건 중 중복·이상치 정리 후 2242곳
    형식: [tid, title, region, addr, lat, lng, themeCategory, tlid] */
 window.ODII_PLACES = [
