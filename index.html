@@ -23,7 +23,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
 <!-- v9.1 웜 에디토리얼 팔레트 theme-color(라이트 아이보리 #FAF7F2 · 다크 에스프레소 #141210) -->
-<!-- v6.0 실제 도로 내비: Leaflet 1.9.4 공식 CDN(unpkg) + 실패 시 jsdelivr·cdnjs 폴백, CartoDB Voyager 타일(실패 시 OSM 타일 폴백) -->
+<!-- v6.0 실제 도로 내비: Leaflet 1.9.4 공식 CDN(unpkg) + 실패 시 jsdelivr·cdnjs 폴백, v9.3 배경지도 국토교통부 브이월드(VWorld) Base/midnight(Cloudflare Worker 프록시 · 라이트/다크 자동 · 군사시설·보안구역 제외) -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';">
 <!-- 공유 미리보기(카카오톡·유튜브·SNS). GitHub Pages 공개 주소 기준 절대 URL -->
 <meta property="og:type" content="website">
@@ -524,6 +524,15 @@ body[data-tab="nav"] .wrap { padding-bottom: 0; }
   color: var(--ink-muted); background: var(--map-bg);
 }
 .nav-map-fallback[hidden] { display: none; }
+/* v9.3 브이월드 타일 실패 시 빈 배경 위 조용한 안내 배너(다른 배경지도로 폴백하지 않음) */
+.nav-tile-banner {
+  position: absolute; top: calc(var(--safe-top) + 124px); left: 50%; transform: translateX(-50%);
+  z-index: 620; max-width: calc(100% - 32px); padding: 6px 12px; border-radius: 999px;
+  border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 88%, transparent);
+  color: var(--ink-muted); font-size: 11.5px; font-weight: 600; line-height: 1.35;
+  text-align: center; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.nav-tile-banner[hidden] { display: none; }
 .leaflet-container { font-family: var(--font); background: var(--map-bg); }
 .nav-hud {
   position: absolute; z-index: 1000; left: 10px; right: 10px; bottom: 10px;
@@ -1424,11 +1433,7 @@ body[data-drawer="open"] .menu-scrim { opacity: 1; pointer-events: auto; }
 body[data-mode="pro"] .sign-label, body[data-mode="pro"] .story-label { font-weight: 700; }
 body[data-mode="pro"] .panel, body[data-mode="pro"] .pro-card { border-color: var(--line-strong); }
 
-/* ---------- Dark map tiles (OSM tiles toned down for dark surface) ---------- */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.86) contrast(0.9) saturate(0.7); }
-}
-:root[data-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.86) contrast(0.9) saturate(0.7); }
+/* ---------- v9.3 배경지도 — 브이월드 midnight 타일을 그대로 쓰므로 다크 모드 타일 반전 필터 없음 ---------- */
 
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
@@ -2197,7 +2202,7 @@ body[data-emap="open"] .em-sheet { transform: translate(-50%, 0); visibility: vi
     </div>
 
     <div class="section-head nav-head">
-      <h2>실제 도로 내비 <span class="nav-head-badge" id="navHeadBadge">Leaflet · OSRM 무료 오픈 지도</span></h2>
+      <h2>실제 도로 내비 <span class="nav-head-badge" id="navHeadBadge">Leaflet · 브이월드 · OSRM</span></h2>
       <span id="navUpdated">경로 탐색 OSRM 공개 서버</span>
     </div>
   </div>
@@ -2280,6 +2285,7 @@ body[data-emap="open"] .em-sheet { transform: translate(-50%, 0); visibility: vi
           <div class="nav-map-fallback" id="navMapFallback" hidden>
             <p id="navMapFallbackText">지도(Leaflet)를 불러오는 중…</p>
           </div>
+          <div class="nav-tile-banner" id="navTileBanner" role="status" aria-live="polite" hidden>국내 전용 브이월드 지도 연결 확인 중</div>
           <div class="nav-hud" id="navHud" role="group" aria-label="내비게이션 HUD">
             <div class="nav-hud-main">
               <div class="nav-hud-item"><span class="nav-hud-k">총 거리</span><strong id="navTotalDist">—</strong></div>
@@ -2330,7 +2336,7 @@ body[data-emap="open"] .em-sheet { transform: translate(-50%, 0); visibility: vi
             <span><i style="background:#111113"></i>이달의 축제</span>
             <span><i style="background:#3B3B44"></i>라이더 스팟</span>
             <span><i style="background:#1E3A5F"></i>블랙아이스 주의</span>
-            <span id="navTileNote" class="nav-tile-note">지도 타일: CartoDB Voyager</span>
+            <span id="navTileNote" class="nav-tile-note">지도 타일: 국토교통부 브이월드 (VWorld) Base (라이트 · 최대 z19)</span>
           </div>
           <div class="nav-external" id="navExternal">
             <span>실시간 교통 혼잡·과속카메라·차선 안내는 미포함(무료 오픈 지도 기반) · 실시간 교통 확인이 필요하면</span>
@@ -2338,7 +2344,7 @@ body[data-emap="open"] .em-sheet { transform: translate(-50%, 0); visibility: vi
             <a class="nav-ext-btn naver" id="navNaverLink" href="#" target="_blank" rel="noopener noreferrer">네이버 지도</a>
             <a class="nav-ext-btn kakao" id="navKakaoLink" href="#" target="_blank" rel="noopener noreferrer">카카오맵</a>
           </div>
-          <p class="section-request-note">지도·경로: © OpenStreetMap contributors · © CARTO (CartoDB Voyager) 타일과 OSRM 공개 경로 서버를 쓰는 무료 오픈 지도 기반 내비게이션이에요 · 기본 CartoDB Voyager 타일을 불러올 수 없거나(지금은 API 키를 요구해 플레이스홀더 타일만 응답) 깨지면 OpenStreetMap 타일로 자동 전환 · 실시간 교통·과속카메라·차선 안내는 포함하지 않아요 · [안내 시작]은 내 위치(GPS)를 따라가고, [모의 주행]은 차에 타지 않고 실제 도로 경로를 빠르게 달려 보는 체험용이에요.</p>
+          <p class="section-request-note">지도·경로: © 국토교통부 브이월드 (VWorld) 배경지도(군사시설·보안구역이 제외된 브이월드 지도 · 라이트 모드 Base / 다크 모드 midnight 자동 전환)와 OSRM 공개 경로 서버를 쓰는 무료 오픈 지도 기반 내비게이션이에요 · 실시간 교통·과속카메라·차선 안내는 포함하지 않아요 · [안내 시작]은 내 위치(GPS)를 따라가고, [모의 주행]은 차에 타지 않고 실제 도로 경로를 빠르게 달려 보는 체험용이에요.</p>
         </details>
       </div>
     </section>
@@ -2873,7 +2879,7 @@ body[data-emap="open"] .em-sheet { transform: translate(-50%, 0); visibility: vi
   </section>
   <section class="em-section" aria-label="공공기관 API 연결 현황">
     <h3 class="em-section-title">공공기관 API 연결 현황 <span class="em-summary-badge" id="emApiSummary"></span></h3>
-    <p class="em-note">실시간 연결된 API는 지도와 뉴스 바에 바로 쓰이고, 키 대기 API는 공식 신청 링크에서 키를 받아 Cloudflare Worker 시크릿에 등록하면 연결됩니다.</p>
+    <p class="em-note">실시간 연결된 API는 지도와 뉴스 바에 바로 쓰이고, 키 대기 API는 공식 신청 링크에서 키를 받아 Cloudflare Worker 시크릿에 등록하면 연결됩니다. 배경지도는 군사시설과 보안구역이 제외된 국토교통부 브이월드 지도(Base 라이트, midnight 다크)를 쓰며, 브이월드 인증키는 유효기간(약 6개월)이 있어 만료 전 재발급이 필요합니다.</p>
     <div class="em-api-list" id="emApiList" role="list" aria-label="공공기관 API 연결 현황 목록"></div>
   </section>
   <p class="em-foot">키 값은 앱 코드에 넣지 않으며, 연결되지 않은 API와 데이터는 가짜로 채우지 않습니다.</p>
@@ -7209,9 +7215,12 @@ function selectQuoteText() {
 }
 
 /* =========================================================================
-   v6.0 실제 도로 내비게이션 — Leaflet + CartoDB Voyager(폴백 OSM) + OSRM 공개 경로
-   · 무료 오픈 지도 기반이라 실시간 교통 혼잡·과속카메라·차선 안내는 미포함
-   · 외부 타일·OSRM·Leaflet CDN 요청은 sw.js 가 가로채지 않고 네트워크로 그대로 통과(캐시 미저장)
+   v6.0 실제 도로 내비게이션 — Leaflet + OSRM 공개 경로
+   v9.3 배경지도: 국토교통부 브이월드(VWorld) 공식 WMTS — 군사시설·보안구역이 제외된 지도
+     · 라이트 모드 Base / 다크 모드 midnight 자동 전환(Cloudflare Worker 프록시 경유 · 키는 Worker 시크릿에만)
+     · Base·Hybrid·Satellite 는 최대 z19, midnight·gray 는 최대 z18(Leaflet maxNativeZoom 18 로 z19 확대 시 업스케일)
+     · 타일 실패 시 다른 배경지도로 자동 폴백하지 않고 빈 배경 + 조용한 안내 배너만 표시
+   · 외부 타일(Worker)·OSRM·Leaflet CDN 요청은 sw.js 가 가로채지 않고 네트워크로 그대로 통과(캐시 미저장)
    · Leaflet 을 못 불러오면 지도 그림만 생략하고 거리·시간·경로 주변 안내는 그대로 동작
    ========================================================================= */
 const NAV_OSRM_BASE = 'https://router.project-osrm.org/route/v1/driving/';
@@ -7220,10 +7229,11 @@ const NAV_LEAFLET_FALLBACKS = [
   'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js'
 ];
-const NAV_TILE_CARTO = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
-const NAV_TILE_OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-const NAV_TILE_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>';
-const NAV_TILE_ATTR_OSM = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
+const NAV_TILE_VWORLD_LIGHT = 'https://rocent-opinet-proxy.atmcasa22.workers.dev/api/vworld/Base/{z}/{y}/{x}.png';
+const NAV_TILE_VWORLD_DARK = 'https://rocent-opinet-proxy.atmcasa22.workers.dev/api/vworld/midnight/{z}/{y}/{x}.png';
+const NAV_TILE_ATTR = '&copy; <a href="https://www.vworld.kr" target="_blank" rel="noopener">국토교통부 브이월드 (VWorld)</a>';
+const NAV_TILE_LABEL = '국토교통부 브이월드 (VWorld)';
+const NAV_TILE_FAIL_NOTICE = '국내 전용 브이월드 지도 연결 확인 중';
 const NAV_SEARCH_LIMIT = 8;
 const NAV_CORRIDOR_CAP = 16;
 const NAV_PLACE_CAP = 8;
@@ -7260,7 +7270,7 @@ const navState = {
   riderInclude: state.mode === 'pro', riderUserSet: false,
   publicInclude: false, publicUserSet: false,
   seq: 0,
-  map: null, tileLayer: null, tileUrl: '', tileErrors: 0,
+  map: null, tileLayer: null, tileUrl: '', tileErrors: 0, tileErrorShown: false,
   layers: { route: [], start: null, end: null, pins: [], me: null },
   leafletFallbackIdx: 0, leafletTries: 0,
   simTotalTicks: Math.max(1, Math.round(NAV_SIM_DURATION_MS / NAV_SIM_TICK_MS))
@@ -7934,6 +7944,24 @@ function navShowMapFallback() {
   fb.hidden = false;
   if (tx) tx.textContent = '지도 엔진(Leaflet)을 불러오지 못해 지도 그림은 표시되지 않지만, 실제 도로 거리·예상 시간·진행률과 경로 주변 안내는 아래 HUD와 목록에 그대로 표시됩니다.';
 }
+/* v9.3 현재 화면 테마(시스템 자동 = prefers-color-scheme)에 맞는 브이월드 타일 URL */
+function navPrefersDarkTheme() {
+  if (state.theme === 'dark') return true;
+  if (state.theme === 'light') return false;
+  try {
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) return true;
+  } catch (e) {}
+  return false;
+}
+function navTileUrlForTheme() { return navPrefersDarkTheme() ? NAV_TILE_VWORLD_DARK : NAV_TILE_VWORLD_LIGHT; }
+/* 테마가 바뀌면 Base ↔ midnight 타일 레이어를 바로 교체한다 */
+function navRefreshTileForTheme() {
+  if (!navState.map) return;
+  const want = navTileUrlForTheme();
+  if (navState.tileUrl === want && navState.tileLayer) return;
+  try { if (navState.tileLayer && typeof navState.tileLayer.remove === 'function') navState.tileLayer.remove(); } catch (e) {}
+  navAddTileLayer(want);
+}
 function navEnsureMap() {
   if (navState.map) return navState.map;
   if (!navHasLeaflet()) return null;
@@ -7944,57 +7972,47 @@ function navEnsureMap() {
     if (typeof map.setView === 'function') map.setView([36.4, 127.8], 7);
     navState.map = map;
     if (typeof map.on === 'function') map.on('tileerror', navOnTileError);
-    navAddTileLayer(NAV_TILE_CARTO);
-    navProbeCarto();
+    navAddTileLayer(navTileUrlForTheme());
     return map;
   } catch (e) { navState.map = null; return null; }
 }
 function navAddTileLayer(url) {
   if (!navState.map || !navHasLeaflet() || typeof window.L.tileLayer !== 'function') return null;
   let layer = null;
-  const isCarto = url.indexOf('cartocdn') !== -1;
+  const isDark = url === NAV_TILE_VWORLD_DARK;
   try {
     layer = window.L.tileLayer(url, {
+      minZoom: 5,
       maxZoom: 19,
-      subdomains: isCarto ? 'abcd' : 'abc',
-      attribution: isCarto ? NAV_TILE_ATTR : NAV_TILE_ATTR_OSM
+      maxNativeZoom: isDark ? 18 : 19,
+      attribution: NAV_TILE_ATTR
     });
     if (layer && typeof layer.addTo === 'function') layer.addTo(navState.map);
   } catch (e) { layer = null; }
   navState.tileLayer = layer;
   navState.tileUrl = url;
   navState.tileErrors = 0;
+  navState.tileErrorShown = false;
+  const banner = document.getElementById('navTileBanner');
+  if (banner) banner.hidden = true;
   const note = document.getElementById('navTileNote');
-  if (note) note.textContent = isCarto ? '지도 타일: CartoDB Voyager' : '지도 타일: OpenStreetMap (CartoDB Voyager 폴백)';
+  if (note) note.textContent = '지도 타일: ' + NAV_TILE_LABEL + ' ' + (isDark ? 'midnight (다크 · 최대 z18)' : 'Base (라이트 · 최대 z19)');
   return layer;
 }
-/* CartoDB 타일은 지금 API 키를 요구하며 200 응답으로 'API KEY REQUIRED' 플레이스홀더(약 2KB)를 준다.
-   실제 이미지를 표준 타일 크기(수 KB~수십 KB)로 확인해 작으면 OSM 타일로 자동 전환 */
-function navProbeCarto() {
-  if (navState.tileUrl !== NAV_TILE_CARTO || typeof fetch !== 'function') return;
-  try {
-    fetch('https://a.basemaps.cartocdn.com/rastertiles/voyager/6/55/25.png', { method: 'GET', mode: 'cors', cache: 'no-store' })
-      .then(function (res) { if (!res || !res.ok) throw new Error('tile'); return res.blob(); })
-      .then(function (blob) {
-        if (!blob || blob.size >= 4096) return;
-        navSwitchToOsmTiles('기본 지도 타일(CartoDB Voyager)이 지금 API 키를 요구해 플레이스홀더 타일만 오기 때문에 OpenStreetMap 타일로 자동 전환했어요.');
-      })
-      .catch(function () {
-        navSwitchToOsmTiles('기본 지도 타일(CartoDB Voyager)을 불러오지 못해 OpenStreetMap 타일로 자동 전환했어요.');
-      });
-  } catch (e) {}
-}
-function navSwitchToOsmTiles(msg) {
-  if (navState.tileUrl !== NAV_TILE_CARTO) return;
-  try { if (navState.tileLayer && typeof navState.tileLayer.remove === 'function') navState.tileLayer.remove(); } catch (e) {}
-  navAddTileLayer(NAV_TILE_OSM);
-  if (msg) navSetNotice(msg);
+/* v9.3 브이월드 타일 실패 — 다른 배경지도로 절대 폴백하지 않는다.
+   군사시설·보안구역 노출을 막기 위해 빈 배경을 유지하고 조용한 안내 배너만 띄운다. */
+function navShowTileUnavailable() {
+  const banner = document.getElementById('navTileBanner');
+  if (banner) { if (!banner.textContent) banner.textContent = NAV_TILE_FAIL_NOTICE; banner.hidden = false; }
+  navSetNotice(NAV_TILE_FAIL_NOTICE + ' — 브이월드는 국내 전용 지도라 해외 네트워크에서는 타일이 보이지 않을 수 있어요.');
 }
 function navOnTileError() {
-  if (navState.tileUrl !== NAV_TILE_CARTO) return;
+  if (navState.tileUrl !== NAV_TILE_VWORLD_LIGHT && navState.tileUrl !== NAV_TILE_VWORLD_DARK) return;
   navState.tileErrors = (navState.tileErrors || 0) + 1;
   if (navState.tileErrors < 2) return;
-  navSwitchToOsmTiles('기본 지도 타일(CartoDB Voyager)을 불러오지 못해 OpenStreetMap 타일로 자동 전환했어요.');
+  if (navState.tileErrorShown) return;
+  navState.tileErrorShown = true;
+  navShowTileUnavailable();
 }
 function navRemoveLayer(layer) {
   if (!layer) return;
@@ -8590,7 +8608,19 @@ function applyTheme(theme) {
   });
   const now = document.getElementById('themeNow');
   if (now) now.textContent = THEME_LABELS[theme] || '시스템 자동';
+  /* v9.3 화면 테마에 맞춰 브이월드 배경지도 Base(라이트) ↔ midnight(다크) 자동 전환 */
+  if (typeof navRefreshTileForTheme === 'function') navRefreshTileForTheme();
 }
+/* v9.3 시스템 다크 모드 변경을 추적해 '시스템 자동'일 때 지도 타일도 함께 전환 */
+(function initNavThemeWatch() {
+  try {
+    if (!window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onSchemeChange = function () { if (state.theme === 'system' && typeof navRefreshTileForTheme === 'function') navRefreshTileForTheme(); };
+    if (mq && typeof mq.addEventListener === 'function') mq.addEventListener('change', onSchemeChange);
+    else if (mq && typeof mq.addListener === 'function') mq.addListener(onSchemeChange);
+  } catch (e) {}
+})();
 function initTheme() {
   let saved = 'system';
   try { saved = localStorage.getItem(THEME_KEY) || 'system'; } catch (e) {}

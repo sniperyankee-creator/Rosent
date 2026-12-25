@@ -1,7 +1,7 @@
 /* 로슨트 PWA 서비스워커
    - 정적 쉘(index.html · odii-data.js · odii-audio.js · festivals.js · rider-spots.js · rider-themes.js · public-places.js · civic-places.js · manifest · 아이콘)과 내장 오디오(audio/*.mp3)를 캐싱
    - 외부 오디 CDN(ktcdn.co.kr) 스트리밍은 가로채지 않고 네트워크로 그대로 통과시킴
-   - v5: 실제 도로 내비의 외부 지도 타일(basemaps.cartocdn.com · tile.openstreetmap.org),
+   - v5: 실제 도로 내비의 외부 지도 타일(브이월드 타일 Worker rocent-opinet-proxy.atmcasa22.workers.dev · v9.3부터 해외 오픈 배경지도 제거),
      OSRM 경로 서버(router.project-osrm.org), Leaflet CDN(unpkg · jsdelivr · cdnjs)도 다른 출처라
      가로채지 않음 → 항상 네트워크 우선/캐시 우회(타일 용량 폭주·오래된 경로 방지).
    - v6: 공공데이터 통합 장소(public-places.js) 프리캐시 추가 · Pretendard Variable 웹폰트 CDN
@@ -51,8 +51,14 @@
      Cloudflare Worker(data.go.kr 프록시) 실시간으로 연결(public-api-hub.js 9.2 · 실시간 6 · 번들 1 · 키 대기 3) ·
      뉴스 바에 실시간 미세먼지(PM10/PM2.5)와 발효 중 기상특보 자동 추가(실패 시 조용히 생략) · 모두의 지도 API 연결 현황 전어댑터 배지
      (정적 셸 파일 목록은 v21과 동일, 캐시 이름만 상향)
+   - v23: v9.3 브이월드(VWorld) 배경지도 전환 — 군사시설·보안구역이 노출되는 해외 오픈 배경지도(OSM·CARTO)를 완전히 제거하고
+     국토교통부 브이월드 공식 WMTS(Base 라이트 / midnight 다크)를 Cloudflare Worker(/api/vworld/{layer}/{z}/{y}/{x}.png) 프록시로 연결 ·
+     화면 테마(시스템 자동 · 수동 토글)에 따라 Base ↔ midnight 자동 전환 · midnight 는 maxNativeZoom 18(z19 확대 업스케일) ·
+     타일 실패 시 다른 배경지도로 자동 폴백하지 않고 빈 배경 + 조용한 안내 배너('국내 전용 브이월드 지도 연결 확인 중') ·
+     저작권 표기 © 국토교통부 브이월드 (VWorld) · public-api-hub.js 9.3(vworld 실시간 어댑터 추가 · 실시간 7 · 번들 1 · 키 대기 3)
+     (정적 셸 파일 목록은 v22와 동일, 캐시 이름만 상향)
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v22';
+const CACHE = 'rocent-pwa-v23';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',
@@ -97,7 +103,7 @@ self.addEventListener('fetch', event => {
   let url;
   try { url = new URL(req.url); } catch (e) { return; }
 
-  // 외부 출처 요청(오디 CDN · 지도 타일 CartoDB/OSM · OSRM 경로 API · Leaflet CDN)은
+  // 외부 출처 요청(오디 CDN · 브이월드 지도 타일 Worker · OSRM 경로 API · Leaflet CDN)은
   // 서비스워커가 가로채지 않고 네트워크로 그대로 통과(캐시 미저장 → 용량 폭주·오래된 경로 방지)
   if (url.origin !== self.location.origin) return;
 
