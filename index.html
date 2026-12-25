@@ -5824,6 +5824,8 @@ function setDockCollapsed(on, opts) {
   dockCollapsed = !!on;
   updateDockCollapseUI();
   if (!opts || opts.persist !== false) dockSaveCollapsed(dockCollapsed);
+  /* v9.1: 독 높이가 바뀌면 축제·명소 핀을 새 빈 자리로 다시 선별 */
+  if (typeof poiScheduleRender === 'function') poiScheduleRender();
 }
 function toggleDockCollapsed() { setDockCollapsed(!dockCollapsed); }
 function syncDockPillPlay() {
@@ -5870,6 +5872,7 @@ function setTab(tab) {
   /* v9.0: 탭을 옮기면 접혀 있던 하단 독을 자동으로 펼침 (README: 탭 전환 시 자동 펼침) */
   if (tab !== 'nav' && typeof setDockCollapsed === 'function') setDockCollapsed(false);
   if (document.body && document.body.dataset && document.body.dataset.emap === 'open' && typeof setEveryonesMapOpen === 'function') setEveryonesMapOpen(false);
+  if (typeof poiScheduleRender === 'function') poiScheduleRender();
   try { if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') window.scrollTo(0, 0); } catch (e) {}
 }
 
@@ -10918,6 +10921,7 @@ function initPoiLayer() {
   poiSyncUI();
   poiBindMap();
   poiRender();
+  try { if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener('resize', function () { poiScheduleRender(); }); } catch (e) {}
 }
 
 /* ---------- v9.1 Everyone's MAP (모두의 지도) — 공공기관 데이터 레이어 디렉터리 + 키 대기 API ---------- */
