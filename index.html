@@ -765,7 +765,8 @@ body[data-tab="nav"] .wrap { padding-bottom: 0; }
 }
 /* ---------- v8.6 주유소·LPG·고급휘발유 실시간 유가 레이어 — 미니멀 가격 핀 · 유종 필터 · 토글/카드 ----------
    ⌖(#mapLocateBtn) → 날씨(#mapWeatherBtn, top 60) 아래 40px 원형 #mapFuelBtn(top 108, 기본 OFF) · 드로어 #navFuelToggle 동기
-   일반 = 뉴트럴 가격 핀(예: 1,650) · LPG = 구분 색(청록) · 고급휘발유 판매처 = 다크 네이비/골드 림 + '고급' 배지 */
+   일반 = 뉴트럴 가격 핀(예: 1,650) · LPG = 구분 색(청록) · 고급휘발유 판매처 = 다크 네이비/골드 림 + '고급' 배지
+   v8.8: 핀 위치는 --fuel-dx/--fuel-dy(px)로 비켜 배치(같은 자리 주유소·LPG 핀은 위로 쌓음 · 리더선은 ::after 높이로 연결) */
 .map-fuel-btn {
   position: absolute; top: 108px; right: 12px; z-index: 1001;
   width: 40px; height: 40px; border-radius: 999px;
@@ -801,7 +802,7 @@ body[data-tab="nav"] .wrap { padding-bottom: 0; }
   background: var(--ink); opacity: 0.55; pointer-events: none;
 }
 .fuel-pin {
-  position: absolute; left: 0; bottom: 8px; transform: translateX(-50%);
+  position: absolute; left: var(--fuel-dx, 0px); bottom: calc(8px - var(--fuel-dy, 0px)); transform: translateX(-50%);
   display: inline-flex; align-items: center; gap: 3px;
   height: 22px; padding: 0 7px; border-radius: 999px;
   border: 1px solid var(--line-strong);
@@ -812,7 +813,7 @@ body[data-tab="nav"] .wrap { padding-bottom: 0; }
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 }
 .fuel-pin::after {
-  content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: 7px;
+  content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: calc(7px - var(--fuel-dy, 0px));
   background: var(--line-strong); transform: translateX(-50%);
 }
 .fuel-pin.is-lpg { color: var(--fuel-lpg); border-color: var(--fuel-lpg); background: color-mix(in srgb, var(--fuel-lpg-bg) 90%, var(--surface)); }
@@ -820,13 +821,35 @@ body[data-tab="nav"] .wrap { padding-bottom: 0; }
   height: 24px; padding-left: 4px; border-color: var(--fuel-premium-gold); font-weight: 750;
   box-shadow: 0 0 0 1.5px var(--fuel-premium-navy), 0 1px 2px rgba(0, 0, 0, 0.08), 0 8px 18px -8px rgba(0, 0, 0, 0.35);
 }
-.fuel-pin.is-premium::after { height: 8px; background: var(--fuel-premium-gold); }
+.fuel-pin.is-premium::after { height: calc(8px - var(--fuel-dy, 0px)); background: var(--fuel-premium-gold); }
 .fuel-pin.is-active { box-shadow: 0 0 0 2px var(--accent-soft), 0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 16px -8px rgba(0, 0, 0, 0.3); }
 .fuel-pin.is-premium.is-active { box-shadow: 0 0 0 1.5px var(--fuel-premium-navy), 0 0 0 3.5px var(--accent-soft), 0 1px 2px rgba(0, 0, 0, 0.08); }
 .fuel-premium-mark {
   display: inline-flex; align-items: center; height: 15px; padding: 0 4px; border-radius: 4px;
   background: var(--fuel-premium-navy); color: var(--fuel-premium-gold);
   font-style: normal; font-size: 9.5px; font-weight: 700; letter-spacing: 0; line-height: 1;
+}
+/* v8.8 오해 불가 가격 표기 — 고급휘발유 판매처는 2단 컴팩트 알약(윗줄 '휘 1,772' · 아랫줄 '고급 2,220')
+   · '고급' 배지 옆에는 반드시 실제 고급휘발유(B034) 가격만 · 일반·경유·LPG 핀에는 유종 꼬리표로 구분 */
+.fuel-pin.is-premium.is-dual {
+  flex-direction: column; align-items: stretch; justify-content: center; gap: 1px;
+  height: auto; min-width: 46px; padding: 2px 5px 3px; border-radius: 11px;
+}
+.fuel-pin-sub {
+  display: block; text-align: center; white-space: nowrap;
+  font-size: 9px; font-weight: 600; line-height: 1.05; letter-spacing: -0.01em;
+  color: var(--ink-muted); font-variant-numeric: tabular-nums;
+}
+.fuel-pin-main { display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
+.fuel-pin-k {
+  display: inline-flex; align-items: center; height: 14px; padding: 0 3px; border-radius: 4px;
+  background: var(--surface-2); color: var(--ink-muted);
+  font-style: normal; font-size: 9px; font-weight: 700; letter-spacing: 0; line-height: 1;
+}
+.fuel-lpg-mark {
+  display: inline-flex; align-items: center; height: 14px; padding: 0 3px; border-radius: 4px;
+  background: var(--fuel-lpg); color: var(--surface);
+  font-style: normal; font-size: 8.5px; font-weight: 700; letter-spacing: 0.01em; line-height: 1;
 }
 .fuel-card {
   position: absolute; z-index: 1002; top: 12px; left: 56px;
@@ -9173,7 +9196,8 @@ const mapFuel = {
   markers: {},        // id -> Leaflet marker
   cardId: null,       // 열린 상세 카드의 주유소 id
   notice: '',         // 열린 안내 카드 종류('unconnected' | 'fail' | 'empty' | 'filterEmpty')
-  bound: false
+  bound: false,
+  relayoutTimer: 0    // v8.8: moveend/zoomend 후 핀 겹침 재계산 디바운스 타이머
 };
 function fuelEndpoint() {
   /* window.ROCENT_FUEL_ENDPOINT 가 정의돼 있으면 그 값 우선(빈 문자열 = 강제 미연결 · 테스트/끄기용) — 없으면 라이브 Worker 프록시 */
@@ -9306,16 +9330,34 @@ function fuelFmtTime(iso) {
   const hh = d.getUTCHours(), mi = d.getUTCMinutes();
   return mm + '.' + dd + ' ' + (hh < 10 ? '0' + hh : hh) + ':' + (mi < 10 ? '0' + mi : mi);
 }
-function fuelPriceForStation(st, filter) {
+/* v8.8: 핀에 표시할 유종·가격 결정 — 오해 불가!
+   '고급' 배지 옆에는 반드시 실제 고급휘발유(B034 · prices.premium) 가격만 둔다. 일반 휘발유(B027) 가격은 절대 배지 옆에 붙이지 않는다.
+   전체: 고급+일반 둘 다 → dual(윗줄 '휘 X' / 아랫줄 '고급 Y') · 고급만 → premium 단독 · 일반 → gasoline · 일반 없이 경유만 → diesel('경' 꼬리표) · LPG → lpg('LPG' 꼬리표)
+   유종 필터: premium → 실제 B034 가격 · gasoline → 일반 가격(고급 배지 없음) · diesel → 경유 · lpg → LPG */
+function fuelPinData(st, filter) {
   const p = (st && st.prices) || {};
-  if (filter === 'premium') return p.premium != null ? p.premium : null;
-  if (filter === 'gasoline') return p.gasoline != null ? p.gasoline : null;
-  if (filter === 'diesel') return p.diesel != null ? p.diesel : null;
-  if (filter === 'lpg') return p.lpg != null ? p.lpg : null;
-  if (p.gasoline != null) return p.gasoline;
-  if (p.premium != null) return p.premium;
-  if (p.diesel != null) return p.diesel;
-  if (p.lpg != null) return p.lpg;
+  const f = filter || 'all';
+  const hasPrem = p.premium != null;
+  if (f === 'premium') return hasPrem ? { mode: 'premium', prices: { premium: p.premium } } : { mode: 'none', prices: {} };
+  if (f === 'gasoline') return p.gasoline != null ? { mode: 'gasoline', prices: { gasoline: p.gasoline } } : { mode: 'none', prices: {} };
+  if (f === 'diesel') return p.diesel != null ? { mode: 'diesel', prices: { diesel: p.diesel }, tag: '' } : { mode: 'none', prices: {} };
+  if (f === 'lpg') return p.lpg != null ? { mode: 'lpg', prices: { lpg: p.lpg } } : { mode: 'none', prices: {} };
+  if (hasPrem) {
+    if (p.gasoline != null) return { mode: 'dual', prices: { gasoline: p.gasoline, premium: p.premium } };
+    return { mode: 'premium', prices: { premium: p.premium } };
+  }
+  if (p.gasoline != null) return { mode: 'gasoline', prices: { gasoline: p.gasoline } };
+  if (p.diesel != null) return { mode: 'diesel', prices: { diesel: p.diesel }, tag: '경' };
+  if (p.lpg != null) return { mode: 'lpg', prices: { lpg: p.lpg } };
+  return { mode: 'none', prices: {} };
+}
+function fuelPriceForStation(st, filter) {
+  const d = fuelPinData(st, filter);
+  const p = d.prices || {};
+  if (d.mode === 'dual' || d.mode === 'premium') return p.premium;
+  if (d.mode === 'gasoline') return p.gasoline;
+  if (d.mode === 'diesel') return p.diesel;
+  if (d.mode === 'lpg') return p.lpg;
   return null;
 }
 function fuelFilteredStations() {
@@ -9326,15 +9368,83 @@ function fuelFilteredStations() {
     return !!(st.prices && st.prices[f] != null);
   });
 }
-function fuelPinHtml(st, price, active) {
-  const lpg = !!st.isLpgOnly;
-  const cls = 'fuel-pin' + (st.hasPremium ? ' is-premium' : '') + (lpg ? ' is-lpg' : '') + (active ? ' is-active' : '');
-  const text = price != null ? fuelFmtWon(price) : '—';
-  const badge = st.hasPremium ? '<i class="fuel-premium-mark">고급</i>' : '';
-  const label = st.name + ' ' + text + (price != null ? '원' : '') + (st.hasPremium ? ' · 고급휘발유' : '') + (lpg ? ' · LPG' : '');
+/* v8.8 같은 자리(근접 좌표·겹치는 화면 픽셀) 주유소·LPG 핀을 위로 쌓아 둘 다 보이게 한다 */
+const FUEL_NEAR_M = 40;            // 지도 투영이 없을 때 같은 자리로 보는 거리(가람Self↔SK 남세종충전소 ≈ 29m)
+const FUEL_STACK_GAP = 3;          // 위로 쌓을 때 핀 사이 간격(px)
+const FUEL_OVERLAP_PX_X = 34;      // 지도 투영이 가능할 때 겹침으로 보는 픽셀 폭
+const FUEL_OVERLAP_PX_Y = 26;
+const FUEL_RELAYOUT_MS = 200;      // moveend/zoomend 후 핀 겹침 재계산 디바운스(ms)
+function fuelPinHeight(data) {
+  if (data && data.mode === 'dual') return 36;
+  if (data && data.mode === 'premium') return 24;
+  return 22;
+}
+function fuelScreenPoint(map, lat, lng) {
+  if (!map || typeof map.latLngToContainerPoint !== 'function') return null;
+  try {
+    const p = map.latLngToContainerPoint([Number(lat), Number(lng)]);
+    if (p && isFinite(p.x) && isFinite(p.y)) return { x: Number(p.x), y: Number(p.y) };
+  } catch (e) {}
+  return null;
+}
+/* offsets: id -> { dx, dy } (px · dy 음수 = 위로). 첫 핀은 제자리, 같은 자리의 다음 핀은 앞 핀 높이 + 간격만큼 위로 쌓는다. */
+function fuelPinOffsets(list, map) {
+  const out = {};
+  const clusters = [];
+  (list || []).forEach(function (st) {
+    const h = fuelPinHeight(fuelPinData(st, mapFuel.filter));
+    const pt = fuelScreenPoint(map, st.lat, st.lng);
+    let cl = null;
+    for (let i = 0; i < clusters.length; i++) {
+      const c = clusters[i];
+      if (pt && c.pt) {
+        if (Math.abs(pt.x - c.pt.x) <= FUEL_OVERLAP_PX_X && Math.abs(pt.y - c.pt.y) <= FUEL_OVERLAP_PX_Y) { cl = c; break; }
+      } else if (haversineMeters(c.lat, c.lng, Number(st.lat), Number(st.lng)) <= FUEL_NEAR_M) { cl = c; break; }
+    }
+    if (!cl) {
+      clusters.push({ lat: Number(st.lat), lng: Number(st.lng), pt: pt, top: h + FUEL_STACK_GAP });
+      out[st.id] = { dx: 0, dy: 0 };
+      return;
+    }
+    out[st.id] = { dx: 0, dy: -cl.top };
+    cl.top += h + FUEL_STACK_GAP;
+  });
+  return out;
+}
+function fuelPinHtml(st, data, off, active) {
+  const d = data || fuelPinData(st, mapFuel.filter);
+  const p = d.prices || {};
+  const dx = off ? (Number(off.dx) || 0) : 0;
+  const dy = off ? (Number(off.dy) || 0) : 0;
+  const prem = d.mode === 'premium' || d.mode === 'dual';
+  const lpg = d.mode === 'lpg';
+  const cls = 'fuel-pin' + (prem ? ' is-premium' : '') + (d.mode === 'dual' ? ' is-dual' : '') + (lpg ? ' is-lpg' : '') +
+    ((dx || dy) ? ' is-shifted' : '') + (active ? ' is-active' : '');
+  const style = (dx || dy) ? ' style="--fuel-dx:' + dx + 'px;--fuel-dy:' + dy + 'px"' : '';
+  const won = function (v) { return v != null ? fuelFmtWon(v) : '—'; };
+  let inner = '', label = String(st.name || '주유소');
+  if (d.mode === 'dual') {
+    inner = '<span class="fuel-pin-sub">휘 ' + won(p.gasoline) + '</span>' +
+      '<span class="fuel-pin-main"><i class="fuel-premium-mark">고급</i><span class="fuel-pin-price">' + won(p.premium) + '</span></span>';
+    label += ' 휘발유 ' + won(p.gasoline) + '원 · 고급휘발유 ' + won(p.premium) + '원';
+  } else if (d.mode === 'premium') {
+    inner = '<i class="fuel-premium-mark">고급</i><span class="fuel-pin-price">' + won(p.premium) + '</span>';
+    label += ' 고급휘발유 ' + won(p.premium) + '원';
+  } else if (d.mode === 'gasoline') {
+    inner = '<span class="fuel-pin-price">' + won(p.gasoline) + '</span>';
+    label += ' 휘발유 ' + won(p.gasoline) + '원';
+  } else if (d.mode === 'diesel') {
+    inner = (d.tag ? '<i class="fuel-pin-k">' + d.tag + '</i>' : '') + '<span class="fuel-pin-price">' + won(p.diesel) + '</span>';
+    label += ' 경유 ' + won(p.diesel) + '원';
+  } else if (d.mode === 'lpg') {
+    inner = '<i class="fuel-lpg-mark">LPG</i><span class="fuel-pin-price">' + won(p.lpg) + '</span>';
+    label += ' LPG ' + won(p.lpg) + '원';
+  } else {
+    inner = '<span class="fuel-pin-price">—</span>';
+  }
   return '<span class="fuel-anchor"><i class="fuel-dot" aria-hidden="true"></i>' +
-    '<button type="button" class="' + cls + '" data-fuel-id="' + escapeHtml(st.id) + '" aria-label="' + escapeHtml(label) + '">' +
-    badge + '<span class="fuel-pin-price">' + text + '</span></button></span>';
+    '<button type="button" class="' + cls + '" data-fuel-id="' + escapeHtml(st.id) + '" data-fuel-mode="' + d.mode + '"' + style +
+    ' aria-label="' + escapeHtml(label) + '">' + inner + '</button></span>';
 }
 function fuelCardHtml(st) {
   const p = st.prices || {};
@@ -9433,20 +9543,55 @@ function fuelClearMarkers(map) {
   });
   mapFuel.markers = {};
 }
+/* v8.8: 유가 핀 전용 pane(z-index 640 > 기본 markerPane 600) — 유가 레이어가 켜져 있을 때 날씨 알약 아래에 가격이 잘리지 않는다 */
+function fuelEnsurePane(map) {
+  if (!map || typeof map.createPane !== 'function') return null;
+  try {
+    let pane = (typeof map.getPane === 'function') ? map.getPane('fuelPane') : null;
+    if (!pane) pane = map.createPane('fuelPane');
+    if (pane && pane.style) pane.style.zIndex = '640';
+    return 'fuelPane';
+  } catch (e) { return null; }
+}
+/* v8.8: 지도 이동·확대 후 겹침 재계산 — 확대하면 같은 자리 핀이 제자리로 돌아오고, 축소하면 다시 쌓인다 */
+function fuelBindMap(map) {
+  if (mapFuel.bound) return;
+  const m = map || fuelMap();
+  if (!m || typeof m.on !== 'function') return;
+  mapFuel.bound = true;
+  try {
+    m.on('zoomend', fuelOnMapMove);
+    m.on('moveend', fuelOnMapMove);
+  } catch (e) {}
+}
+function fuelOnMapMove() {
+  if (!mapFuel.on || !mapFuel.stations.length) return;
+  if (mapFuel.relayoutTimer) { try { clearTimeout(mapFuel.relayoutTimer); } catch (e) {} }
+  mapFuel.relayoutTimer = setTimeout(function () {
+    mapFuel.relayoutTimer = 0;
+    if (mapFuel.on && mapFuel.stations.length) fuelRender();
+  }, FUEL_RELAYOUT_MS);
+}
 function fuelRenderMarkers(map) {
   if (!window.L || typeof window.L.marker !== 'function' || typeof window.L.divIcon !== 'function') return;
   const target = map || fuelMap();
   if (!target) return;
-  fuelFilteredStations().forEach(function (st) {
-    const price = fuelPriceForStation(st, mapFuel.filter);
+  const list = fuelFilteredStations();
+  const offsets = fuelPinOffsets(list, target);
+  const pane = fuelEnsurePane(target);
+  fuelBindMap(target);
+  list.forEach(function (st) {
+    const data = fuelPinData(st, mapFuel.filter);
     let mk = null;
     try {
       const icon = window.L.divIcon({
         className: 'fuel-marker',
-        html: fuelPinHtml(st, price, mapFuel.cardId === st.id),
+        html: fuelPinHtml(st, data, offsets[st.id], mapFuel.cardId === st.id),
         iconSize: [0, 0], iconAnchor: [0, 0]
       });
-      mk = window.L.marker([st.lat, st.lng], { icon: icon, title: st.name + ' 유가', keyboard: false });
+      const opts = { icon: icon, title: st.name + ' 유가', keyboard: false };
+      if (pane) opts.pane = pane;
+      mk = window.L.marker([st.lat, st.lng], opts);
       if (mk && typeof mk.addTo === 'function') mk.addTo(target);
       if (mk && typeof mk.on === 'function') {
         try { mk.on('click', function () { fuelOpenCard(st.id); }); } catch (e) {}
