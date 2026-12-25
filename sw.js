@@ -69,7 +69,7 @@
      경로 안내 패널 ☰ 설정 드로어 이동 · 명소 카피 간결화 · 설정 v10 · 12.25. · public-api-hub.js 10.0(실시간 7 · 번들 1 · 키 대기 3 유지)
      (정적 쉘 파일 목록은 v24와 동일, 캐시 이름만 상위)
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v25';
+const CACHE = 'rocent-pwa-v26';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',
