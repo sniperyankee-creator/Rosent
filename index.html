@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>로슨트 — 길위의 도슨트</title>
 <meta name="description" content="주행 중 지나치는 전국 2,354곳 명소의 이야기를 들려주는 길 위의 도슨트, 로슨트. 오디 공식 성우 녹음 1,101곳 스트리밍 + 내장 AI 음성 5곳 + 구어체 도슨트 TTS + 전국 박물관·미술관 300곳·전통시장 200곳·체험농장 81곳 공공데이터 통합 탐색 · 유튜브·인스타 화제 명소 24곳. 공공데이터 활용 민간 시범 서비스.">
-<meta name="theme-color" content="#F7F7F5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0B0C0E" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#F7F7F5">
+<meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FAF7F2">
 <meta name="color-scheme" content="light dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22,6 +22,7 @@
 <link rel="icon" href="icons/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+<!-- v9.1 웜 에디토리얼 팔레트 theme-color(라이트 아이보리 #FAF7F2 · 다크 에스프레소 #141210) -->
 <!-- v6.0 실제 도로 내비: Leaflet 1.9.4 공식 CDN(unpkg) + 실패 시 jsdelivr·cdnjs 폴백, CartoDB Voyager 타일(실패 시 OSM 타일 폴백) -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';">
 <!-- 공유 미리보기(카카오톡·유튜브·SNS). GitHub Pages 공개 주소 기준 절대 URL -->
@@ -44,28 +45,32 @@
   로슨트 v7.0 — 미니멀 · 에디토리얼 (public road-trip / maps app reference)
   Neutral ground + one restrained accent (deep indigo/slate in light, calm blue in dark).
   No gradients, no neon, no pulse glow, no amber borders. One solid danger red for stop actions.
-  Light:  bg #F7F7F5 · surface #FFFFFF · ink #111113 · muted #66666E · accent #1E3A5F
-  Dark:   bg #0B0C0E · surface #14161A · ink #F5F5F7 · muted #9A9AA2 · accent #7AB0FF
+  Light (v9.1 warm editorial): bg #FAF7F2 · surface #FFFCF7 · ink #26211C · muted #6E6257 · accent #1E3A5F · amber #C47B2B
+  Dark  (v9.1 warm espresso):  bg #141210 · surface #1C1916 · ink #F3EEE6 · muted #B5AA9C · accent #9CC0F0 · amber #E0A45C
   Theme override: html[data-theme="system|light|dark"] (default system = prefers-color-scheme).
 */
 :root, :root[data-theme="light"] {
-  --bg: #F7F7F5;
-  --surface: #FFFFFF;
-  --surface-2: #F1F1EE;
-  --surface-3: #E9E9E5;
-  --ink: #111113;
-  --ink-muted: #66666E;
-  --muted: #66666E;
-  --line: rgba(0, 0, 0, 0.08);
-  --line-strong: rgba(0, 0, 0, 0.16);
+  --bg: #FAF7F2;
+  --surface: #FFFCF7;
+  --surface-2: #F4EEE5;
+  --surface-3: #EBE3D7;
+  --ink: #26211C;
+  --ink-muted: #6E6257;
+  --muted: #6E6257;
+  --line: rgba(60, 44, 24, 0.10);
+  --line-strong: rgba(60, 44, 24, 0.20);
   --accent: #1E3A5F;
   --accent-ink: #FFFFFF;
   --accent-tint: rgba(30, 58, 95, 0.07);
   --accent-soft: rgba(30, 58, 95, 0.14);
+  --amber: #C47B2B;
+  --amber-tint: rgba(196, 123, 43, 0.12);
+  --lowest-ink: #1F7A54;
+  --lowest-bg: #E4F2E9;
   --danger: #C62828;
   --danger-ink: #FFFFFF;
-  --map-bg: #E8EAE6;
-  --scrim: rgba(17, 17, 19, 0.38);
+  --map-bg: #ECE5DA;
+  --scrim: rgba(36, 28, 20, 0.40);
   /* v8.4 크리스마스 시즌 장식 포인트 (라이트: 차분한 홀리 그린·베리 레드·골드) */
   --xmas-red: #B91C1C;
   --xmas-green: #166534;
@@ -95,7 +100,7 @@
   --ice-ink: #1E3A5F;
   --ice-deep: #1E3A5F;
   --ice-line: rgba(30, 58, 95, 0.22);
-  --ice-tint: #F1F4F8;
+  --ice-tint: #F3EDE3;
   --gold: #1E3A5F;
   --gold-ink: #1E3A5F;
   --gold-line: rgba(30, 58, 95, 0.22);
@@ -119,23 +124,27 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0B0C0E;
-    --surface: #14161A;
-    --surface-2: #1B1E24;
-    --surface-3: #232730;
-    --ink: #F5F5F7;
-    --ink-muted: #9A9AA2;
-    --muted: #9A9AA2;
-    --line: rgba(255, 255, 255, 0.10);
-    --line-strong: rgba(255, 255, 255, 0.20);
-    --accent: #7AB0FF;
-    --accent-ink: #0B1220;
-    --accent-tint: rgba(122, 176, 255, 0.12);
-    --accent-soft: rgba(122, 176, 255, 0.22);
+    --bg: #141210;
+    --surface: #1C1916;
+    --surface-2: #26221E;
+    --surface-3: #322C26;
+    --ink: #F3EEE6;
+    --ink-muted: #B5AA9C;
+    --muted: #B5AA9C;
+    --line: rgba(255, 244, 228, 0.10);
+    --line-strong: rgba(255, 244, 228, 0.22);
+    --accent: #9CC0F0;
+    --accent-ink: #141210;
+    --accent-tint: rgba(156, 192, 240, 0.12);
+    --accent-soft: rgba(156, 192, 240, 0.24);
+    --amber: #E0A45C;
+    --amber-tint: rgba(224, 164, 92, 0.16);
+    --lowest-ink: #7FD1A8;
+    --lowest-bg: rgba(127, 209, 168, 0.18);
     --danger: #C62828;
     --danger-ink: #FFFFFF;
-    --map-bg: #15181D;
-    --scrim: rgba(0, 0, 0, 0.55);
+    --map-bg: #1A1714;
+    --scrim: rgba(0, 0, 0, 0.58);
     --xmas-red: #E06A62;
     --xmas-green: #4E9F6E;
     --xmas-gold: #D9B24A;
@@ -171,23 +180,27 @@
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0B0C0E;
-  --surface: #14161A;
-  --surface-2: #1B1E24;
-  --surface-3: #232730;
-  --ink: #F5F5F7;
-  --ink-muted: #9A9AA2;
-  --muted: #9A9AA2;
-  --line: rgba(255, 255, 255, 0.10);
-  --line-strong: rgba(255, 255, 255, 0.20);
-  --accent: #7AB0FF;
-  --accent-ink: #0B1220;
-  --accent-tint: rgba(122, 176, 255, 0.12);
-  --accent-soft: rgba(122, 176, 255, 0.22);
+  --bg: #141210;
+  --surface: #1C1916;
+  --surface-2: #26221E;
+  --surface-3: #322C26;
+  --ink: #F3EEE6;
+  --ink-muted: #B5AA9C;
+  --muted: #B5AA9C;
+  --line: rgba(255, 244, 228, 0.10);
+  --line-strong: rgba(255, 244, 228, 0.22);
+  --accent: #9CC0F0;
+  --accent-ink: #141210;
+  --accent-tint: rgba(156, 192, 240, 0.12);
+  --accent-soft: rgba(156, 192, 240, 0.24);
+  --amber: #E0A45C;
+  --amber-tint: rgba(224, 164, 92, 0.16);
+  --lowest-ink: #7FD1A8;
+  --lowest-bg: rgba(127, 209, 168, 0.18);
   --danger: #C62828;
   --danger-ink: #FFFFFF;
-  --map-bg: #15181D;
-  --scrim: rgba(0, 0, 0, 0.55);
+  --map-bg: #1A1714;
+  --scrim: rgba(0, 0, 0, 0.58);
   --xmas-red: #E06A62;
   --xmas-green: #4E9F6E;
   --xmas-gold: #D9B24A;
@@ -1499,12 +1512,13 @@ body[data-mode="pro"] .panel, body[data-mode="pro"] .pro-card { border-color: va
    · 접힌 독: body[data-dock="collapsed"] → 슬림 필 1줄 + 지도 85%+ 열림.
    ========================================================================== */
 :root, :root[data-theme="light"] {
-  --glass-bg: rgba(255, 255, 255, 0.68);
-  --glass-bg-strong: rgba(255, 255, 255, 0.84);
-  --glass-border: rgba(255, 255, 255, 0.58);
-  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.45);
-  --glass-shadow: 0 1px 1px rgba(0, 0, 0, 0.04), 0 12px 30px -14px rgba(0, 0, 0, 0.30);
-  --glass-shadow-up: 0 -1px 1px rgba(0, 0, 0, 0.03), 0 -16px 36px -18px rgba(0, 0, 0, 0.34);
+  /* v9.1 Warm Editorial Glass — 화사한 아이보리/리넨 글래스 + 따뜻한 스페큘러 헤어라인 */
+  --glass-bg: rgba(255, 252, 247, 0.72);
+  --glass-bg-strong: rgba(255, 252, 247, 0.88);
+  --glass-border: rgba(255, 248, 236, 0.68);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  --glass-shadow: 0 1px 1px rgba(74, 50, 24, 0.05), 0 12px 30px -14px rgba(74, 50, 24, 0.28);
+  --glass-shadow-up: 0 -1px 1px rgba(74, 50, 24, 0.04), 0 -16px 36px -18px rgba(74, 50, 24, 0.32);
   --glass-blur: blur(22px) saturate(180%);
   --glass-radius: 26px;
   --glass-radius-sm: 22px;
@@ -1525,19 +1539,19 @@ body[data-mode="pro"] .panel, body[data-mode="pro"] .pro-card { border-color: va
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --glass-bg: rgba(18, 22, 30, 0.62);
-    --glass-bg-strong: rgba(18, 22, 30, 0.82);
-    --glass-border: rgba(255, 255, 255, 0.14);
-    --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    --glass-bg: rgba(26, 23, 20, 0.66);
+    --glass-bg-strong: rgba(26, 23, 20, 0.86);
+    --glass-border: rgba(255, 240, 220, 0.14);
+    --glass-highlight: inset 0 1px 0 rgba(255, 240, 220, 0.10);
     --glass-shadow: 0 1px 1px rgba(0, 0, 0, 0.5), 0 16px 36px -14px rgba(0, 0, 0, 0.85);
     --glass-shadow-up: 0 -1px 1px rgba(0, 0, 0, 0.5), 0 -18px 40px -18px rgba(0, 0, 0, 0.9);
   }
 }
 :root[data-theme="dark"] {
-  --glass-bg: rgba(18, 22, 30, 0.62);
-  --glass-bg-strong: rgba(18, 22, 30, 0.82);
-  --glass-border: rgba(255, 255, 255, 0.14);
-  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --glass-bg: rgba(26, 23, 20, 0.66);
+  --glass-bg-strong: rgba(26, 23, 20, 0.86);
+  --glass-border: rgba(255, 240, 220, 0.14);
+  --glass-highlight: inset 0 1px 0 rgba(255, 240, 220, 0.10);
   --glass-shadow: 0 1px 1px rgba(0, 0, 0, 0.5), 0 16px 36px -14px rgba(0, 0, 0, 0.85);
   --glass-shadow-up: 0 -1px 1px rgba(0, 0, 0, 0.5), 0 -18px 40px -18px rgba(0, 0, 0, 0.9);
 }
@@ -1644,9 +1658,9 @@ body[data-tab] #viewNav {
 .map-weather-btn.is-on, .map-fuel-btn.is-on { color: var(--accent); border-color: var(--glass-border); }
 .map-locate-btn:active, .map-weather-btn:active, .map-fuel-btn:active { background: var(--glass-bg-strong); }
 
-/* ---------- 지도 위 상세 카드 (날씨 · 유가) — 글래스 ---------- */
+/* ---------- 지도 위 상세 카드 (날씨 · 유가) — 글래스 (v9.1 상단 칩 줄 아래로) ---------- */
 .wx-card, .fuel-card {
-  top: calc(var(--safe-top) + 126px); left: calc(var(--edge) + 40px);
+  top: calc(var(--safe-top) + 156px); left: calc(var(--edge) + 40px);
   width: min(262px, calc(100% - 122px));
   border-radius: 20px;
   background: var(--glass-bg-strong);
@@ -1816,6 +1830,7 @@ body:not([data-tab="nav"]) .fuel-filters,
 body:not([data-tab="nav"]) .map-locate-btn,
 body:not([data-tab="nav"]) .map-weather-btn,
 body:not([data-tab="nav"]) .map-fuel-btn,
+body:not([data-tab="nav"]) .map-layer-chips,
 body:not([data-tab="nav"]) .wx-card,
 body:not([data-tab="nav"]) .fuel-card { display: none; }
 
@@ -1885,22 +1900,190 @@ body[data-sheet="open"] #viewNav { z-index: 1100; }
 .api-item-link { justify-self: start; margin-top: 2px; font-size: 11px; font-weight: 600; color: var(--accent); text-decoration: none; }
 .api-hub-note { margin: 0; padding: 0 6px; font-size: 11px; font-weight: 500; color: var(--ink-muted); line-height: 1.55; word-break: keep-all; }
 
-/* ---------- 구형 WebView · 투명도 줄이기 폴백 (불투명도 상승) ---------- */
+/* ---------- 구형 WebView · 투명도 줄이기 폴백 (불투명도 상승 · 웜톤 유지) ---------- */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root, :root[data-theme="light"] { --glass-bg: rgba(255, 255, 255, 0.94); --glass-bg-strong: rgba(255, 255, 255, 0.97); }
-  :root[data-theme="dark"] { --glass-bg: rgba(18, 22, 30, 0.95); --glass-bg-strong: rgba(18, 22, 30, 0.97); }
+  :root, :root[data-theme="light"] { --glass-bg: rgba(255, 252, 247, 0.95); --glass-bg-strong: rgba(255, 252, 247, 0.98); }
+  :root[data-theme="dark"] { --glass-bg: rgba(26, 23, 20, 0.95); --glass-bg-strong: rgba(26, 23, 20, 0.97); }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --glass-bg: rgba(18, 22, 30, 0.95); --glass-bg-strong: rgba(18, 22, 30, 0.97); }
+    :root:not([data-theme="light"]) { --glass-bg: rgba(26, 23, 20, 0.95); --glass-bg-strong: rgba(26, 23, 20, 0.97); }
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  :root, :root[data-theme="light"] { --glass-bg: rgba(255, 255, 255, 0.95); --glass-bg-strong: rgba(255, 255, 255, 0.97); }
-  :root[data-theme="dark"] { --glass-bg: rgba(18, 22, 30, 0.95); --glass-bg-strong: rgba(18, 22, 30, 0.97); }
+  :root, :root[data-theme="light"] { --glass-bg: rgba(255, 252, 247, 0.95); --glass-bg-strong: rgba(255, 252, 247, 0.98); }
+  :root[data-theme="dark"] { --glass-bg: rgba(26, 23, 20, 0.95); --glass-bg-strong: rgba(26, 23, 20, 0.97); }
   .topbar, .search-bar, .mini-player, .bottom-tabs, .live-ticker, .map-locate-btn, .map-weather-btn, .map-fuel-btn,
-  .dock-collapse-btn, .dock-pill, .companion-radar, .nav-launch-chip, .fuel-chip, .nav-hud, .wx-card, .fuel-card {
+  .dock-collapse-btn, .dock-pill, .companion-radar, .nav-launch-chip, .fuel-chip, .nav-hud, .wx-card, .fuel-card,
+  .map-layer-chips, .em-sheet {
     -webkit-backdrop-filter: none; backdrop-filter: none;
   }
 }
+
+/* ==========================================================================
+   v9.1 — Warm Editorial Tone · 축제·명소 지도 핀 · 최저가 '최저' 배지 · 상단 개수 칩 · 모두의 지도
+   --------------------------------------------------------------------------
+   · 배경: 따뜻한 아이보리/리넨 (#FAF7F2 · 글래스 rgba(255,252,247,0.72)) · 다크는 따뜻한 딥 차콜/에스프레소 (#141210 · 글래스 rgba(26,23,20,0.66))
+   · 포인트: 네이비 #1E3A5F + 은은한 앰버 #C47B2B · 최저 배지: 따뜻한 에메랄드 (--lowest-ink / --lowest-bg)
+   · 핀 z-index: 명소·축제 poiPane 590 < 날씨·경로 핀 markerPane 600 < 유가 fuelPane 640 < GPS 파란 점
+   · 키프레임은 brandBreath(3.6s 호흡) · liveTickerScroll 두 개만 — 과한 반짝임·바운스 0
+   ========================================================================== */
+:root, :root[data-theme="light"] { --lowest-on: #FFFFFF; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --lowest-on: #141210; }
+}
+:root[data-theme="dark"] { --lowest-on: #141210; }
+
+/* ---------- v9.1 로슨트 브랜드 아이콘 — 은은한 호흡/음파 (3.6초 주기 · scale 1→1.06 · 미세 투명도) ---------- */
+@keyframes brandBreath {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+.brand-mark svg { transform-origin: 50% 50%; animation: brandBreath 3.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .brand-mark svg { animation: none; }
+}
+
+/* ---------- v9.1 지도 상단 축제·명소 개수 칩 (검색 필 바로 아래 · 리퀴드 글래스 · 390px 한 줄) ---------- */
+.map-layer-chips {
+  position: fixed; z-index: 1046;
+  top: calc(var(--safe-top) + 118px);
+  left: calc(var(--edge-tight) + 44px + var(--safe-left));
+  right: calc(var(--edge) + 56px + var(--safe-right));
+  display: flex; align-items: center; gap: 6px;
+  overflow-x: auto; scrollbar-width: none; pointer-events: none;
+  -webkit-overflow-scrolling: touch;
+}
+.map-layer-chips::-webkit-scrollbar { display: none; }
+.map-chip {
+  flex: 0 0 auto; pointer-events: auto;
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 30px; padding: 0 9px 0 7px; border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  color: var(--ink-muted); font: inherit; font-size: 11.5px; font-weight: 650; line-height: 1;
+  letter-spacing: -0.02em; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.map-chip svg { width: 13px; height: 13px; display: block; flex-shrink: 0; }
+.map-chip[aria-pressed="true"] { color: var(--accent); }
+.map-chip[data-layer-chip="festivals"][aria-pressed="true"] svg { color: var(--amber); }
+.map-chip-count { color: var(--ink-muted); font-weight: 700; }
+.map-chip[aria-pressed="true"] .map-chip-count { color: inherit; }
+.map-chip-everyones { color: var(--ink); padding-right: 10px; }
+.map-chip-everyones svg { color: var(--amber); }
+.map-chip:active { transform: scale(0.97); }
+
+/* ---------- v9.1 지도 축제·명소 핀 (poiPane 590 — 날씨 600 · 유가 640 · GPS 위로 겹침 없음) ---------- */
+.poi-marker { background: transparent; border: 0; }
+.poi-anchor { position: relative; display: block; width: 0; height: 0; pointer-events: none; }
+.poi-dot {
+  position: absolute; left: -2px; top: -2px; width: 4px; height: 4px; border-radius: 999px;
+  background: var(--ink); opacity: 0.5; pointer-events: none;
+}
+.poi-pin {
+  position: absolute; left: var(--poi-dx, 0px); bottom: calc(8px - var(--poi-dy, 0px)); transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 22px; padding: 0 8px 0 6px; border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
+  color: var(--ink); font: inherit; font-size: 11px; font-weight: 650; line-height: 1;
+  letter-spacing: -0.02em; white-space: nowrap; cursor: pointer; pointer-events: auto;
+  box-shadow: 0 1px 2px rgba(74, 50, 24, 0.10), 0 6px 14px -8px rgba(74, 50, 24, 0.32);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.poi-pin::after {
+  content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: calc(7px - var(--poi-dy, 0px));
+  background: var(--line-strong); transform: translateX(-50%);
+}
+.poi-glyph { font-style: normal; font-size: 10px; line-height: 1; display: inline-block; }
+.poi-glyph.poi-dotmark { width: 6px; height: 6px; border-radius: 999px; background: var(--accent); }
+.poi-pin-civic .poi-dotmark, .poi-pin-ice .poi-dotmark { background: var(--muted); }
+.poi-name { max-width: 6.8em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.poi-pin-festival {
+  color: var(--amber); border-color: color-mix(in srgb, var(--amber) 55%, transparent);
+  background: color-mix(in srgb, var(--amber-tint) 90%, var(--surface)); font-weight: 700;
+}
+.poi-pin-place .poi-glyph, .poi-pin-museum .poi-glyph, .poi-pin-market .poi-glyph, .poi-pin-farm .poi-glyph { color: var(--accent); }
+.poi-pin-civic { color: var(--ink-muted); }
+.poi-pin-ice { color: var(--accent); border-color: var(--ice-line); background: var(--ice-tint); }
+.poi-pin.is-heard { opacity: 0.55; }
+.poi-pin.is-active { box-shadow: 0 0 0 2px var(--accent-soft), 0 1px 2px rgba(74, 50, 24, 0.10), 0 6px 16px -8px rgba(74, 50, 24, 0.32); }
+
+/* ---------- v9.1 주변 최저가 주유소 '최저' 배지 (따뜻한 에메랄드 · 핀 안쪽 인라인이라 겹침 0) ---------- */
+.fuel-lowest-badge {
+  display: inline-flex; align-items: center; height: 14px; padding: 0 4px; border-radius: 999px;
+  margin-left: 1px; background: var(--lowest-ink); color: var(--lowest-on);
+  font-style: normal; font-size: 8.5px; font-weight: 800; line-height: 1; letter-spacing: 0;
+  white-space: nowrap;
+}
+
+/* ---------- v9.1 Everyone's MAP (모두의 지도) — 리퀴드 글래스 바텀 시트 · 레이어 토글 · 공공 API ---------- */
+.em-scrim {
+  position: fixed; inset: 0; z-index: 1150;
+  background: var(--scrim); opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
+}
+body[data-emap="open"] .em-scrim { opacity: 1; pointer-events: auto; }
+.em-sheet {
+  position: fixed; left: 50%; bottom: 0; z-index: 1220;
+  transform: translate(-50%, 104%); visibility: hidden;
+  width: min(640px, 100%); max-height: 82dvh; overflow-y: auto;
+  -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;
+  padding: 8px 18px calc(24px + var(--safe-bottom));
+  border-radius: 28px 28px 0 0;
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border); border-bottom: 0;
+  box-shadow: var(--glass-highlight), var(--glass-shadow-up);
+  transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0.28s;
+}
+body[data-emap="open"] .em-sheet { transform: translate(-50%, 0); visibility: visible; }
+.em-grab { width: 40px; height: 4px; border-radius: 999px; background: var(--line-strong); margin: 0 auto 10px; }
+.em-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.em-eyebrow { margin: 0; font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--amber); }
+.em-head h2 { margin: 2px 0 0; font-size: 20px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; }
+.em-lead { margin: 5px 0 0; font-size: 12px; font-weight: 500; color: var(--ink-muted); line-height: 1.5; word-break: keep-all; }
+.em-section { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.em-section-title { margin: 0 0 8px; font-size: 12px; font-weight: 700; color: var(--ink-muted); letter-spacing: 0; }
+.em-list { display: grid; border-radius: 18px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 70%, transparent); overflow: hidden; }
+.em-row {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 12px;
+  border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--ink); text-align: left; font: inherit;
+}
+.em-row:first-child { border-top: 0; }
+.em-row:active { background: var(--accent-tint); }
+.em-row-text { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.em-row-name { font-size: 13px; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; line-height: 1.3; }
+.em-row-meta { font-size: 11px; font-weight: 500; color: var(--ink-muted); line-height: 1.4; word-break: keep-all; }
+.em-count { font-size: 11px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.em-switch {
+  position: relative; flex-shrink: 0; width: 42px; height: 26px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: var(--surface-2);
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.em-switch::after {
+  content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 999px;
+  background: var(--surface); box-shadow: 0 1px 3px rgba(40, 26, 10, 0.25); transition: transform 0.18s ease;
+}
+.em-row[aria-checked="true"] .em-switch { background: var(--accent); border-color: var(--accent); }
+.em-row[aria-checked="true"] .em-switch::after { transform: translateX(16px); background: var(--accent-ink); }
+.em-note { margin: 0 0 8px; font-size: 11px; font-weight: 500; color: var(--ink-muted); line-height: 1.55; word-break: keep-all; }
+.em-summary { font-size: 11px; font-weight: 600; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.em-api-list { display: grid; border-radius: 18px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 70%, transparent); overflow: hidden; }
+.em-api-item { display: grid; gap: 2px; padding: 11px 12px; border-top: 1px solid var(--line); }
+.em-api-item:first-child { border-top: 0; }
+.em-api-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.em-api-name { font-size: 12.5px; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; line-height: 1.35; }
+.em-api-provider { font-size: 10.5px; font-weight: 600; color: var(--ink-muted); }
+.em-api-purpose { margin: 1px 0 0; font-size: 11px; font-weight: 500; color: var(--ink-muted); line-height: 1.5; word-break: keep-all; }
+.em-api-link { justify-self: start; margin-top: 2px; font-size: 11px; font-weight: 600; color: var(--accent); text-decoration: none; }
+.em-foot { margin: 14px 0 0; font-size: 10.5px; font-weight: 500; color: var(--ink-muted); line-height: 1.55; word-break: keep-all; }
+.em-open-btn {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
+  min-height: 48px; padding: 10px 14px; border: 0; background: transparent; color: var(--ink); text-align: left; font: inherit;
+}
+.em-open-btn strong { display: block; font-size: 13.5px; font-weight: 700; letter-spacing: -0.02em; }
+.em-open-btn small { display: block; margin-top: 2px; font-size: 11px; font-weight: 500; color: var(--ink-muted); }
+.em-open-btn .em-open-arrow { color: var(--ink-muted); font-size: 16px; line-height: 1; }
 
 </style>
 
@@ -2049,6 +2232,22 @@ body[data-sheet="open"] #viewNav { z-index: 1100; }
               <button type="button" class="chip nav-dest-chip" data-dest="해운대 빛축제">해운대 빛축제</button>
             </div>
           </div>
+        </div>
+
+        <!-- v9.1 지도 상단 개수 칩 — 검색 필 바로 아래, 탭하면 축제·명소 핀 레이어 ON/OFF (aria-pressed · localStorage) · 모두의 지도 열기 -->
+        <div class="map-layer-chips" id="mapLayerChips" role="group" aria-label="지도 레이어">
+          <button type="button" class="map-chip" id="chipFestivals" data-layer-chip="festivals" aria-pressed="true" aria-label="축제 핀 표시" title="축제 핀 표시">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/></svg>
+            <span>축제</span><span class="map-chip-count" id="chipFestivalsCount">0</span>
+          </button>
+          <button type="button" class="map-chip" id="chipPlaces" data-layer-chip="places" aria-pressed="true" aria-label="명소 핀 표시" title="명소 핀 표시">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21s6.5-5.8 6.5-10.5A6.5 6.5 0 0 0 5.5 10.5C5.5 15.2 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2.2"/></svg>
+            <span>명소</span><span class="map-chip-count" id="chipPlacesCount">0</span>
+          </button>
+          <button type="button" class="map-chip map-chip-everyones" id="chipEveryonesMap" aria-haspopup="dialog" aria-controls="everyonesMapSheet" aria-label="모두의 지도 열기" title="모두의 지도">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 4l8 4.2-8 4.2-8-4.2z"/><path d="M4 12.4l8 4.2 8-4.2"/><path d="M4 16.4l8 4.2 8-4.2"/></svg>
+            <span>모두의 지도</span>
+          </button>
         </div>
 
         <div class="nav-stage" id="navStage">
@@ -2494,6 +2693,19 @@ body[data-sheet="open"] #viewNav { z-index: 1100; }
   </div>
   <div class="menu-body">
     <div class="menu-group">
+      <div class="menu-group-label">모두의 지도</div>
+      <div class="menu-card">
+        <button type="button" class="em-open-btn" id="drawerEveryonesMap">
+          <span>
+            <strong>Everyone's MAP 모두의 지도</strong>
+            <small>공공기관 데이터 레이어와 API 연결 현황을 한눈에</small>
+          </span>
+          <span class="em-open-arrow" aria-hidden="true">›</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="menu-group">
       <div class="menu-group-label">재생</div>
       <div class="menu-card">
         <button type="button" class="auto-switch" id="autoSpeakBtn" role="switch" aria-checked="true" aria-pressed="true" aria-label="자동 음성">
@@ -2626,19 +2838,43 @@ body[data-sheet="open"] #viewNav { z-index: 1100; }
         <details class="fold" style="padding:10px 14px;">
           <summary>데이터 원칙 · 출처</summary>
           <p class="foot-note">
-            <span class="data-principle" id="dataPrinciple"><strong>로슨트 데이터 원칙</strong> · 공공기관 공식 4축(도로 안전 · 기상 특보 · 휴게소/졸음쉼터 · 역사/공식 축제) 중심 · 스팸·상업 광고 0% <em>기상 특보 · 휴게소/졸음쉼터 실시간 연계는 추후 순차 확대합니다.</em></span>
+            <span class="data-principle" id="dataPrinciple"><strong>로슨트 데이터 원칙</strong> 공공기관 공식 4축(도로 안전, 기상 특보, 휴게소/졸음쉼터, 역사/공식 축제) 중심, 스팸·상업 광고 0% <em>기상 특보와 휴게소/졸음쉼터 실시간 연계는 추후 순차 확대합니다.</em></span>
             안내: 이 화면이 켜져 있을 때 GPS 감지 및 음성 해설이 동작합니다. [주행 시작 (자동 음성 켜기)]을 누르면 화면 꺼짐 방지와 자동 재생 권한을 함께 켜요.<br>
-            모든 좌표는 Google Maps·Kakao Map 검증 데이터 기준 · 웹앱(PWA) · 자동재생 주행 모드 (전국 <span id="footCount">2,354</span>곳 = 큐레이션 112 + 오디 공식 <span id="odiiCount">2,242</span>곳 · 실제 MP3 해설 <span id="mp3Count">1,106</span>곳 = 오디 성우 녹음 <span id="audioCount">1,101</span>곳 스트리밍 + 내장 AI 음성 <span id="localAudioCount">5</span>곳 · 나머지 <span id="ttsCount">1,248</span>곳은 자연스러운 구어체 도슨트 TTS로 안내)
+            모든 좌표는 Google Maps, Kakao Map 검증 데이터 기준. 웹앱(PWA) 자동재생 주행 모드. 전국 <span id="footCount">2,354</span>곳은 큐레이션 112곳과 오디 공식 <span id="odiiCount">2,242</span>곳이고, 실제 MP3 해설 <span id="mp3Count">1,106</span>곳은 오디 성우 녹음 <span id="audioCount">1,101</span>곳 스트리밍과 내장 AI 음성 <span id="localAudioCount">5</span>곳이며, 나머지 <span id="ttsCount">1,248</span>곳은 자연스러운 구어체 도슨트 TTS로 안내합니다.
             <span class="source-note">본 서비스는 한국관광공사 '관광지 오디오 가이드(오디)' 공공데이터를 활용합니다. (CC-Zero)</span>
-            <span class="source-note" id="publicSourceNote">· 전국 박물관·미술관·전통시장·농어촌체험휴양마을 정보는 공공데이터포털 표준데이터(15017323 · 15012894 · 15013113)를 정리했습니다.</span>
+            <span class="source-note" id="publicSourceNote">전국 박물관·미술관·전통시장·농어촌체험휴양마을 정보는 공공데이터포털 표준데이터(15017323, 15012894, 15013113)를 정리했습니다.</span>
             <span class="trial-note" id="trialNote">본 서비스는 정부·국토교통부의 공식 서비스가 아닌 <strong>공공데이터 활용 민간 시범 서비스</strong>입니다. 정부 상징·로고를 사용하지 않았습니다.</span>
           </p>
         </details>
       </div>
     </div>
 
-    <p class="menu-foot">공공데이터 활용 민간 시범 서비스 · 오디(CC-Zero)</p>
+    <p class="menu-foot">공공데이터 활용 민간 시범 서비스, 오디(CC-Zero)</p>
   </div>
+</aside>
+
+<!-- v9.1 Everyone's MAP (모두의 지도) — 리퀴드 글래스 바텀 시트 · 공공기관 데이터 레이어 통합 디렉터리 -->
+<div class="em-scrim" id="emapScrim"></div>
+<aside class="em-sheet" id="everyonesMapSheet" role="dialog" aria-modal="true" aria-labelledby="emTitle" aria-hidden="true">
+  <div class="em-grab" aria-hidden="true"></div>
+  <div class="em-head">
+    <div>
+      <p class="em-eyebrow">Everyone's MAP</p>
+      <h2 id="emTitle">모두의 지도</h2>
+      <p class="em-lead">공공기관 데이터를 한 지도에서 켜고 끕니다. 연결되지 않은 API는 키 대기로 정직하게 표시합니다.</p>
+    </div>
+    <button type="button" class="icon-btn" id="emClose" aria-label="모두의 지도 닫기">✕</button>
+  </div>
+  <section class="em-section" aria-label="지도 레이어">
+    <h3 class="em-section-title">지도 레이어</h3>
+    <div class="em-list" id="emLayerList" role="group" aria-label="공공기관 데이터 레이어"></div>
+  </section>
+  <section class="em-section" aria-label="공공기관 API 연결 현황">
+    <h3 class="em-section-title">공공기관 API 연결 현황</h3>
+    <p class="em-note">키가 필요한 확장 API입니다. 공식 신청 링크에서 키를 받아 Cloudflare Worker 시크릿에 등록하면 실시간 레이어로 연결됩니다. <span class="em-summary" id="emApiSummary"></span></p>
+    <div class="em-api-list" id="emApiList" role="list" aria-label="키 대기 공공기관 API 목록"></div>
+  </section>
+  <p class="em-foot">키 값은 앱 코드에 넣지 않으며, 연결되지 않은 API와 데이터는 가짜로 채우지 않습니다.</p>
 </aside>
 
 <!-- v8.2 최하단 실시간 GPS 뉴스 티커 -->
@@ -3810,13 +4046,15 @@ function fmtFestivalPeriodSpeech(f) {
   if (!s || !e) return '';
   return (s.getMonth() + 1) + '월 ' + s.getDate() + '일부터 ' + (e.getMonth() + 1) + '월 ' + e.getDate() + '일까지';
 }
-/* v8.4 티커용 축제 기간 — 실제 검증된 start/end 만 사용. 같은 해는 12.20~1.5, 해를 넘기면 2026.12.24~2027.2.14 처럼 연도를 붙여 명확히 */
+/* v9.1 축제/행사 날짜는 항상 연·월·일 4자리 고정 (YYYY.MM.DD~YYYY.MM.DD) — 티커·카드 공통, 생략 표기 0 */
+function fmtFestivalDateFull(d) {
+  const p = n => (n < 10 ? '0' + n : String(n));
+  return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate());
+}
 function fmtFestivalPeriodTicker(f) {
   const s = parseFestivalDate(f.start), e = parseFestivalDate(f.end);
   if (!s || !e || isNaN(s.getTime()) || isNaN(e.getTime())) return '';
-  const md = d => (d.getMonth() + 1) + '.' + d.getDate();
-  if (s.getFullYear() === e.getFullYear()) return md(s) + '~' + md(e);
-  return s.getFullYear() + '.' + md(s) + '~' + e.getFullYear() + '.' + md(e);
+  return fmtFestivalDateFull(s) + '~' + fmtFestivalDateFull(e);
 }
 function festivalStatus(f) {
   const start = parseFestivalDate(f.start), end = parseFestivalDate(f.end), today = festivalToday();
@@ -5497,7 +5735,7 @@ function fmtDist(m) {
 }
 
 function getLandmark(id) {
-  return PLACE_BY_ID.get(id) || FESTIVAL_BY_ID.get(id) || RIDER_BY_ID.get(id) || THEME_BY_ID.get(id) || ICE_BY_ID.get(id) || CIVIC_BY_ID.get(id) || HOT_BY_ID.get(id) || ALL_PLACES[0];
+  return PLACE_BY_ID.get(id) || FESTIVAL_BY_ID.get(id) || RIDER_BY_ID.get(id) || THEME_BY_ID.get(id) || ICE_BY_ID.get(id) || CIVIC_BY_ID.get(id) || HOT_BY_ID.get(id) || PUBLIC_BY_ID.get(id) || ALL_PLACES[0];
 }
 
 function getCourse(id) {
@@ -5630,6 +5868,7 @@ function setTab(tab) {
   });
   /* v9.0: 탭을 옮기면 접혀 있던 하단 독을 자동으로 펼침 (README: 탭 전환 시 자동 펼침) */
   if (tab !== 'nav' && typeof setDockCollapsed === 'function') setDockCollapsed(false);
+  if (document.body && document.body.dataset && document.body.dataset.emap === 'open' && typeof setEveryonesMapOpen === 'function') setEveryonesMapOpen(false);
   try { if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') window.scrollTo(0, 0); } catch (e) {}
 }
 
@@ -8655,6 +8894,9 @@ function tickerWeatherLabel() {
   const sp = Number(w.wind_speed_10m);
   return '날씨 ' + t + '°C · ' + wmoText(w.weather_code) + (isFinite(sp) ? ' · 바람 ' + sp.toFixed(1) + 'm/s' : '');
 }
+/* v9.1 뉴스 바 다양화 — 명소·행정구역·축제에 화제 명소·박물관/시장/농장·실시간 최저가 주유소까지 순환.
+   축제 날짜는 항상 괄호 안 (YYYY.MM.DD~YYYY.MM.DD) 연·월·일 4자리 고정 표기. */
+const TICKER_PUBLIC_LABEL = { museum: '박물관', market: '시장', farm: '농장' };
 function buildTickerItems() {
   const o = tickerOrigin();
   const lat = Number(o.lat), lng = Number(o.lng);
@@ -8670,8 +8912,28 @@ function buildTickerItems() {
     const extra = [period, e.x.theme].filter(Boolean).join(' · ');
     items.push({ k: '축제', text: e.x.name + (extra ? ' (' + extra + ')' : ''), id: e.x.id });
   });
+  /* v9.1 화제의 명소 — 후기에서 자주 언급되는 고평점 명소 가까운 2곳 */
+  if (typeof HOT_PLACES !== 'undefined' && HOT_PLACES.length) {
+    tickerNearest(HOT_PLACES, lat, lng, 2).forEach(e => items.push({
+      k: '화제', text: e.x.name + ' ' + (e.x.area || e.x.region || ''), id: e.x.id
+    }));
+  }
+  /* v9.1 박물관·미술관 / 전통시장 / 체험농장 — 종류별 가까운 1곳 */
+  if (typeof PUBLIC_PLACES !== 'undefined' && PUBLIC_PLACES.length) {
+    ['museum', 'market', 'farm'].forEach(kind => {
+      const pool = PUBLIC_PLACES.filter(p => p.publicKind === kind);
+      tickerNearest(pool, lat, lng, 1).forEach(e => items.push({
+        k: TICKER_PUBLIC_LABEL[kind] || '공공', text: e.x.name + ' ' + (e.x.theme || e.x.region || ''), id: e.x.id
+      }));
+    });
+  }
   const wl = tickerWeatherLabel();
   if (wl) items.push({ k: '날씨', text: wl, id: '' });
+  /* v9.1 실시간 최저가 주유소 — 유가 목록이 로드됐을 때만 (가짜 값 0) */
+  const low = (typeof fuelLowestInfo === 'function') ? fuelLowestInfo() : null;
+  if (low && low.st) {
+    items.push({ k: '유가', text: '최저가 ' + low.st.name + ' ' + low.label + ' ' + fuelFmtWon(low.price) + '원', id: '' });
+  }
   const ice = (typeof getSeasonAlerts === 'function') ? getSeasonAlerts() : [];
   if (ice.length) tickerNearest(ice, lat, lng, 2).forEach(e => items.push({
     k: '빙판', text: e.x.name + ' ' + fmtDist(e.d), id: e.x.id
@@ -9121,6 +9383,7 @@ function weatherSyncUI() {
   });
   const btn = document.getElementById('mapWeatherBtn');
   if (btn && btn.classList) btn.classList.toggle('is-on', !!mapWeather.on);
+  if (typeof renderEveryonesMap === 'function') renderEveryonesMap();
 }
 function setWeatherLayerOn(on, persist) {
   mapWeather.on = !!on;
@@ -9804,6 +10067,7 @@ function fuelFetch() {
         mapFuel.center = center;
         fuelWriteCache();
         if (mapFuel.on) fuelRender();
+        if (typeof paintLiveTicker === 'function') paintLiveTicker();
       })
       .catch(fail);
   } catch (e) { fail(); }
@@ -9874,6 +10138,52 @@ function fuelFilteredStations() {
     return !!(st.prices && st.prices[f] != null);
   });
 }
+/* v9.1 주변 최저가 주유소 '최저' 배지 — 활성 유종 필터 기준
+   전체 → 일반휘발유(B027) 최저 · 고급휘발유 → B034 최저 · 휘발유 → B027 최저 · 경유 → D047 최저 · LPG → K015 최저
+   동률이면 가장 가까운 주유소 1곳(거리 동일 시 id 순)을 일관되게 선택 */
+function fuelLowestPrice(st, filter) {
+  const f = filter || mapFuel.filter;
+  const p = (st && st.prices) || {};
+  const v = f === 'premium' ? p.premium : (f === 'gasoline' ? p.gasoline : (f === 'diesel' ? p.diesel : (f === 'lpg' ? p.lpg : p.gasoline)));
+  if (v == null) return null;
+  const n = Number(v);
+  return (isFinite(n) && n > 0) ? n : null;
+}
+function fuelLowestKindLabel(filter) {
+  const f = filter || mapFuel.filter;
+  if (f === 'premium') return '고급휘발유';
+  if (f === 'diesel') return '경유';
+  if (f === 'lpg') return 'LPG';
+  return '휘발유';
+}
+function fuelLowestInfo(filter) {
+  const f = filter || mapFuel.filter;
+  const list = mapFuel.stations || [];
+  let center = mapFuel.center;
+  if (!center || !isFinite(Number(center.lat)) || !isFinite(Number(center.lng))) {
+    center = (typeof fuelCenter === 'function') ? fuelCenter() : FUEL_DEFAULT_CENTER;
+  }
+  let best = null;
+  for (let i = 0; i < list.length; i++) {
+    const st = list[i];
+    if (!st) continue;
+    if (f === 'premium') { if (!st.hasPremium) continue; }
+    else if (f !== 'all') { if (!(st.prices && st.prices[f] != null)) continue; }
+    const price = fuelLowestPrice(st, f);
+    if (price == null) continue;
+    const dist = (st.distance != null && isFinite(Number(st.distance))) ? Number(st.distance)
+      : haversineMeters(Number(center.lat), Number(center.lng), Number(st.lat), Number(st.lng));
+    const cand = { st: st, id: st.id, price: price, dist: dist, label: fuelLowestKindLabel(f) };
+    if (!best || price < best.price
+        || (price === best.price && dist < best.dist)
+        || (price === best.price && dist === best.dist && String(st.id) < String(best.id))) best = cand;
+  }
+  return best;
+}
+function fuelLowestStationId(filter) {
+  const b = fuelLowestInfo(filter);
+  return b ? b.st.id : null;
+}
 /* v8.8 같은 자리(근접 좌표·겹치는 화면 픽셀) 주유소·LPG 핀을 위로 쌓아 둘 다 보이게 한다 */
 const FUEL_NEAR_M = 40;            // 지도 투영이 없을 때 같은 자리로 보는 거리(가람Self↔SK 남세종충전소 ≈ 29m)
 const FUEL_STACK_GAP = 3;          // 위로 쌓을 때 핀 사이 간격(px)
@@ -9917,7 +10227,7 @@ function fuelPinOffsets(list, map) {
   });
   return out;
 }
-function fuelPinHtml(st, data, off, active) {
+function fuelPinHtml(st, data, off, active, lowest) {
   const d = data || fuelPinData(st, mapFuel.filter);
   const p = d.prices || {};
   const dx = off ? (Number(off.dx) || 0) : 0;
@@ -9925,31 +10235,33 @@ function fuelPinHtml(st, data, off, active) {
   const prem = d.mode === 'premium' || d.mode === 'dual';
   const lpg = d.mode === 'lpg';
   const cls = 'fuel-pin' + (prem ? ' is-premium' : '') + (d.mode === 'dual' ? ' is-dual' : '') + (lpg ? ' is-lpg' : '') +
-    ((dx || dy) ? ' is-shifted' : '') + (active ? ' is-active' : '');
+    ((dx || dy) ? ' is-shifted' : '') + (active ? ' is-active' : '') + (lowest ? ' is-lowest' : '');
   const style = (dx || dy) ? ' style="--fuel-dx:' + dx + 'px;--fuel-dy:' + dy + 'px"' : '';
   const won = function (v) { return v != null ? fuelFmtWon(v) : '—'; };
+  const low = lowest ? '<i class="fuel-lowest-badge">최저</i>' : '';
   let inner = '', label = String(st.name || '주유소');
   if (d.mode === 'dual') {
-    inner = '<span class="fuel-pin-sub">휘 ' + won(p.gasoline) + '</span>' +
+    inner = '<span class="fuel-pin-sub">휘 ' + won(p.gasoline) + low + '</span>' +
       '<span class="fuel-pin-main"><i class="fuel-premium-mark">고급</i><span class="fuel-pin-price">' + won(p.premium) + '</span></span>';
     label += ' 휘발유 ' + won(p.gasoline) + '원 · 고급휘발유 ' + won(p.premium) + '원';
   } else if (d.mode === 'premium') {
-    inner = '<i class="fuel-premium-mark">고급</i><span class="fuel-pin-price">' + won(p.premium) + '</span>';
+    inner = '<i class="fuel-premium-mark">고급</i><span class="fuel-pin-price">' + won(p.premium) + '</span>' + low;
     label += ' 고급휘발유 ' + won(p.premium) + '원';
   } else if (d.mode === 'gasoline') {
-    inner = '<span class="fuel-pin-price">' + won(p.gasoline) + '</span>';
+    inner = '<span class="fuel-pin-price">' + won(p.gasoline) + '</span>' + low;
     label += ' 휘발유 ' + won(p.gasoline) + '원';
   } else if (d.mode === 'diesel') {
-    inner = (d.tag ? '<i class="fuel-pin-k">' + d.tag + '</i>' : '') + '<span class="fuel-pin-price">' + won(p.diesel) + '</span>';
+    inner = (d.tag ? '<i class="fuel-pin-k">' + d.tag + '</i>' : '') + '<span class="fuel-pin-price">' + won(p.diesel) + '</span>' + low;
     label += ' 경유 ' + won(p.diesel) + '원';
   } else if (d.mode === 'lpg') {
-    inner = '<i class="fuel-lpg-mark">LPG</i><span class="fuel-pin-price">' + won(p.lpg) + '</span>';
+    inner = '<i class="fuel-lpg-mark">LPG</i><span class="fuel-pin-price">' + won(p.lpg) + '</span>' + low;
     label += ' LPG ' + won(p.lpg) + '원';
   } else {
     inner = '<span class="fuel-pin-price">—</span>';
   }
+  if (lowest) label += ' · 주변 최저가';
   return '<span class="fuel-anchor"><i class="fuel-dot" aria-hidden="true"></i>' +
-    '<button type="button" class="' + cls + '" data-fuel-id="' + escapeHtml(st.id) + '" data-fuel-mode="' + d.mode + '"' + style +
+    '<button type="button" class="' + cls + '" data-fuel-id="' + escapeHtml(st.id) + '" data-fuel-mode="' + d.mode + '" data-fuel-lowest="' + (lowest ? '1' : '0') + '"' + style +
     ' aria-label="' + escapeHtml(label) + '">' + inner + '</button></span>';
 }
 function fuelCardHtml(st) {
@@ -10084,6 +10396,7 @@ function fuelRenderMarkers(map) {
   if (!target) return;
   const list = fuelFilteredStations();
   const offsets = fuelPinOffsets(list, target);
+  const lowId = fuelLowestStationId(mapFuel.filter);
   const pane = fuelEnsurePane(target);
   fuelBindMap(target);
   list.forEach(function (st) {
@@ -10092,7 +10405,7 @@ function fuelRenderMarkers(map) {
     try {
       const icon = window.L.divIcon({
         className: 'fuel-marker',
-        html: fuelPinHtml(st, data, offsets[st.id], mapFuel.cardId === st.id),
+        html: fuelPinHtml(st, data, offsets[st.id], mapFuel.cardId === st.id, lowId === st.id),
         iconSize: [0, 0], iconAnchor: [0, 0]
       });
       const opts = { icon: icon, title: st.name + ' 유가', keyboard: false };
@@ -10132,6 +10445,7 @@ function fuelSyncUI() {
   document.querySelectorAll('.fuel-chip').forEach(function (ch) {
     ch.setAttribute('aria-pressed', String(ch.getAttribute('data-fuel-filter') === mapFuel.filter));
   });
+  if (typeof renderEveryonesMap === 'function') renderEveryonesMap();
 }
 function fuelSetFilter(f) {
   if (!FUEL_FILTERS.some(function (x) { return x.id === f; })) return;
@@ -10139,6 +10453,7 @@ function fuelSetFilter(f) {
   try { localStorage.setItem(FUEL_FILTER_KEY, f); } catch (e) {}
   fuelSyncUI();
   if (mapFuel.on && fuelConnected() && mapFuel.stations.length) fuelRender();
+  if (typeof paintLiveTicker === 'function' && mapFuel.stations.length) paintLiveTicker();
 }
 function setFuelLayerOn(on, persist) {
   mapFuel.on = !!on;
@@ -10175,6 +10490,420 @@ function initFuelLayer() {
   }
   fuelSyncUI();
   if (mapFuel.on) setFuelLayerOn(true, false);
+  if (mapFuel.stations.length && typeof paintLiveTicker === 'function') paintLiveTicker();
+}
+
+/* ==========================================================================
+   v9.1 지도 축제·명소 핀 레이어 + Everyone's MAP (모두의 지도)
+   --------------------------------------------------------------------------
+   · 축제(getActiveFestivals 12곳)와 명소(ALL_PLACES · HOT_PLACES · PUBLIC_PLACES · CIVIC_PLACES · 블랙아이스)를 지도에 깔끔하게 표시
+   · 명소 핀은 현재 지도 뷰포트(bounds) 안에서만 추리고, 줌 연동 상한(넓을 때 24 → 27 → 확대 30) · 화면 겹침(occupied) 회피
+   · 핀 클릭 → poiOpenPlace(id) — 기존 해설 카드(상세 시트)와 재생을 그대로 연결
+   · 칩(#chipFestivals · #chipPlaces) aria-pressed + localStorage rocent_poi_layers_v1 저장
+   · #everyonesMapSheet — 공공기관 데이터 레이어 토글 + 키 대기 6개 공공 API 상태·공식 신청 링크
+   ========================================================================== */
+const POI_LAYERS_KEY = 'rocent_poi_layers_v1';
+const POI_PANE_NAME = 'poiPane';
+const POI_PANE_Z = 590;               // < markerPane 600 (날씨·경로 핀) < fuelPane 640 (유가) < GPS 파란 점
+const POI_CAP_LOW = 24;               // z <= 8: 넓게 볼 때는 대표 명소만
+const POI_CAP_MID = 27;               // z 9~10
+const POI_CAP_HIGH = 30;              // z >= 11: 확대하면 더 많이
+const POI_FEST_CAP = 12;
+const POI_LIFT_PX = 26;
+const POI_SIDE_PX = 58;
+/* 겹칠 때 시도하는 자리(px) — 위로 쌓기 우선, 다음은 옆으로 비켜 놓기 */
+const POI_PLACE_OFFSETS = [[0, 0], [0, -26], [0, -52], [-58, 0], [58, 0], [-58, -26], [58, -26], [0, -78], [-58, -52], [58, -52]];
+const POI_RELAYOUT_MS = 200;
+const POI_LAYER_ORDER = ['festivals', 'places', 'museum', 'market', 'farm', 'ice', 'civic'];
+const POI_BOX_W = { festivals: 104, places: 72, museum: 72, market: 72, farm: 72, civic: 64, ice: 72 };
+const mapPoi = {
+  layers: { festivals: true, places: true, museum: false, market: false, farm: false, civic: false, ice: false },
+  counts: { festivals: 0, places: 0, museum: 0, market: 0, farm: 0, civic: 0, ice: 0 },
+  selection: {},
+  markers: {},
+  activeId: '',
+  bound: false,
+  relayoutTimer: 0
+};
+function poiMap() {
+  if (typeof navHasLeaflet !== 'function' || !navHasLeaflet()) return null;
+  try { return navEnsureMap(); } catch (e) { return null; }
+}
+function poiEnsurePane(map) {
+  if (!map || typeof map.createPane !== 'function') return null;
+  try {
+    let pane = (typeof map.getPane === 'function') ? map.getPane(POI_PANE_NAME) : null;
+    if (!pane) pane = map.createPane(POI_PANE_NAME);
+    if (pane && pane.style) pane.style.zIndex = String(POI_PANE_Z);
+    return POI_PANE_NAME;
+  } catch (e) { return null; }
+}
+function poiViewport(map) {
+  if (!map || typeof map.getBounds !== 'function') return null;
+  try {
+    const b = map.getBounds();
+    if (!b) return null;
+    const w = Number(b.getWest()), e = Number(b.getEast()), s = Number(b.getSouth()), n = Number(b.getNorth());
+    if (!isFinite(w) || !isFinite(e) || !isFinite(s) || !isFinite(n)) return null;
+    const z = (typeof map.getZoom === 'function') ? Number(map.getZoom()) : 8;
+    return { south: s, north: n, west: w, east: e, zoom: (isFinite(z) ? z : 8), center: { lat: (s + n) / 2, lng: (w + e) / 2 } };
+  } catch (e) { return null; }
+}
+function poiCapForZoom(z) {
+  const v = Number(z);
+  if (!isFinite(v) || v <= 8) return POI_CAP_LOW;
+  if (v <= 10) return POI_CAP_MID;
+  return POI_CAP_HIGH;
+}
+function poiScreenPoint(map, lat, lng) {
+  if (!map || typeof map.latLngToContainerPoint !== 'function') return null;
+  try {
+    const p = map.latLngToContainerPoint([Number(lat), Number(lng)]);
+    if (p && isFinite(p.x) && isFinite(p.y)) return { x: Number(p.x), y: Number(p.y) };
+  } catch (e) {}
+  return null;
+}
+/* 레이어별 후보 풀 — tier가 작을수록 대표(먼저 선별) */
+function poiLayerPool(layer) {
+  const out = [];
+  const push = (lm, tier) => { if (lm && lm.id && isFinite(Number(lm.lat)) && isFinite(Number(lm.lng))) out.push({ lm: lm, tier: tier }); };
+  if (layer === 'festivals') {
+    (typeof getActiveFestivals === 'function' ? getActiveFestivals() : []).forEach(f => push(festivalToPlace(f), 0));
+    return out;
+  }
+  if (layer === 'places') {
+    (typeof HOT_PLACES !== 'undefined' ? HOT_PLACES : []).forEach(lm => push(lm, 0));
+    (typeof LANDMARKS !== 'undefined' ? LANDMARKS : []).forEach(lm => push(lm, 1));
+    (typeof ODII_PLACES !== 'undefined' ? ODII_PLACES : []).forEach(lm => push(lm, 2));
+    return out;
+  }
+  if (layer === 'museum' || layer === 'market' || layer === 'farm') {
+    (typeof PUBLIC_PLACES !== 'undefined' ? PUBLIC_PLACES : []).forEach(lm => { if (lm.publicKind === layer) push(lm, 0); });
+    return out;
+  }
+  if (layer === 'civic') {
+    (typeof CIVIC_PLACES !== 'undefined' ? CIVIC_PLACES : []).forEach(lm => {
+      const t = lm.kind === 'national_landmark' ? 0 : (lm.kind === 'metro' ? 1 : (lm.kind === 'admin_city' ? 2 : 3));
+      push(lm, t);
+    });
+    return out;
+  }
+  if (layer === 'ice') {
+    (typeof getSeasonAlerts === 'function' ? getSeasonAlerts() : []).forEach(lm => push(lm, 0));
+    return out;
+  }
+  return out;
+}
+function poiBoxAt(px, py, off, layer) {
+  const hw = (POI_BOX_W[layer] || 72) / 2;
+  const x = px + (off ? Number(off[0]) || 0 : 0);
+  const y = py + (off ? Number(off[1]) || 0 : 0);
+  return [x - hw, y - 32, x + hw, y - 4];
+}
+function poiBoxesOverlap(a, b) {
+  return a[0] < b[2] + 2 && a[2] > b[0] - 2 && a[1] < b[3] + 2 && a[3] > b[1] - 2;
+}
+/* 뷰포트 안에서 상한 내로 선별 — tier → 중심 가까운 순 → id 순, 화면 박스가 겹치면 위로 살짝 올려 보고(최대 2번) 그래도 겹치면 건너뜀 */
+function poiSelectLayer(layer, map, vp, occupied) {
+  const cap = layer === 'festivals' ? POI_FEST_CAP : poiCapForZoom(vp ? vp.zoom : 8);
+  const pool = poiLayerPool(layer);
+  const cand = [];
+  for (let i = 0; i < pool.length; i++) {
+    const c = pool[i];
+    const lat = Number(c.lm.lat), lng = Number(c.lm.lng);
+    if (vp && (lat < vp.south || lat > vp.north || lng < vp.west || lng > vp.east)) continue;
+    const dx0 = vp ? (lng - vp.center.lng) : 0, dy0 = vp ? (lat - vp.center.lat) : 0;
+    cand.push({ lm: c.lm, tier: c.tier, d2: dx0 * dx0 + dy0 * dy0, id: String(c.lm.id || '') });
+  }
+  cand.sort(function (a, b) {
+    if (a.tier !== b.tier) return a.tier - b.tier;
+    if (a.d2 !== b.d2) return a.d2 - b.d2;
+    return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+  });
+  const chosen = [];
+  for (let i = 0; i < cand.length && chosen.length < cap; i++) {
+    const c = cand[i];
+    const pt = poiScreenPoint(map, c.lm.lat, c.lm.lng);
+    if (!pt) { chosen.push({ lm: c.lm, dx: 0, dy: 0 }); continue; }
+    let placed = false;
+    for (let oi = 0; oi < POI_PLACE_OFFSETS.length; oi++) {
+      const off = POI_PLACE_OFFSETS[oi];
+      const box = poiBoxAt(pt.x, pt.y, off, layer);
+      let clash = false;
+      for (let k = 0; k < occupied.length; k++) { if (poiBoxesOverlap(box, occupied[k])) { clash = true; break; } }
+      if (!clash) { occupied.push(box); chosen.push({ lm: c.lm, dx: off[0], dy: off[1] }); placed = true; break; }
+    }
+    if (!placed) continue;
+  }
+  return chosen;
+}
+function poiGlyphFor(layer, lm) {
+  if (layer === 'festivals') return '★';
+  if (layer === 'museum') return '박';
+  if (layer === 'market') return '시';
+  if (layer === 'farm') return '농';
+  if (layer === 'civic') return (lm && lm.kind === 'national_landmark') ? '★' : '행';
+  if (layer === 'ice') return '빙';
+  return '';
+}
+function poiPinHtml(lm, layer, off, active) {
+  const g = poiGlyphFor(layer, lm);
+  const name = String(lm.name || '').replace(/\s+/g, ' ').trim();
+  const heard = (typeof isHeard === 'function' && isHeard(lm.id)) ? ' is-heard' : '';
+  const cls = 'poi-pin poi-pin-' + layer + heard + (active ? ' is-active' : '');
+  const dx = off ? (Number(off.dx) || 0) : 0;
+  const dy = off ? (Number(off.dy) || 0) : 0;
+  const style = (dx || dy) ? ' style="--poi-dx:' + dx + 'px;--poi-dy:' + dy + 'px"' : '';
+  const kindLabel = layer === 'festivals' ? '축제' : (layer === 'civic' ? '행정구역' : (layer === 'ice' ? '블랙아이스' : '명소'));
+  const label = kindLabel + ' · ' + name + ' — 해설 열기';
+  return '<span class="poi-anchor"><i class="poi-dot" aria-hidden="true"></i>' +
+    '<button type="button" class="' + cls + '" data-poi-id="' + escapeHtml(lm.id) + '" data-poi-layer="' + layer + '"' + style +
+    ' aria-label="' + escapeHtml(label) + '">' + (g ? '<i class="poi-glyph" aria-hidden="true">' + g + '</i>' : '<i class="poi-glyph poi-dotmark" aria-hidden="true"></i>') +
+    '<span class="poi-name">' + escapeHtml(name) + '</span></button></span>';
+}
+function poiClearMarkers(map) {
+  const m = map || poiMap();
+  Object.keys(mapPoi.markers).forEach(function (key) {
+    const mk = mapPoi.markers[key];
+    if (!mk) return;
+    try {
+      if (m && typeof m.removeLayer === 'function') m.removeLayer(mk);
+      else if (typeof mk.remove === 'function') mk.remove();
+    } catch (e) {}
+  });
+  mapPoi.markers = {};
+}
+function poiRenderMarkers(map) {
+  if (!window.L || typeof window.L.marker !== 'function' || typeof window.L.divIcon !== 'function') return;
+  const target = map || poiMap();
+  if (!target) return;
+  poiBindMap(target);
+  const vp = poiViewport(target);
+  const occupied = [];
+  const pane = poiEnsurePane(target);
+  Object.keys(mapPoi.counts).forEach(function (k) { mapPoi.counts[k] = 0; });
+  mapPoi.selection = {};
+  POI_LAYER_ORDER.forEach(function (layer) {
+    const scratch = mapPoi.layers[layer] ? occupied : [];
+    const chosen = poiSelectLayer(layer, target, vp, scratch);
+    mapPoi.counts[layer] = chosen.length;
+    if (!mapPoi.layers[layer]) return;
+    chosen.forEach(function (item) {
+      const lm = item.lm;
+      mapPoi.selection[lm.id] = { lm: lm, layer: layer };
+      let mk = null;
+      try {
+        const icon = window.L.divIcon({
+          className: 'poi-marker poi-marker-' + layer,
+          html: poiPinHtml(lm, layer, { dx: item.dx, dy: item.dy }, mapPoi.activeId === lm.id),
+          iconSize: [0, 0], iconAnchor: [0, 0]
+        });
+        const opts = { icon: icon, title: (layer === 'festivals' ? '축제 · ' : '') + lm.name, keyboard: false };
+        if (pane) opts.pane = pane;
+        mk = window.L.marker([Number(lm.lat), Number(lm.lng)], opts);
+        if (mk && typeof mk.addTo === 'function') mk.addTo(target);
+        if (mk && typeof mk.on === 'function') {
+          try { mk.on('click', function () { poiOpenPlace(lm.id); }); } catch (e) {}
+        }
+      } catch (e) { mk = null; }
+      if (mk) mapPoi.markers[layer + ':' + lm.id] = mk;
+    });
+  });
+  poiSyncUI();
+}
+function poiRender() {
+  const map = poiMap();
+  if (!map) { poiSyncUI(); return; }
+  poiClearMarkers(map);
+  poiRenderMarkers(map);
+}
+function poiBindMap(map) {
+  if (mapPoi.bound) return;
+  const m = map || poiMap();
+  if (!m || typeof m.on !== 'function') return;
+  mapPoi.bound = true;
+  try { m.on('zoomend', poiOnMapMove); m.on('moveend', poiOnMapMove); } catch (e) {}
+}
+function poiOnMapMove() {
+  if (mapPoi.relayoutTimer) { try { clearTimeout(mapPoi.relayoutTimer); } catch (e) {} }
+  mapPoi.relayoutTimer = setTimeout(function () {
+    mapPoi.relayoutTimer = 0;
+    poiRender();
+  }, POI_RELAYOUT_MS);
+}
+function poiSyncUI() {
+  const fBtn = document.getElementById('chipFestivals');
+  const pBtn = document.getElementById('chipPlaces');
+  if (fBtn) fBtn.setAttribute('aria-pressed', String(!!mapPoi.layers.festivals));
+  if (pBtn) pBtn.setAttribute('aria-pressed', String(!!mapPoi.layers.places));
+  const fC = document.getElementById('chipFestivalsCount');
+  const pC = document.getElementById('chipPlacesCount');
+  if (fC) fC.textContent = String(mapPoi.counts.festivals || 0);
+  if (pC) pC.textContent = String(mapPoi.counts.places || 0);
+}
+function poiPersistLayers() {
+  try { localStorage.setItem(POI_LAYERS_KEY, JSON.stringify(mapPoi.layers)); } catch (e) {}
+}
+function poiReadLayers() {
+  try {
+    const raw = localStorage.getItem(POI_LAYERS_KEY);
+    if (!raw) return;
+    const o = JSON.parse(raw);
+    if (!o || typeof o !== 'object') return;
+    Object.keys(mapPoi.layers).forEach(function (k) { if (typeof o[k] === 'boolean') mapPoi.layers[k] = o[k]; });
+  } catch (e) {}
+}
+function poiSetLayer(layer, on, persist) {
+  if (!Object.prototype.hasOwnProperty.call(mapPoi.layers, layer)) return;
+  mapPoi.layers[layer] = !!on;
+  if (persist !== false) poiPersistLayers();
+  poiSyncUI();
+  poiRender();
+  if (typeof renderEveryonesMap === 'function') renderEveryonesMap();
+}
+function poiToggleLayer(layer) { poiSetLayer(layer, !mapPoi.layers[layer]); }
+function poiOpenPlace(id) {
+  const sel = mapPoi.selection && mapPoi.selection[id];
+  const lm = sel ? sel.lm : (typeof getLandmark === 'function' ? getLandmark(id) : null);
+  if (!lm || lm.id !== id) return;
+  const layer = sel ? sel.layer : (lm.festival ? 'festivals' : 'places');
+  mapPoi.activeId = id;
+  updateActiveSign(lm, true);
+  const kindText = layer === 'festivals' ? '축제 · ' : (layer === 'civic' ? '행정구역 · ' : (layer === 'ice' ? '블랙아이스 · ' : '명소 · '));
+  setStatus('live', kindText + lm.name);
+  if (state.autoSpeak) speakLandmark(lm, { userInitiated: true });
+  setSheetOpen(true);
+  poiMarkActive();
+}
+function poiMarkActive() {
+  Object.keys(mapPoi.markers).forEach(function (key) {
+    const mk = mapPoi.markers[key];
+    try {
+      const el = (mk && typeof mk.getElement === 'function') ? mk.getElement() : null;
+      const btn = (el && typeof el.querySelector === 'function') ? el.querySelector('.poi-pin') : null;
+      if (btn && btn.classList) {
+        const on = !!mapPoi.activeId && btn.getAttribute('data-poi-id') === mapPoi.activeId;
+        btn.classList.toggle('is-active', on);
+      }
+    } catch (e) {}
+  });
+}
+function initPoiLayer() {
+  poiReadLayers();
+  poiSyncUI();
+  poiBindMap();
+  poiRender();
+}
+
+/* ---------- v9.1 Everyone's MAP (모두의 지도) — 공공기관 데이터 레이어 디렉터리 + 키 대기 API ---------- */
+function emLayerRows() {
+  const c = mapPoi.counts || {};
+  const rows = [];
+  const pubN = kind => (typeof PUBLIC_PLACES !== 'undefined') ? PUBLIC_PLACES.filter(p => p.publicKind === kind).length : 0;
+  const addPoi = (id, name, desc, total) => rows.push({
+    key: 'poi:' + id, group: 'poi', id: id, name: name, on: !!mapPoi.layers[id],
+    meta: desc + ', 전체 ' + fmtNum(total) + '곳', count: (c[id] != null ? c[id] : 0) + '곳'
+  });
+  addPoi('festivals', '축제', '진행 중·예정 지역축제', (typeof getActiveFestivals === 'function') ? getActiveFestivals().length : 0);
+  addPoi('places', '명소', '오디 해설, 큐레이션, 화제 명소', (typeof ALL_PLACES !== 'undefined' ? ALL_PLACES.length : 0) + (typeof HOT_PLACES !== 'undefined' ? HOT_PLACES.length : 0));
+  addPoi('museum', '박물관·미술관', '공공데이터포털 표준데이터', pubN('museum'));
+  addPoi('market', '전통시장', '공공데이터포털 표준데이터', pubN('market'));
+  addPoi('farm', '체험농장', '공공데이터포털 표준데이터, 인기 과수원', pubN('farm'));
+  addPoi('civic', '행정구역·청와대', '광역·기초 자치단체와 국가 상징 기관', (typeof CIVIC_PLACES !== 'undefined') ? CIVIC_PLACES.length : 0);
+  addPoi('ice', '블랙아이스', '겨울철 상습 결빙 구간 안전 안내', (typeof getSeasonAlerts === 'function') ? getSeasonAlerts().length : 0);
+  rows.push({ key: 'weather', group: 'weather', name: '날씨', on: !!mapWeather.on, meta: 'Open-Meteo 실시간, 줌 연동 3단계', count: '실시간' });
+  rows.push({ key: 'fuel:all', group: 'fuel', filter: 'all', name: '주유소', on: !!mapFuel.on && mapFuel.filter === 'all', meta: '한국석유공사 오피넷 실시간, 전체 유종', count: '실시간' });
+  rows.push({ key: 'fuel:lpg', group: 'fuel', filter: 'lpg', name: 'LPG', on: !!mapFuel.on && mapFuel.filter === 'lpg', meta: '오피넷 실시간 LPG 가격과 최저가 표시', count: '실시간' });
+  rows.push({ key: 'fuel:premium', group: 'fuel', filter: 'premium', name: '고급휘발유', on: !!mapFuel.on && mapFuel.filter === 'premium', meta: '오피넷 실시간 고급휘발유 가격과 최저가 표시', count: '실시간' });
+  return rows;
+}
+function emApiRow(item) {
+  const row = document.createElement('div');
+  row.className = 'em-api-item';
+  row.setAttribute('role', 'listitem');
+  row.setAttribute('data-em-api-id', item.id);
+  row.setAttribute('data-em-api-status', item.status);
+  const top = document.createElement('div'); top.className = 'em-api-top';
+  const name = document.createElement('strong'); name.className = 'em-api-name'; name.textContent = item.name;
+  const badge = document.createElement('span'); badge.className = 'api-badge is-' + item.status;
+  badge.textContent = item.statusLabel || API_HUB_STATUS_LABEL[item.status] || '키 대기';
+  top.appendChild(name); top.appendChild(badge);
+  const prov = document.createElement('span'); prov.className = 'em-api-provider';
+  prov.textContent = item.provider + ', ' + (item.authLabel || item.auth || '');
+  const purpose = document.createElement('p'); purpose.className = 'em-api-purpose'; purpose.textContent = item.purpose;
+  row.appendChild(top); row.appendChild(prov); row.appendChild(purpose);
+  if (item.applyUrl) {
+    const a = document.createElement('a'); a.className = 'em-api-link';
+    a.setAttribute('href', item.applyUrl); a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener noreferrer');
+    a.textContent = (item.applyLabel || '공식 안내') + ' ↗';
+    row.appendChild(a);
+  }
+  return row;
+}
+function renderEveryonesMap() {
+  const listEl = document.getElementById('emLayerList');
+  const apiEl = document.getElementById('emApiList');
+  const sumEl = document.getElementById('emApiSummary');
+  if (listEl) {
+    listEl.innerHTML = '';
+    emLayerRows().forEach(function (r) {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'em-row'; btn.setAttribute('role', 'switch');
+      btn.setAttribute('aria-checked', String(!!r.on));
+      btn.setAttribute('data-em-layer', r.key);
+      btn.setAttribute('data-em-group', r.group);
+      btn.setAttribute('aria-label', r.name + ' 레이어 ' + (r.on ? '끄기' : '켜기'));
+      const text = document.createElement('span'); text.className = 'em-row-text';
+      const nm = document.createElement('span'); nm.className = 'em-row-name'; nm.textContent = r.name;
+      const mt = document.createElement('span'); mt.className = 'em-row-meta'; mt.textContent = r.meta;
+      text.appendChild(nm); text.appendChild(mt);
+      const cnt = document.createElement('span'); cnt.className = 'em-count'; cnt.textContent = r.count;
+      const sw = document.createElement('span'); sw.className = 'em-switch'; sw.setAttribute('aria-hidden', 'true');
+      btn.appendChild(text); btn.appendChild(cnt); btn.appendChild(sw);
+      btn.addEventListener('click', function () { emToggleRow(r.key); });
+      listEl.appendChild(btn);
+    });
+  }
+  const hub = window.ROCENT_API_HUB;
+  if (apiEl) {
+    apiEl.innerHTML = '';
+    const waits = hub ? hub.list().filter(a => a.status === 'waiting') : [];
+    waits.forEach(function (item) { apiEl.appendChild(emApiRow(item)); });
+    if (!waits.length) {
+      const p = document.createElement('p'); p.className = 'em-note';
+      p.textContent = '키 대기 중인 API가 없습니다.';
+      apiEl.appendChild(p);
+    }
+  }
+  if (sumEl && hub) {
+    const s = hub.summary();
+    sumEl.textContent = '실시간 ' + s.live + ', 번들 ' + s.bundle + ', 키 대기 ' + s.waiting;
+  }
+}
+function emToggleRow(key) {
+  if (key.indexOf('poi:') === 0) {
+    const id = key.slice(4);
+    poiSetLayer(id, !mapPoi.layers[id]);
+    return;
+  }
+  if (key === 'weather') { setWeatherLayerOn(!mapWeather.on); renderEveryonesMap(); return; }
+  if (key.indexOf('fuel:') === 0) {
+    const f = key.slice(5);
+    if (mapFuel.on && mapFuel.filter === f) setFuelLayerOn(false);
+    else { fuelSetFilter(f); setFuelLayerOn(true); }
+    renderEveryonesMap();
+    return;
+  }
+}
+function setEveryonesMapOpen(open) {
+  const sheet = document.getElementById('everyonesMapSheet');
+  if (sheet) { sheet.classList.toggle('is-open', !!open); sheet.setAttribute('aria-hidden', String(!open)); }
+  if (document.body && document.body.dataset) document.body.dataset.emap = open ? 'open' : '';
+  if (open) {
+    renderEveryonesMap();
+    const c = document.getElementById('emClose');
+    if (c && typeof c.focus === 'function') { try { c.focus(); } catch (e) {} }
+  }
 }
 
 /* ---------- v9.0 공공데이터 API 허브 — ☰ 드로어 목록 렌더 + 지도 레이어 브리지 ----------
@@ -10258,6 +10987,7 @@ function renderApiHub() {
   });
   const s = hub.summary();
   if (sumEl) sumEl.textContent = '실시간 ' + s.live + ' · 번들 ' + s.bundle + ' · 키 대기 ' + s.waiting;
+  if (typeof renderEveryonesMap === 'function') renderEveryonesMap();
 }
 function initApiHub() {
   const hub = window.ROCENT_API_HUB;
@@ -10338,6 +11068,19 @@ document.querySelectorAll('.fuel-chip').forEach(function (ch) {
     fuelSetFilter(ch.getAttribute('data-fuel-filter'));
   });
 });
+/* v9.1 지도 상단 칩 — 축제·명소 핀 레이어 ON/OFF · 모두의 지도 열기 */
+const chipFestivalsEl = document.getElementById('chipFestivals');
+if (chipFestivalsEl) chipFestivalsEl.addEventListener('click', function () { poiToggleLayer('festivals'); });
+const chipPlacesEl = document.getElementById('chipPlaces');
+if (chipPlacesEl) chipPlacesEl.addEventListener('click', function () { poiToggleLayer('places'); });
+const chipEveryonesEl = document.getElementById('chipEveryonesMap');
+if (chipEveryonesEl) chipEveryonesEl.addEventListener('click', function () { setEveryonesMapOpen(true); });
+const emCloseEl = document.getElementById('emClose');
+if (emCloseEl) emCloseEl.addEventListener('click', function () { setEveryonesMapOpen(false); });
+const emapScrimEl = document.getElementById('emapScrim');
+if (emapScrimEl) emapScrimEl.addEventListener('click', function () { setEveryonesMapOpen(false); });
+const drawerEveryonesEl = document.getElementById('drawerEveryonesMap');
+if (drawerEveryonesEl) drawerEveryonesEl.addEventListener('click', function () { setDrawerOpen(false); setEveryonesMapOpen(true); });
 const navMapEl = document.getElementById('navMap');
 if (navMapEl) navMapEl.addEventListener('click', ev => {
   let el = ev && ev.target;
@@ -10347,6 +11090,8 @@ if (navMapEl) navMapEl.addEventListener('click', ev => {
       if (wid) { weatherOpenCard(wid); return; }
       const fid = el.getAttribute('data-fuel-id');
       if (fid) { fuelOpenCard(fid); return; }
+      const pid = el.getAttribute('data-poi-id');
+      if (pid) { poiOpenPlace(pid); return; }
     }
     el = el.parentNode;
   }
@@ -10377,7 +11122,8 @@ if (companionRadarEl) companionRadarEl.addEventListener('click', toggleCompanion
 document.addEventListener('keydown', e => {
   if (!e || e.key !== 'Escape') return;
   const ds = (document.body && document.body.dataset) || {};
-  if (ds.drawer === 'open') setDrawerOpen(false);
+  if (ds.emap === 'open') setEveryonesMapOpen(false);
+  else if (ds.drawer === 'open') setDrawerOpen(false);
   else if (ds.sheet === 'open') setSheetOpen(false);
   else if (mapWeather.cardId) weatherCloseCard();
   else if (mapFuel.cardId) fuelCloseCard();
@@ -10620,6 +11366,8 @@ initXmasSeason();
 initWeatherLayer();
 /* v8.6 주유소·유가 레이어 — 기본 OFF(저장값 우선) · 미연결이면 안내만, 연결 시 2분 캐시/조회 */
 initFuelLayer();
+/* v9.1 지도 축제·명소 핀 레이어 + 모두의 지도 — 저장값 복원 · 칩 동기 · 첫 렌더 */
+initPoiLayer();
 setDrawerOpen(false);
 setSheetOpen(false);
 /* v8.0: 첫 방문 2-모드 선택(미선택 시 1회) · 레이더 상태 라인 초기화 */

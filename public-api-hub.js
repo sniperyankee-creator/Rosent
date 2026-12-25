@@ -1,5 +1,5 @@
 /*!
- * 로슨트 공공데이터 API 허브 (v9.0) — public-api-hub.js
+ * 로슨트 공공데이터 API 허브 (v9.1) — public-api-hub.js
  * ----------------------------------------------------------------------------
  * 대한민국 공공기관 API를 하나의 어댑터 스키마로 관리하는 정직한 연결 지도입니다.
  *  - 허위 데이터·가짜 엔드포인트·가짜 키 0건: 연결되지 않은 API는 configured:false,
@@ -30,7 +30,7 @@
 (function (global) {
   'use strict';
 
-  var HUB_VERSION = '9.0';
+  var HUB_VERSION = '9.1';
   var HUB_UPDATED = '2026-12-25';
 
   /* 어댑터 공통 스키마 — 모든 항목이 같은 필드 집합을 갖습니다 */
@@ -60,7 +60,7 @@
       auth: 'worker-secret',
       authLabel: '키: Cloudflare Worker 시크릿',
       layer: 'fuel',
-      purpose: '현위치 반경 주유소의 휘발유·고급휘발유·경유·LPG 실시간 가격 핀과 상세 카드',
+      purpose: '현위치 반경 주유소의 휘발유, 고급휘발유, 경유, LPG 실시간 가격 핀과 상세 카드',
       applyUrl: 'https://www.opinet.co.kr/user/custapi/openApiIntro.do',
       applyLabel: '오피넷 오픈 API 안내',
       docsUrl: '',
@@ -78,7 +78,7 @@
       auth: 'none',
       authLabel: '키 없음(무료 공개 API)',
       layer: 'weather',
-      purpose: '줌 연동 3단계 날씨 — 권역 12 → 기초 시·군·구 229 → 읍·면·동 정밀 포인트(눈·비·강풍·결빙 주의)',
+      purpose: '줌 연동 3단계 날씨: 권역 12곳, 기초 시·군·구 229곳, 읍·면·동 정밀 포인트(눈·비·강풍·결빙 주의)',
       applyUrl: 'https://open-meteo.com/en/docs',
       applyLabel: 'Open-Meteo 문서',
       docsUrl: '',
@@ -114,7 +114,7 @@
       auth: 'bundle',
       authLabel: '정적 번들(빌드 반영)',
       layer: 'places',
-      purpose: '오디 성우 해설 2,242곳 · 박물관·미술관·전통시장·체험농장 581곳 · 행정구역·국가 상징 258곳 · 화제 명소 24곳 등 내비 검색 색인 3,301건(정적 번들 + 월간 업데이트)',
+      purpose: '오디 성우 해설 2,242곳, 박물관·미술관·전통시장·체험농장 581곳, 행정구역과 국가 상징 258곳, 화제 명소 24곳을 담은 내비 검색 색인 3,301건(정적 번들, 월간 업데이트)',
       applyUrl: 'https://www.data.go.kr/data/15101971/openapi.do',
       applyLabel: '오디 오픈 API',
       docsUrl: 'https://www.data.go.kr/data/15101578/openapi.do',

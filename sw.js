@@ -42,8 +42,13 @@
      접이식 하단 독(#dockCollapseBtn ▾/▴ · 슬림 필 로슨트 · 재생/일시정지 + 펼치기 · localStorage rocent_dock_collapsed_v1 · 탭 전환 자동 펼침) ·
      탐색·축제·라이더·여권 내부 스크롤 바텀 시트 · 공공데이터 API 허브(public-api-hub.js 프리캐시 · window.ROCENT_API_HUB · ☰ 드로어 목록) 반영
      (정적 셸 파일 목록은 v19 + public-api-hub.js)
+   - v21: v9.1 웜 에디토리얼 톤(라이트 아이보리 #FAF7F2 · 다크 에스프레소 #141210 · 글래스 rgba(255,252,247,0.72)/rgba(26,23,20,0.66) · 앰버 #C47B2B) ·
+     지도 축제·명소 핀 레이어(뷰포트 상한 24→27→30 · poiPane 590 · 칩 #chipFestivals/#chipPlaces · localStorage rocent_poi_layers_v1) ·
+     주변 최저가 주유소 '최저' 배지 · 상단 개수 칩 · 뉴스 바 (YYYY.MM.DD) 날짜 통일과 화제 명소/박물관·시장·농장/최저 유가 추가 ·
+     브랜드 아이콘 호흡 애니메이션(brandBreath · prefers-reduced-motion) · Everyone's MAP 모두의 지도 시트(#everyonesMapSheet) 반영
+     (정적 셸 파일 목록은 v20과 동일, 캐시 이름만 상향)
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v20';
+const CACHE = 'rocent-pwa-v21';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',
