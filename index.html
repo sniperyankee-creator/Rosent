@@ -2572,6 +2572,15 @@ body.is-immersive .map-full-btn { bottom: calc(24px + var(--safe-bottom)); }
 .tr-miss { color: var(--muted); }
 .tr-btn { display: inline-flex; align-items: center; min-height: 36px; margin: 6px 6px 0 0; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font: inherit; font-size: 12px; text-decoration: none; }
 .tr-msg, .tr-title { font-size: 13px; margin: 10px 0 4px; }
+/* v10.8 개수 표시 — 상자·테두리 없이 담백하게 */
+.map-sub-chips { flex: 0 1 auto; align-self: flex-start; width: fit-content; max-width: 100%; gap: 0 2px; padding: 3px 6px; border-radius: 10px; background: color-mix(in srgb, var(--surface) 82%, transparent); pointer-events: auto; }
+.map-sub-chips .map-chip, .map-sub-chips .map-chip[aria-pressed="true"] { border: 0; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; min-height: 32px; height: 32px; padding: 0 6px; font-weight: 600; }
+.map-sub-chips .map-chip[aria-pressed="false"] { opacity: .65; }
+body[data-sheet="open"] .map-full-btn { display: none; }
+.map-sub-chips:not([hidden]) { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; }
+.map-sub-chips .map-chip { justify-content: flex-start; }
+.install-nav-pill { top: calc(var(--safe-top) + 272px); }
+.map-near-cap { grid-column: 1 / -1; flex-basis: 100%; font-size: 10.5px; color: var(--muted); padding: 2px 6px 0; }
 </style>
 
 <body data-mode="family" data-tab="nav">
@@ -2762,6 +2771,7 @@ body.is-immersive .map-full-btn { bottom: calc(24px + var(--safe-bottom)); }
           </button>
           <button type="button" class="map-chip" id="chipTransit" aria-pressed="false" aria-controls="transitSheet">🚌 대중교통</button>
           <div class="map-sub-chips" id="mapSubChips" role="group" aria-label="모두의 지도 하위 항목">
+            <span class="map-near-cap" id="mapNearCap">현 위치 반경 10km · 지도를 터치하면 변경</span>
             <button type="button" class="map-chip" id="chipFestivals" aria-pressed="false" aria-label="축제 표시" title="축제 표시"><span>축제</span><span class="map-chip-count" id="chipFestivalsCount">0</span></button>
             <button type="button" class="map-chip" id="chipPlaces" aria-pressed="false" aria-label="명소 표시" title="명소 표시"><span>명소</span><span class="map-chip-count" id="chipPlacesCount">0</span></button>
             <button type="button" class="map-chip" id="chipFuel" aria-pressed="false" aria-label="주유소 표시" title="주유소 표시"><span>주유소</span><span class="map-chip-count" id="chipFuelCount">0</span></button>
@@ -3210,7 +3220,7 @@ body.is-immersive .map-full-btn { bottom: calc(24px + var(--safe-bottom)); }
 <div class="menu-scrim" id="menuScrim"></div>
 <aside class="menu-drawer" id="menuDrawer" role="dialog" aria-modal="true" aria-label="설정" aria-hidden="true">
   <div class="menu-head">
-    <span class="menu-title">설정 <small style="font-weight:400">v10.7 · 12.26.</small></span>
+    <span class="menu-title">설정 <small style="font-weight:400">v10.9 · 12.26.</small></span>
     <button type="button" class="icon-btn" id="menuClose" aria-label="메뉴 닫기">✕</button>
   </div>
   <div class="menu-body">
@@ -10751,6 +10761,7 @@ function fuelMap() {
 }
 /* 조회 중심 — GPS 내 위치 → 주행 위치 → 지도 중심(한국 범위) → 기본(세종시청) */
 function fuelCenter() {
+  if (typeof rocPicked !== 'undefined' && rocPicked) return rocPicked;
   if (state.userLat != null && state.userLng != null && isFinite(Number(state.userLat)) && isFinite(Number(state.userLng))) {
     return { lat: Number(state.userLat), lng: Number(state.userLng), source: 'gps' };
   }
@@ -11889,6 +11900,54 @@ const ROC_MASTER_KEY = 'rocent_master_prev_v1';
 function rocAnyLayerOn() {
   return EM_POI_LAYER_IDS.some(function (id) { return !!mapPoi.layers[id]; }) || !!mapFuel.on;
 }
+/* v10.8 터치한 지점 반경 10km 개수 */
+var rocPicked = null, rocRing = null, rocFuelN = null, rocFuelSeq = 0;
+/* 반경 5km 조회 7곳(중심 + 8.66km 떨어진 6곳)으로 10km 원을 덮고 중복 제거 */
+function rocCountFuel(c) {
+  const seq = ++rocFuelSeq;
+  rocFuelN = null;
+  if (!fuelConnected() || typeof fetch !== 'function') return;
+  const pts = [c];
+  for (let i = 0; i < 6; i++) {
+    const t = i * Math.PI / 3;
+    pts.push({ lat: c.lat + 8.66 * Math.sin(t) / 111.32, lng: c.lng + 8.66 * Math.cos(t) / (111.32 * Math.cos(c.lat * Math.PI / 180)) });
+  }
+  Promise.all(pts.map(function (p) {
+    return fetch(fuelUrl(p.lat, p.lng)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      const parsed = fuelParsePayload(d);
+      if (!parsed) throw new Error('fuel');
+      return parsed.stations;
+    });
+  })).then(function (lists) {
+    if (seq !== rocFuelSeq) return;
+    const seen = {};
+    lists.forEach(function (l) { l.forEach(function (st) { if (rocKm(c, st) <= 10) seen[st.id] = 1; }); });
+    rocFuelN = Object.keys(seen).length;
+    rocSyncMaster();
+  }).catch(function () {});
+}
+function rocKm(a, b) {
+  const r = Math.PI / 180, dLa = (Number(b.lat) - a.lat) * r, dLn = (Number(b.lng) - a.lng) * r;
+  const h = Math.pow(Math.sin(dLa / 2), 2) + Math.cos(a.lat * r) * Math.cos(Number(b.lat) * r) * Math.pow(Math.sin(dLn / 2), 2);
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+function rocNearCenter() {
+  if (rocPicked) return rocPicked;
+  return fuelCenter();
+}
+function rocPickNear(ll) {
+  rocPicked = { lat: Number(ll.lat), lng: Number(ll.lng), source: 'touch' };
+  const m = poiMap();
+  if (m && window.L) {
+    if (!rocRing) rocRing = window.L.circle(rocPicked, { radius: 10000, interactive: false, color: '#0a8f48', weight: 1.5, dashArray: '4 6', fillOpacity: 0.04 }).addTo(m);
+    else rocRing.setLatLng(rocPicked);
+  }
+  const cap = document.getElementById('mapNearCap');
+  if (cap) cap.textContent = '터치한 곳 반경 10km';
+  rocCountFuel(rocPicked);
+  rocSyncMaster();
+  if (mapFuel.on) fuelRefresh();
+}
 function rocToggleMaster() {
   let prev = null;
   if (rocAnyLayerOn()) {
@@ -11922,10 +11981,11 @@ function rocSyncMaster() {
     if (c) c.textContent = count;
   };
   const num = function (n) { return Number(n).toLocaleString('ko-KR'); };
-  const pub = function (kind) { return PUBLIC_PLACES.filter(function (p) { return p.publicKind === kind; }).length; };
-  set('chipFestivals', mapPoi.layers.festivals, num(getActiveFestivals().length));
-  set('chipPlaces', mapPoi.layers.places, num(ALL_PLACES.length + HOT_PLACES.length));
-  set('chipFuel', mapFuel.on, mapFuel.stations.length ? num(mapFuel.stations.length) : '–');
+  const near = function (list) { const c = rocNearCenter(); return list.filter(function (p) { return rocKm(c, p) <= 10; }).length; };
+  const pub = function (kind) { return near(PUBLIC_PLACES.filter(function (p) { return p.publicKind === kind; })); };
+  set('chipFestivals', mapPoi.layers.festivals, num(near(getActiveFestivals())));
+  set('chipPlaces', mapPoi.layers.places, num(near(ALL_PLACES.concat(HOT_PLACES))));
+  set('chipFuel', mapFuel.on, rocFuelN == null ? '–' : num(rocFuelN));
   set('chipMuseum', mapPoi.layers.museum, num(pub('museum')));
   set('chipFarm', mapPoi.layers.farm, num(pub('farm')));
   set('chipMarket', mapPoi.layers.market, num(pub('market')));
@@ -12695,6 +12755,9 @@ document.getElementById('mapFullBtn').addEventListener('click', function () { to
 setDockCollapsed(false);
 rocInitSheetGrabDrag();
 rocInitTabGrabs();
+rocSyncMaster();
+setTimeout(function () { if (!rocPicked) { rocCountFuel(rocNearCenter()); rocSyncMaster(); } }, 1500);
+(function () { const m = poiMap(); if (m) m.on('moveend', function () { if (!rocPicked) rocSyncMaster(); }); })();
 /* v10.6 대중교통 1단계 — TAGO 버스 (인증키는 Worker 시크릿에만) */
 (function () {
   const API = 'https://rocent-opinet-proxy.atmcasa22.workers.dev/api/transit';
@@ -12842,7 +12905,7 @@ function onNavMapEmptyClick(e) {
     if (!isNavMapEmptyTarget(target)) return;
     /* 이 탭으로 몰입 모드를 토글했음을 표시 — 같은 이벤트를 받는 weatherOnMapClick 이 날씨 카드를 열지 않게 */
     if (typeof navState !== 'undefined' && navState) navState.lastImmersiveEvent = e;
-    toggleImmersive();
+    if (e.latlng) rocPickNear(e.latlng);
   } catch (err) {}
 }
 function rocInitImmersive() {
