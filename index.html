@@ -9362,6 +9362,8 @@ function weatherRelayout() {
   weatherRenderMarkers(map);
   if (mapWeather.cardId) weatherOpenCard(mapWeather.cardId);
   if (mapWeather.at && (Date.now() - mapWeather.at) >= WEATHER_TTL_MS) weatherRefresh();
+
+  if (typeof poiScheduleRender === 'function') poiScheduleRender();
 }
 function weatherRender() {
   const map = weatherMap();
@@ -9376,6 +9378,8 @@ function weatherRender() {
   if (!weatherLayout(map)) return;
   weatherRenderMarkers(map);
   if (mapWeather.cardId) weatherOpenCard(mapWeather.cardId);
+
+  if (typeof poiScheduleRender === 'function') poiScheduleRender();
 }
 function weatherSyncUI() {
   ['mapWeatherBtn', 'navWeatherToggle'].forEach(function (id) {
@@ -9385,6 +9389,8 @@ function weatherSyncUI() {
   const btn = document.getElementById('mapWeatherBtn');
   if (btn && btn.classList) btn.classList.toggle('is-on', !!mapWeather.on);
   if (typeof renderEveryonesMap === 'function') renderEveryonesMap();
+
+  if (typeof poiScheduleRender === 'function') poiScheduleRender();
 }
 function setWeatherLayerOn(on, persist) {
   mapWeather.on = !!on;
@@ -9759,6 +9765,8 @@ function weatherRenderTierMarkers(map, tier, items) {
     } catch (e) { mk = null; }
     if (mk) mapWeather.markers[it.id] = mk;
   });
+
+  if (typeof poiScheduleRender === 'function') poiScheduleRender();
 }
 function weatherRenderTier(map, tier, autoFetch) {
   if (!map) return;
@@ -9781,6 +9789,8 @@ function weatherRenderTier(map, tier, autoFetch) {
     if (weatherFindItem(mapWeather.cardId)) weatherOpenCard(mapWeather.cardId);
     else weatherCloseCard();
   }
+
+  if (typeof poiScheduleRender === 'function') poiScheduleRender();
 }
 /* z9~11 시·군·구 · z12+ 동네 포인트 · 탭/현재 위치 카드 — id 하나로 찾는다 */
 function weatherFindItem(id) {
@@ -10419,6 +10429,8 @@ function fuelRenderMarkers(map) {
     } catch (e) { mk = null; }
     if (mk) mapFuel.markers[st.id] = mk;
   });
+
+  if (typeof poiScheduleRender === 'function') poiScheduleRender();
 }
 function fuelRender() {
   const map = fuelMap();
@@ -10624,6 +10636,10 @@ function poiSelectLayer(layer, map, vp, occupied) {
   let cap = layer === 'festivals' ? POI_FEST_CAP : poiCapForZoom(vp ? vp.zoom : 8);
   if (vp && vp.usable > 0) cap = Math.min(cap, Math.max(3, Math.round(vp.usable / POI_AREA_PER_PIN)));
   const offsets = poiPlaceOffsets(layer);
+  let mapW = 0, mapH = 0;
+  try {
+    if (map && typeof map.getSize === 'function') { const sz = map.getSize(); mapW = Number(sz && sz.x) || 0; mapH = Number(sz && sz.y) || 0; }
+  } catch (e) {}
   const pool = poiLayerPool(layer);
   const cand = [];
   for (let i = 0; i < pool.length; i++) {
@@ -10647,8 +10663,8 @@ function poiSelectLayer(layer, map, vp, occupied) {
     for (let oi = 0; oi < offsets.length; oi++) {
       const off = offsets[oi];
       const box = poiBoxAt(pt.x, pt.y, off, layer);
-      let clash = false;
-      for (let k = 0; k < occupied.length; k++) { if (poiBoxesOverlap(box, occupied[k])) { clash = true; break; } }
+      let clash = (mapW > 0 && (box[0] < 2 || box[2] > mapW - 2 || box[1] < 2 || box[3] > mapH - 2));
+      if (!clash) for (let k = 0; k < occupied.length; k++) { if (poiBoxesOverlap(box, occupied[k])) { clash = true; break; } }
       if (!clash) { occupied.push(box); chosen.push({ lm: c.lm, dx: off[0], dy: off[1] }); placed = true; break; }
     }
     if (!placed) continue;
@@ -10801,6 +10817,15 @@ function poiOnMapMove() {
     mapPoi.relayoutTimer = 0;
     poiRender();
   }, POI_RELAYOUT_MS);
+}
+/* 날씨 알약·유가 핀이 새로 그려진 직후 — 그 자리를 피해 축제·명소 핀을 다시 선별(짧은 디바운스) */
+let poiScheduleTimer = 0;
+function poiScheduleRender() {
+  if (poiScheduleTimer) { try { clearTimeout(poiScheduleTimer); } catch (e) {} }
+  poiScheduleTimer = setTimeout(function () {
+    poiScheduleTimer = 0;
+    try { poiRender(); } catch (e) {}
+  }, 60);
 }
 function poiSyncUI() {
   const fBtn = document.getElementById('chipFestivals');
