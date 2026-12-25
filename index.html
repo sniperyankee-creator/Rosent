@@ -10198,9 +10198,14 @@ function fuelLowestStationId(filter) {
 /* v8.8 같은 자리(근접 좌표·겹치는 화면 픽셀) 주유소·LPG 핀을 위로 쌓아 둘 다 보이게 한다 */
 const FUEL_NEAR_M = 40;            // 지도 투영이 없을 때 같은 자리로 보는 거리(가람Self↔SK 남세종충전소 ≈ 29m)
 const FUEL_STACK_GAP = 3;          // 위로 쌓을 때 핀 사이 간격(px)
-const FUEL_OVERLAP_PX_X = 34;      // 지도 투영이 가능할 때 겹침으로 보는 픽셀 폭
-const FUEL_OVERLAP_PX_Y = 26;
+/* v9.1 지도 투영이 가능할 때 겹침 판정 — 핀 실제 폭(모드·글자·'최저' 배지 포함 근사)과 높이로 사각형 검사 */
+const FUEL_PIN_W = { dual: 64, premium: 60, lpg: 58, diesel: 48, gas: 44, none: 44 };
+const FUEL_LOWEST_W = 26;
 const FUEL_RELAYOUT_MS = 200;      // moveend/zoomend 후 핀 겹침 재계산 디바운스(ms)
+function fuelPinWidth(data, lowest) {
+  const m = (data && data.mode) || 'none';
+  return (FUEL_PIN_W[m === 'gasoline' ? 'gas' : m] || 44) + (lowest ? FUEL_LOWEST_W : 0);
+}
 function fuelPinHeight(data) {
   if (data && data.mode === 'dual') return 36;
   if (data && data.mode === 'premium') return 24;
@@ -10218,23 +10223,29 @@ function fuelScreenPoint(map, lat, lng) {
 function fuelPinOffsets(list, map) {
   const out = {};
   const clusters = [];
+  const lowId = fuelLowestStationId(mapFuel.filter);
   (list || []).forEach(function (st) {
-    const h = fuelPinHeight(fuelPinData(st, mapFuel.filter));
+    const data = fuelPinData(st, mapFuel.filter);
+    const h = fuelPinHeight(data);
+    const w = fuelPinWidth(data, lowId === st.id);
     const pt = fuelScreenPoint(map, st.lat, st.lng);
     let cl = null;
     for (let i = 0; i < clusters.length; i++) {
       const c = clusters[i];
       if (pt && c.pt) {
-        if (Math.abs(pt.x - c.pt.x) <= FUEL_OVERLAP_PX_X && Math.abs(pt.y - c.pt.y) <= FUEL_OVERLAP_PX_Y) { cl = c; break; }
+        const xOv = (pt.x - w / 2) < (c.x2 + 2) && (pt.x + w / 2) > (c.x1 - 2);
+        const yOv = pt.y > (c.pt.y - c.top - 2) && (pt.y - h) < (c.pt.y + 2);
+        if (xOv && yOv) { cl = c; break; }
       } else if (haversineMeters(c.lat, c.lng, Number(st.lat), Number(st.lng)) <= FUEL_NEAR_M) { cl = c; break; }
     }
     if (!cl) {
-      clusters.push({ lat: Number(st.lat), lng: Number(st.lng), pt: pt, top: h + FUEL_STACK_GAP });
+      clusters.push({ lat: Number(st.lat), lng: Number(st.lng), pt: pt, top: h + FUEL_STACK_GAP, x1: pt ? pt.x - w / 2 : 0, x2: pt ? pt.x + w / 2 : 0 });
       out[st.id] = { dx: 0, dy: 0 };
       return;
     }
     out[st.id] = { dx: 0, dy: -cl.top };
     cl.top += h + FUEL_STACK_GAP;
+    if (pt) { cl.x1 = Math.min(cl.x1, pt.x - w / 2); cl.x2 = Math.max(cl.x2, pt.x + w / 2); }
   });
   return out;
 }
@@ -10531,7 +10542,7 @@ const POI_STACK_MAX = 3;
 const POI_AREA_PER_PIN = 15000;
 const POI_RELAYOUT_MS = 200;
 const POI_LAYER_ORDER = ['festivals', 'places', 'museum', 'market', 'farm', 'ice', 'civic'];
-const POI_BOX_W = { festivals: 104, places: 72, museum: 72, market: 72, farm: 72, civic: 64, ice: 72 };
+const POI_BOX_W = { festivals: 106, places: 98, museum: 98, market: 98, farm: 98, civic: 86, ice: 98 };
 const mapPoi = {
   layers: { festivals: true, places: true, museum: false, market: false, farm: false, civic: false, ice: false },
   counts: { festivals: 0, places: 0, museum: 0, market: 0, farm: 0, civic: 0, ice: 0 },
