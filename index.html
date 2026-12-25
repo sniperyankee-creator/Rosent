@@ -2209,6 +2209,195 @@ body[data-tab="nav"] #navDestField .companion-radar { padding: 6px 10px; font-si
 
 </style>
 
+<!-- v10.1 (12.25.) 스타일 블록 — 빈 공간 터치 몰입 모드(is-immersive) · 하단 메뉴바 살아있는 모션(tabbar-compact · 슬라이딩 인디케이터) -->
+<style id="v10-1-ux">
+/* ==========================================================================
+   v10.1 (12.25.) — 지도 빈 공간 터치 몰입 모드 · 하단 메뉴바 모션 디테일
+   -------------------------------------------------------------------------- */
+
+/* ① 몰입 모드 페이드 트랜지션 — 지도 위 UI 크롬이 부드럽게 사라지고 다시 나타남 */
+.topbar, .search-float, .map-layer-chips, .leaflet-control-zoom, .map-locate-btn, .map-weather-btn, .map-fuel-btn,
+.nav-launcher, .nav-hud, .fuel-filters, .nav-pins-wrap, .wx-card, .fuel-card, .nav-tile-banner, .live-ticker,
+.dock-pill, .bottom-tabs, .mini-player, .toast, .audio-recovery-chip,
+.leaflet-poi-pane, .leaflet-fuel-pane, .leaflet-marker-pane .wx-marker,
+.leaflet-marker-pane .nav-map-pin:not(.nav-pin-me) {
+  transition: opacity .22s ease, transform .22s ease;
+}
+
+/* ② 하단 메뉴바 스크롤 반응 — 아래로 스크롤하면 슬림 축소(body.tabbar-compact),
+   위로 스크롤 · 최상단 · 최하단 근처면 스프링 이징으로 즉시 복귀 */
+.bottom-tabs {
+  transform-origin: 50% 100%;
+  transition: transform .28s cubic-bezier(.22, 1, .36, 1), opacity .24s ease, box-shadow .28s ease, width .28s cubic-bezier(.22, 1, .36, 1);
+}
+body.tabbar-compact .bottom-tabs {
+  width: min(372px, calc(100% - 44px));
+  transform: translate(-50%, 12px) scale(.9);
+  opacity: .9;
+  box-shadow: 0 10px 26px -16px rgba(0, 0, 0, .35);
+}
+body.tabbar-compact .tab-btn { min-height: 42px; padding: 3px 0 2px; gap: 1px; }
+body.tabbar-compact .tab-btn .tab-ico,
+body.tabbar-compact .tab-btn .tab-ico svg { width: 20px; height: 20px; }
+body.tabbar-compact .tab-btn .tab-label { font-size: 9.5px; }
+body.tabbar-compact #viewExplore, body.tabbar-compact #viewFestival,
+body.tabbar-compact #viewRider, body.tabbar-compact #viewPassport {
+  padding-bottom: calc(var(--dock-sheet-h) - 10px);
+}
+/* 시트 · 드로어가 열리면 하단 메뉴바는 뒤로 물러남 */
+body[data-sheet="open"] .bottom-tabs,
+body[data-emap="open"] .bottom-tabs,
+body[data-drawer="open"] .bottom-tabs {
+  transform: translate(-50%, 18px) scale(.94);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ③ 탭 전환 생동감 — 눌림 scale(.92) · 활성 아이콘 팝 · 슬라이딩 캡슐 인디케이터 */
+.bottom-tabs { isolation: isolate; }
+.tab-btn {
+  position: relative; z-index: 1;
+  transition: color .2s ease, transform .2s cubic-bezier(.22, 1, .36, 1), opacity .15s ease;
+}
+.tab-btn:active { transform: scale(.92); opacity: .85; }
+.tab-btn .tab-ico { transition: transform .22s cubic-bezier(.22, 1, .36, 1); }
+.tab-btn[aria-selected="true"] .tab-ico { animation: tabPop .34s cubic-bezier(.22, 1, .36, 1); }
+.tab-btn[aria-selected="true"] .tab-label { animation: tabLabelIn .26s ease-out; }
+.tab-indicator {
+  position: absolute; top: 6px; bottom: 6px; left: 6px; z-index: 0;
+  width: calc((100% - 20px) / 5);
+  border-radius: 16px;
+  background: var(--accent-tint);
+  box-shadow: inset 0 0 0 1px var(--accent-soft);
+  pointer-events: none;
+  transform: translateX(calc(var(--tab-idx, 0) * (100% + 2px)));
+  transition: transform .36s cubic-bezier(.22, 1, .36, 1), opacity .2s ease;
+}
+@keyframes tabPop {
+  0% { transform: scale(.84); }
+  55% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+@keyframes tabLabelIn {
+  0% { opacity: .4; transform: translateY(1px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* ④ 빈 공간 터치 몰입 모드 (body.is-immersive) — 타일 · 저작권 표기 · 내 위치 파란 점 · 경로선만 남김 */
+body.is-immersive .topbar,
+body.is-immersive .search-float,
+body.is-immersive .map-layer-chips,
+body.is-immersive .leaflet-control-zoom,
+body.is-immersive .map-locate-btn,
+body.is-immersive .map-weather-btn,
+body.is-immersive .map-fuel-btn,
+body.is-immersive .nav-launcher,
+body.is-immersive .nav-hud,
+body.is-immersive .fuel-filters,
+body.is-immersive .nav-pins-wrap,
+body.is-immersive .wx-card,
+body.is-immersive .fuel-card,
+body.is-immersive .nav-tile-banner,
+body.is-immersive .live-ticker,
+body.is-immersive .dock-pill,
+body.is-immersive .bottom-tabs,
+body.is-immersive .mini-player,
+body.is-immersive .toast,
+body.is-immersive .audio-recovery-chip,
+body.is-immersive .leaflet-poi-pane,
+body.is-immersive .leaflet-fuel-pane,
+body.is-immersive .leaflet-marker-pane .wx-marker,
+body.is-immersive .leaflet-marker-pane .nav-map-pin:not(.nav-pin-me) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+/* 안쪽의 버튼·칩이 pointer-events:auto 를 따로 선언해도 몰입 중에는 탭이 지도로 통과 */
+body.is-immersive .topbar *,
+body.is-immersive .search-float *,
+body.is-immersive .map-layer-chips *,
+body.is-immersive .leaflet-control-zoom *,
+body.is-immersive .map-locate-btn *,
+body.is-immersive .map-weather-btn *,
+body.is-immersive .map-fuel-btn *,
+body.is-immersive .nav-launcher *,
+body.is-immersive .nav-hud *,
+body.is-immersive .fuel-filters *,
+body.is-immersive .nav-pins-wrap *,
+body.is-immersive .wx-card *,
+body.is-immersive .fuel-card *,
+body.is-immersive .live-ticker *,
+body.is-immersive .dock-pill *,
+body.is-immersive .bottom-tabs *,
+body.is-immersive .mini-player *,
+body.is-immersive .leaflet-poi-pane *,
+body.is-immersive .leaflet-fuel-pane *,
+body.is-immersive .leaflet-marker-pane .wx-marker *,
+body.is-immersive .leaflet-marker-pane .nav-map-pin * { pointer-events: none !important; }
+body.is-immersive .topbar { transform: translateY(-14px); }
+body.is-immersive .search-float { transform: translateY(-12px); }
+body.is-immersive .map-layer-chips { transform: translateY(-8px); }
+body.is-immersive .leaflet-control-zoom { transform: translateX(-12px); }
+body.is-immersive .map-locate-btn,
+body.is-immersive .map-weather-btn,
+body.is-immersive .map-fuel-btn { transform: translateX(12px); }
+body.is-immersive .nav-launcher,
+body.is-immersive .nav-hud,
+body.is-immersive .fuel-filters,
+body.is-immersive .nav-pins-wrap,
+body.is-immersive .live-ticker { transform: translateY(14px); }
+body.is-immersive .bottom-tabs,
+body.is-immersive .mini-player { transform: translate(-50%, 14px); }
+body.is-immersive .dock-pill { transform: translateY(14px); }
+body.is-immersive[data-dock="collapsed"] .dock-pill { transform: translate(-50%, 14px); }
+/* 몰입 모드에서는 법적 저작권 표기만 화면 맨 아래로 내려 여백을 최소화 */
+.leaflet-bottom.leaflet-right { transition: bottom .22s ease; }
+body.is-immersive .leaflet-bottom.leaflet-right { bottom: calc(4px + var(--safe-bottom)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .topbar, .search-float, .map-layer-chips, .leaflet-control-zoom, .map-locate-btn, .map-weather-btn, .map-fuel-btn,
+  .nav-launcher, .nav-hud, .fuel-filters, .nav-pins-wrap, .wx-card, .fuel-card, .nav-tile-banner, .live-ticker,
+  .dock-pill, .bottom-tabs, .mini-player, .toast, .audio-recovery-chip, .tab-btn, .tab-btn .tab-ico, .tab-indicator,
+  .leaflet-bottom.leaflet-right {
+    transition: none !important; animation: none !important;
+  }
+  .tab-btn:active { transform: none; }
+  body.tabbar-compact .bottom-tabs, body[data-sheet="open"] .bottom-tabs, body[data-emap="open"] .bottom-tabs,
+  body[data-drawer="open"] .bottom-tabs { transform: translateX(-50%) !important; }
+  body.is-immersive .topbar, body.is-immersive .search-float, body.is-immersive .map-layer-chips,
+  body.is-immersive .leaflet-control-zoom, body.is-immersive .map-locate-btn, body.is-immersive .map-weather-btn,
+  body.is-immersive .map-fuel-btn, body.is-immersive .nav-launcher, body.is-immersive .nav-hud,
+  body.is-immersive .fuel-filters, body.is-immersive .nav-pins-wrap, body.is-immersive .live-ticker,
+  body.is-immersive .bottom-tabs, body.is-immersive .mini-player, body.is-immersive .dock-pill {
+    transform: none !important;
+  }
+  body.is-immersive .bottom-tabs, body.is-immersive .mini-player { transform: translateX(-50%) !important; }
+  body.is-immersive[data-dock="collapsed"] .dock-pill { transform: translateX(-50%) !important; }
+}
+/* ⑤ 모두의 지도 시트 — 헤더 닫기 버튼 정렬(시트 윗선에 걸림 수정) · 지도 레이어 전체 선택/해제 */
+#everyonesMapSheet .em-head { align-items: flex-start; padding-top: 2px; }
+#everyonesMapSheet #emClose {
+  flex: 0 0 auto; width: 38px; height: 38px; margin-top: 8px;
+  border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line);
+  color: var(--ink-muted); font-size: 15px;
+}
+#everyonesMapSheet #emClose:active { background: var(--surface-3); }
+.em-section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+.em-section-head .em-section-title { margin: 0; }
+.em-bulk { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.em-bulk-btn {
+  min-height: 30px; padding: 0 11px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--ink);
+  font: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap;
+  transition: background-color .15s ease, transform .15s ease, color .15s ease;
+}
+.em-bulk-btn:active { transform: scale(.94); background: var(--accent-tint); }
+
+@media (prefers-reduced-motion: reduce) {
+  .em-bulk-btn { transition: none !important; }
+  .em-bulk-btn:active { transform: none; }
+}
+</style>
+
 <body data-mode="family" data-tab="nav">
 
 <!-- v8.0 첫 방문 2-모드 선택 화면 (1회 선택 · localStorage rocent_mode_picked 자동 기억) -->
@@ -2811,7 +3000,7 @@ body[data-tab="nav"] #navDestField .companion-radar { padding: 6px 10px; font-si
 <div class="menu-scrim" id="menuScrim"></div>
 <aside class="menu-drawer" id="menuDrawer" role="dialog" aria-modal="true" aria-label="설정" aria-hidden="true">
   <div class="menu-head">
-    <span class="menu-title">설정 <small style="font-weight:400">v10 · 12.25.</small></span>
+    <span class="menu-title">설정 <small style="font-weight:400">v10.1 · 12.25.</small></span>
     <button type="button" class="icon-btn" id="menuClose" aria-label="메뉴 닫기">✕</button>
   </div>
   <div class="menu-body">
@@ -2989,7 +3178,14 @@ body[data-tab="nav"] #navDestField .companion-radar { padding: 6px 10px; font-si
     <button type="button" class="icon-btn" id="emClose" aria-label="모두의 지도 닫기">✕</button>
   </div>
   <section class="em-section" aria-label="지도 레이어">
-    <h3 class="em-section-title">지도 레이어</h3>
+    <!-- v10.1 지도 레이어 전체 선택 / 전체 해제 -->
+    <div class="em-section-head">
+      <h3 class="em-section-title">지도 레이어</h3>
+      <div class="em-bulk" role="group" aria-label="지도 레이어 전체 선택 해제">
+        <button type="button" class="em-bulk-btn" id="emSelectAll">전체 선택</button>
+        <button type="button" class="em-bulk-btn" id="emClearAll">전체 해제</button>
+      </div>
+    </div>
     <div class="em-list" id="emLayerList" role="group" aria-label="공공기관 데이터 레이어"></div>
   </section>
   <section class="em-section" aria-label="공공기관 API 연결 현황">
@@ -3019,6 +3215,8 @@ body[data-tab="nav"] #navDestField .companion-radar { padding: 6px 10px; font-si
 </div>
 
 <nav class="bottom-tabs" id="bottomTabs" role="tablist" aria-label="화면 전환">
+  <!-- v10.1 활성 탭 슬라이딩 캡슐 인디케이터 (setTab → --tab-idx) -->
+  <span class="tab-indicator" id="tabIndicator" aria-hidden="true" data-tab="nav" data-index="0"></span>
   <button type="button" class="tab-btn" id="tabNav" data-tab="nav" role="tab" aria-selected="true" aria-controls="viewNav">
     <span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#glyph-tab-nav"></use></svg></span>
     <span class="tab-label">내비</span>
@@ -5986,6 +6184,10 @@ function setTab(tab) {
   state.tab = tab;
   if (document.body && document.body.dataset) document.body.dataset.tab = tab;
   try { sessionStorage.setItem('rocent_tab', tab); } catch (e) {}
+  /* v10.1 다른 탭으로 가면 몰입 모드·스크롤 축소 하단 메뉴바를 항상 해제하고 인디케이터를 옮긴다 */
+  if (typeof setImmersive === 'function') setImmersive(false);
+  if (typeof rocResetTabbarCompact === 'function') rocResetTabbarCompact();
+  if (typeof rocSyncTabIndicator === 'function') rocSyncTabIndicator(tab);
   document.querySelectorAll('.tab-btn').forEach(b => {
     const on = b.dataset.tab === tab;
     b.setAttribute('aria-selected', String(on));
@@ -8096,6 +8298,8 @@ function navEnsureMap() {
       map.on('tileerror', navOnTileError);
       /* v10.0 넓은 지도 깔끔 모드 — 줌이 바뀔 때마다 body.roc-far 토글 */
       map.on('zoomend', rocUpdateFar);
+      /* v10.1 지도 빈 공간 한 번 탭 → 몰입(전체화면) 모드 토글 · 다시 탭하면 즉시 원복 */
+      map.on('click', onNavMapEmptyClick);
     }
     navAddTileLayer(navTileUrlForTheme());
     rocUpdateFar();
@@ -8291,38 +8495,86 @@ function navUpdateMeMarker(lat, lng) {
     try { navState.map.panTo([lat, lng]); } catch (e) {}
   }
 }
+/* v10.1 ⌖(나침반) 버튼 — 어떤 상황에서도 반드시 지도를 움직인다.
+   지도 홈 뷰 = 초기 전국 지도([36.4, 127.8] · z7)와 같은 좌표 */
+const NAV_HOME_VIEW = { lat: 36.4, lng: 127.8, zoom: 7 };
+function moveMapToUser(lat, lng, zoom) {
+  const z = Number(zoom) || 13;
+  const m = (typeof navHasLeaflet === 'function' && navHasLeaflet()) ? navEnsureMap() : null;
+  if (!m) return false;
+  try {
+    if (typeof m.flyTo === 'function') { m.flyTo([lat, lng], z, { duration: 0.55 }); return true; }
+    if (typeof m.setView === 'function') { m.setView([lat, lng], z); return true; }
+  } catch (e) {}
+  return false;
+}
+function navMapGoHome() {
+  const m = (typeof navHasLeaflet === 'function' && navHasLeaflet()) ? navEnsureMap() : null;
+  if (!m) return false;
+  try {
+    if (typeof m.setView === 'function') { m.setView([NAV_HOME_VIEW.lat, NAV_HOME_VIEW.lng], NAV_HOME_VIEW.zoom); return true; }
+    if (typeof m.flyTo === 'function') { m.flyTo([NAV_HOME_VIEW.lat, NAV_HOME_VIEW.lng], NAV_HOME_VIEW.zoom, { duration: 0.55 }); return true; }
+  } catch (e) {}
+  return false;
+}
+function hasUsableUserGps() {
+  return state.userLat != null && state.userLng != null && isFinite(Number(state.userLat)) && isFinite(Number(state.userLng));
+}
 function locateUser(opts) {
   const o = opts || {};
+  const zoom = Number(o.zoom) || 13;
+  const btn = document.getElementById('mapLocateBtn');
+  const seq = (Number(navState.locateSeq) || 0) + 1;
+  navState.locateSeq = seq;
+  /* 지도가 아직 없으면 먼저 보장 — 어떤 경우에도 지도를 움직일 준비를 한다 */
+  if (typeof navHasLeaflet === 'function' && navHasLeaflet()) { try { navEnsureMap(); } catch (e) {} }
+  const cached = hasUsableUserGps();
+  /* ① 이미 확보한 GPS 좌표가 있으면 기다리지 않고 즉시 그 위치로 (z13) */
+  if (cached && o.pan !== false) {
+    moveMapToUser(state.userLat, state.userLng, zoom);
+    if (typeof weatherOnLocate === 'function') { try { weatherOnLocate(state.userLat, state.userLng, o); } catch (e) {} }
+    setStatus('live', '내 위치로 이동했어요.');
+  }
+  const finishFail = function (msg) {
+    if (navState.locateSeq !== seq) return;
+    if (btn) btn.classList.remove('is-locating');
+    if (cached && o.pan !== false) {
+      /* 캐시 좌표로 이미 이동했으니 재확인만 실패한 경우 위치는 유지 */
+      setStatus('', '위치를 새로 확인하지 못해 저장된 내 위치를 보여드리고 있어요.');
+      return;
+    }
+    /* ② 좌표가 없고 GPS를 받지 못하면 침묵하지 않고 홈(전국) 뷰로 복귀 + 짧은 안내 */
+    navMapGoHome();
+    setStatus('', msg || '위치를 가져오지 못해 홈 화면으로 돌아왔어요.');
+    if (typeof showToast === 'function') { try { showToast('위치를 확인할 수 없어 지도 홈으로 돌아왔어요'); } catch (e) {} }
+  };
   if (!navigator.geolocation || typeof navigator.geolocation.getCurrentPosition !== 'function') {
-    setStatus('', '이 환경에서는 GPS를 쓸 수 없어요.');
+    finishFail('이 환경에서는 GPS를 쓸 수 없어 홈 화면으로 돌아왔어요.');
     return;
   }
-  const btn = document.getElementById('mapLocateBtn');
   if (btn) btn.classList.add('is-locating');
-  setStatus('live', '내 위치를 확인하고 있어요…');
+  if (!cached) setStatus('live', '내 위치를 확인하고 있어요…');
   try {
     navigator.geolocation.getCurrentPosition(function (pos) {
+      if (navState.locateSeq !== seq) return;
       const c = (pos && pos.coords) || {};
-      const lat = c.latitude, lng = c.longitude, acc = c.accuracy;
-      if (!isFinite(lat) || !isFinite(lng)) return;
+      const lat = Number(c.latitude), lng = Number(c.longitude), acc = c.accuracy;
+      if (!isFinite(lat) || !isFinite(lng)) { finishFail(); return; }
       state.userLat = lat; state.userLng = lng;
       navState.gpsAccuracy = Number(acc) || 0;
       updateUserGpsDot(lat, lng, acc);
       if (typeof onFuelGpsUpdate === 'function') onFuelGpsUpdate(lat, lng);
-      if (o.pan !== false) {
-        const m = (navHasLeaflet() ? navEnsureMap() : null);
-        if (m && typeof m.setView === 'function') { try { m.setView([lat, lng], o.zoom || 12); } catch (e) {} }
-      }
+      if (o.pan !== false) moveMapToUser(lat, lng, zoom);
       /* v8.7 ⌖ 이동 — 그 자리의 동네 날씨 카드(날씨 레이어 ON 일 때) */
       if (typeof weatherOnLocate === 'function') { try { weatherOnLocate(lat, lng, o); } catch (e) {} }
       updateCompanionRadar();
       renderLiveTicker();
-      setStatus('live', '내 위치 표시 중 · ' + Number(lat).toFixed(4) + ', ' + Number(lng).toFixed(4));
-    }, function (err) {
+      setStatus('live', '내 위치 표시 중 · ' + lat.toFixed(4) + ', ' + lng.toFixed(4));
       if (btn) btn.classList.remove('is-locating');
-      setStatus('', '위치를 가져오지 못했습니다 (' + ((err && err.message) || '권한 거부') + ').');
-    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 });
-  } catch (e) { if (btn) btn.classList.remove('is-locating'); }
+    }, function (err) {
+      finishFail('위치를 가져오지 못해 홈 화면으로 돌아왔어요 (' + ((err && err.message) || '권한 거부') + ').');
+    }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 15000 });
+  } catch (e) { finishFail(); }
 }
 function initGpsDotOnLoad() {
   try {
@@ -8764,6 +9016,9 @@ function setDrawerOpen(open) {
   if (document.body && document.body.dataset) document.body.dataset.drawer = open ? 'open' : '';
   if (btn) btn.setAttribute('aria-expanded', String(!!open));
   if (open) {
+    /* v10.1 드로어가 열리면 몰입 모드·하단 메뉴바 축소 상태를 정리 */
+    if (typeof setImmersive === 'function') setImmersive(false);
+    if (typeof setTabbarCompact === 'function') setTabbarCompact(false);
     const c = document.getElementById('menuClose');
     if (c && typeof c.focus === 'function') { try { c.focus(); } catch (e) {} }
   }
@@ -8772,6 +9027,10 @@ function setSheetOpen(open) {
   const sheet = document.getElementById('detailSheet');
   if (sheet) { sheet.classList.toggle('is-open', !!open); sheet.setAttribute('aria-hidden', String(!open)); }
   if (document.body && document.body.dataset) document.body.dataset.sheet = open ? 'open' : '';
+  if (open) {
+    if (typeof setImmersive === 'function') setImmersive(false);
+    if (typeof setTabbarCompact === 'function') setTabbarCompact(false);
+  }
 }
 
 /* ---------- v8.0 오디오 컴패니언 피벗: 레이더 상태 라인 · 첫 방문 2-모드 · -15s · 상용 내비 런처 ---------- */
@@ -8861,6 +9120,8 @@ function setModeIntroOpen(open) {
   el.setAttribute('aria-hidden', String(!open));
   if (document.body && document.body.dataset) document.body.dataset.modeIntro = open ? 'open' : '';
   if (open) {
+    if (typeof setImmersive === 'function') setImmersive(false);
+    if (typeof setTabbarCompact === 'function') setTabbarCompact(false);
     const first = document.getElementById('modeIntroFamily');
     if (first && typeof first.focus === 'function') { try { first.focus(); } catch (e) {} }
   }
@@ -10082,6 +10343,8 @@ function weatherFindItem(id) {
 /* 지도 탭(z9 이상) → 그 지점의 동네 날씨 카드 */
 function weatherOnMapClick(e) {
   if (!mapWeather.on || !e) return;
+  /* v10.1 빈 공간 탭으로 몰입 모드를 토글한 그 클릭은 동네 날씨 카드를 열지 않는다 */
+  if (typeof navState !== 'undefined' && navState && navState.lastImmersiveEvent && e === navState.lastImmersiveEvent) return;
   const map = weatherMap();
   const z = weatherZoom(map);
   if (z == null || z < WEATHER_DISTRICT_MIN_ZOOM) return;
@@ -11314,11 +11577,39 @@ function emToggleRow(key) {
     return;
   }
 }
+/* v10.1 지도 레이어 전체 선택 · 전체 해제 — 11개 토글 상태·localStorage·지도 핀/실시간 레이어를 한 번에 동기화 */
+const EM_POI_LAYER_IDS = ['festivals', 'places', 'museum', 'market', 'farm', 'civic', 'ice'];
+function emSetAllLayers(on) {
+  const next = !!on;
+  /* ① 축제·명소 핀 등 POI 레이어 7종 일괄 ON/OFF + localStorage 저장 + 지도 핀 다시 그리기 */
+  EM_POI_LAYER_IDS.forEach(function (id) {
+    if (Object.prototype.hasOwnProperty.call(mapPoi.layers, id)) mapPoi.layers[id] = next;
+  });
+  poiPersistLayers();
+  poiSyncUI();
+  poiRender();
+  /* ② 날씨 레이어(저장값 · 지도 알약 동기화) */
+  if (typeof setWeatherLayerOn === 'function') setWeatherLayerOn(next);
+  /* ③ 주유소·유가 — 켜면 기본 '전체'(all) 유종부터(세 유종은 서로 배타적) · 끄면 완전 OFF */
+  if (next) {
+    if (typeof fuelSetFilter === 'function') fuelSetFilter('all');
+    if (typeof setFuelLayerOn === 'function') setFuelLayerOn(true);
+  } else if (typeof setFuelLayerOn === 'function') {
+    setFuelLayerOn(false);
+  }
+  renderEveryonesMap();
+  return next;
+}
+function emAllLayersOn() {
+  return EM_POI_LAYER_IDS.every(function (id) { return !!mapPoi.layers[id]; }) && !!mapWeather.on && !!mapFuel.on && mapFuel.filter === 'all';
+}
 function setEveryonesMapOpen(open) {
   const sheet = document.getElementById('everyonesMapSheet');
   if (sheet) { sheet.classList.toggle('is-open', !!open); sheet.setAttribute('aria-hidden', String(!open)); }
   if (document.body && document.body.dataset) document.body.dataset.emap = open ? 'open' : '';
   if (open) {
+    if (typeof setImmersive === 'function') setImmersive(false);
+    if (typeof setTabbarCompact === 'function') setTabbarCompact(false);
     renderEveryonesMap();
     const c = document.getElementById('emClose');
     if (c && typeof c.focus === 'function') { try { c.focus(); } catch (e) {} }
@@ -11466,7 +11757,7 @@ if (sheetReplayEl) sheetReplayEl.addEventListener('click', replayFromStart);
 const sheetMuteEl = document.getElementById('sheetMuteBtn');
 if (sheetMuteEl) sheetMuteEl.addEventListener('click', toggleAudioMute);
 const mapLocateEl = document.getElementById('mapLocateBtn');
-if (mapLocateEl) mapLocateEl.addEventListener('click', () => locateUser({ pan: true, zoom: 12 }));
+if (mapLocateEl) mapLocateEl.addEventListener('click', () => { try { locateUser({ pan: true, zoom: 13 }); } catch (e) {} });
 /* v8.5 지도 날씨 레이어 — 토글 버튼(#mapWeatherBtn · 드로어 #navWeatherToggle) · 마커 탭 카드 · 닫기 */
 const mapWeatherBtnEl = document.getElementById('mapWeatherBtn');
 if (mapWeatherBtnEl) mapWeatherBtnEl.addEventListener('click', () => setWeatherLayerOn(!mapWeather.on));
@@ -11496,6 +11787,11 @@ const chipEveryonesEl = document.getElementById('chipEveryonesMap');
 if (chipEveryonesEl) chipEveryonesEl.addEventListener('click', function () { setEveryonesMapOpen(true); });
 const emCloseEl = document.getElementById('emClose');
 if (emCloseEl) emCloseEl.addEventListener('click', function () { setEveryonesMapOpen(false); });
+/* v10.1 지도 레이어 전체 선택 · 전체 해제 */
+const emSelectAllEl = document.getElementById('emSelectAll');
+if (emSelectAllEl) emSelectAllEl.addEventListener('click', function () { emSetAllLayers(true); });
+const emClearAllEl = document.getElementById('emClearAll');
+if (emClearAllEl) emClearAllEl.addEventListener('click', function () { emSetAllLayers(false); });
 const emapScrimEl = document.getElementById('emapScrim');
 if (emapScrimEl) emapScrimEl.addEventListener('click', function () { setEveryonesMapOpen(false); });
 const drawerEveryonesEl = document.getElementById('drawerEveryonesMap');
@@ -11544,6 +11840,7 @@ document.addEventListener('keydown', e => {
   if (ds.emap === 'open') setEveryonesMapOpen(false);
   else if (ds.drawer === 'open') setDrawerOpen(false);
   else if (ds.sheet === 'open') setSheetOpen(false);
+  else if (typeof isImmersive === 'function' && isImmersive()) setImmersive(false);   /* v10.1 Esc → 몰입 모드 원복 */
   else if (mapWeather.cardId) weatherCloseCard();
   else if (mapFuel.cardId) fuelCloseCard();
 });
@@ -11879,6 +12176,159 @@ function rocInitV10Layout() {
 rocInitV10Layout();
 rocInitSheetGrabDrag();
 rocInitTabGrabs();
+
+/* ==========================================================================
+   v10.1 (12.25.) — 지도 빈 공간 터치 몰입(전체화면) 토글 · 하단 메뉴바 모션 디테일
+   --------------------------------------------------------------------------
+   · nav 탭에서 지도 빈 공간을 한 번 탭 → body.is-immersive (지도 위 UI·핀 모두 페이드 아웃)
+   · 다시 빈 공간 탭(또는 Esc) → 즉시 원복 · 드래그/핀치·마커·시트 열림 중에는 발동하지 않음
+   · 하단 메뉴바: 탐색·축제·라이더·여권 스크롤↓ → tabbar-compact(슬림 축소) · ↑/최상단/최하단 근처 → 복귀
+   · 탭 전환: 눌림 scale(.92) · 활성 아이콘 팝(tabPop) · 슬라이딩 캐슐 인디케이터(#tabIndicator)
+   ========================================================================== */
+function isImmersive() {
+  return !!(document.body && document.body.classList && document.body.classList.contains('is-immersive'));
+}
+function setImmersive(on) {
+  if (!document.body || !document.body.classList) return false;
+  const next = !!on;
+  const cur = document.body.classList.contains('is-immersive');
+  if (cur !== next) document.body.classList.toggle('is-immersive', next);
+  if (document.body.dataset) document.body.dataset.immersive = next ? '1' : '';
+  if (next && typeof setTabbarCompact === 'function') setTabbarCompact(false);
+  if (next) {
+    /* 들어가는 순간 지도 위에 떠 있던 날씨·유가 카드는 닫는다(나중에 열린 카드도 다음 틱에 정리) */
+    setTimeout(function () {
+      try {
+        if (!isImmersive()) return;
+        if (typeof mapWeather !== 'undefined' && mapWeather && mapWeather.cardId && typeof weatherCloseCard === 'function') weatherCloseCard();
+        if (typeof mapFuel !== 'undefined' && mapFuel && mapFuel.cardId && typeof fuelCloseCard === 'function') fuelCloseCard();
+      } catch (e) {}
+    }, 0);
+  }
+  return next;
+}
+function toggleImmersive() { return setImmersive(!isImmersive()); }
+/* 시트·드로어·인트로·검색 자동완성이 열려 있거나 nav 탭이 아니면 토글하지 않는다 */
+function immersiveOverlayOpen() {
+  const ds = (document.body && document.body.dataset) || {};
+  if (ds.tab && ds.tab !== 'nav') return true;
+  if (ds.drawer === 'open' || ds.sheet === 'open' || ds.emap === 'open' || ds.modeIntro === 'open') return true;
+  const intro = document.getElementById('modeIntroSheet');
+  if (intro && intro.hidden === false) return true;
+  const s1 = document.getElementById('navDestSuggest');
+  const s2 = document.getElementById('navOriginSuggest');
+  if ((s1 && s1.hidden === false) || (s2 && s2.hidden === false)) return true;
+  return false;
+}
+/* 지도 빈 공간(컨테이너·타일·빈 SVG)만 허용 — 핀·알약·컨트롤·버튼·링크·경로선은 제외 */
+function isNavMapEmptyTarget(target) {
+  const mapEl = document.getElementById('navMap');
+  if (!target) return true;
+  if (mapEl && target === mapEl) return true;
+  let t = target, guard = 0;
+  while (t && guard++ < 14) {
+    const tag = String(t.tagName || '').toUpperCase();
+    const rawCls = (typeof t.className === 'string') ? t.className : (t.getAttribute ? (t.getAttribute('class') || '') : '');
+    const cls = ' ' + String(rawCls || '') + ' ';
+    if (t.getAttribute) {
+      if (t.getAttribute('data-wx') || t.getAttribute('data-fuel-id') || t.getAttribute('data-poi-id') || t.getAttribute('data-wx-card')) return false;
+      if (t.getAttribute('role') === 'button') return false;
+      if (cls.indexOf(' leaflet-control ') !== -1) return false;
+      if (cls.indexOf(' leaflet-marker-icon ') !== -1 || cls.indexOf(' leaflet-marker-shadow ') !== -1) return false;
+      if (cls.indexOf(' leaflet-popup ') !== -1 || cls.indexOf(' leaflet-tooltip ') !== -1) return false;
+      if (cls.indexOf(' poi-pin ') !== -1 || cls.indexOf(' wx-pill ') !== -1 || cls.indexOf(' fuel-pin ') !== -1 || cls.indexOf(' nav-map-pin ') !== -1) return false;
+      if (cls.indexOf(' leaflet-interactive ') !== -1 && tag === 'PATH') return false;
+    }
+    if (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || tag === 'LABEL') return false;
+    if (mapEl && t === mapEl) return true;
+    t = t.parentNode;
+  }
+  return false;
+}
+function onNavMapEmptyClick(e) {
+  try {
+    if (!e) return;
+    if (immersiveOverlayOpen()) return;
+    const oe = e.originalEvent || null;
+    const target = (oe && oe.target) || null;
+    if (!isNavMapEmptyTarget(target)) return;
+    /* 이 탭으로 몰입 모드를 토글했음을 표시 — 같은 이벤트를 받는 weatherOnMapClick 이 날씨 카드를 열지 않게 */
+    if (typeof navState !== 'undefined' && navState) navState.lastImmersiveEvent = e;
+    toggleImmersive();
+  } catch (err) {}
+}
+function rocInitImmersive() {
+  try { if (typeof navHasLeaflet === 'function' && navHasLeaflet()) navEnsureMap(); } catch (e) {}
+  if (document.body && document.body.classList) document.body.classList.remove('is-immersive');
+}
+
+/* 하단 메뉴바 스크롤 반응 — 아래로 스크롤 → slim(compact) · 위로/최상단/최하단 근처 → 복귀 */
+var tabbarScrollSource = null;
+var tabbarLastScrollTop = 0;
+function isTabbarCompact() {
+  return !!(document.body && document.body.classList && document.body.classList.contains('tabbar-compact'));
+}
+function setTabbarCompact(on) {
+  if (!document.body || !document.body.classList) return false;
+  const next = !!on;
+  if (document.body.classList.contains('tabbar-compact') !== next) document.body.classList.toggle('tabbar-compact', next);
+  if (document.body.dataset) document.body.dataset.tabbar = next ? 'compact' : '';
+  return next;
+}
+function rocResetTabbarCompact() {
+  tabbarScrollSource = null;
+  tabbarLastScrollTop = 0;
+  return setTabbarCompact(false);
+}
+function tabbarCompactAllowed() {
+  const ds = (document.body && document.body.dataset) || {};
+  if (!ds.tab || ds.tab === 'nav') return false;
+  if (ds.sheet === 'open' || ds.emap === 'open' || ds.drawer === 'open' || ds.modeIntro === 'open') return false;
+  if (document.body.classList && document.body.classList.contains('is-immersive')) return false;
+  return true;
+}
+function onTabViewScroll(ev) {
+  try {
+    const el = ev && ev.target;
+    if (!el) return;
+    if (!tabbarCompactAllowed()) { setTabbarCompact(false); return; }
+    if (el !== tabbarScrollSource) { tabbarScrollSource = el; tabbarLastScrollTop = Number(el.scrollTop) || 0; }
+    const top = Number(el.scrollTop) || 0;
+    const delta = top - tabbarLastScrollTop;
+    tabbarLastScrollTop = top;
+    const sh = Number(el.scrollHeight) || 0;
+    const ch = Number(el.clientHeight) || 0;
+    const maxScroll = Math.max(0, sh - ch);
+    const nearBottom = maxScroll > 40 && (maxScroll - top) <= 24;
+    if (top < 40 || nearBottom) { setTabbarCompact(false); return; }
+    if (delta > 10 && top > 60) setTabbarCompact(true);
+    else if (delta < -8) setTabbarCompact(false);
+  } catch (err) {}
+}
+function rocSyncTabIndicator(tab) {
+  const ind = document.getElementById('tabIndicator');
+  if (!ind) return;
+  const btns = document.querySelectorAll('.tab-btn');
+  let idx = 0;
+  for (let i = 0; i < btns.length; i++) {
+    if (btns[i].dataset && btns[i].dataset.tab === tab) { idx = i; break; }
+  }
+  if (ind.style && typeof ind.style.setProperty === 'function') ind.style.setProperty('--tab-idx', String(idx));
+  else if (ind.style) ind.style['--tab-idx'] = String(idx);
+  ind.setAttribute('data-tab', tab);
+  ind.setAttribute('data-index', String(idx));
+}
+function rocInitTabbarMotion() {
+  if (typeof rocTabViewIds === 'function') {
+    rocTabViewIds().forEach(function (id) {
+      const v = document.getElementById(id);
+      if (v && typeof v.addEventListener === 'function') v.addEventListener('scroll', onTabViewScroll, { passive: true });
+    });
+  }
+  rocSyncTabIndicator((document.body && document.body.dataset && document.body.dataset.tab) || 'nav');
+}
+rocInitImmersive();
+rocInitTabbarMotion();
 
 /* v7.0 테마 초기화(기본 시스템 자동) · 드로어/시트 닫힘 상태 */
 initTheme();

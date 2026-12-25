@@ -68,8 +68,12 @@
      터치 드래그 시트·탭 핸들(.sheet-grab/.em-grab · .tab-grab) · 자동 해설 시작 버튼 #navDestField 배치 ·
      경로 안내 패널 ☰ 설정 드로어 이동 · 명소 카피 간결화 · 설정 v10 · 12.25. · public-api-hub.js 10.0(실시간 7 · 번들 1 · 키 대기 3 유지)
      (정적 쉘 파일 목록은 v24와 동일, 캐시 이름만 상위)
+   - v27: v10.1 (12.25.) — 지도 빈 공간 한 번 탭 → 몰입(전체화면) 모드(body.is-immersive · 지도 위 UI·핀 페이드 아웃 · 다시 탭/Esc 원복 · 드래그·마커·시트 열림 중 무시) ·
+     ⌖ 나침반 버튼 홈 복귀 수정(캐시 GPS 즉시 z13 flyTo/setView · GPS 없으면 요청 후 실패 시 전국 홈 뷰 z7 복귀 + 짧은 안내 · navEnsureMap 보장) ·
+     하단 메뉴바 모션(스크롤 반응 body.tabbar-compact 슬림 축소·복귀 · 탭 눌림 scale(.92)·활성 아이콘 팝·슬라이딩 캡슐 인디케이터 #tabIndicator · 시트 열림 시 뒤로 물러남 · prefers-reduced-motion 존중) ·
+     설정 v10.1 · 12.25. · public-api-hub.js 10.1(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 쉘 파일 목록은 v26과 동일, 캐시 이름만 상향)
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v26';
+const CACHE = 'rocent-pwa-v27';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',
