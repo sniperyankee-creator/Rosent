@@ -2006,6 +2006,7 @@ body[data-sheet="open"] #viewNav { z-index: 1100; }
 .poi-pin-place .poi-glyph, .poi-pin-museum .poi-glyph, .poi-pin-market .poi-glyph, .poi-pin-farm .poi-glyph { color: var(--accent); }
 .poi-pin-civic { color: var(--ink-muted); }
 .poi-pin-ice { color: var(--accent); border-color: var(--ice-line); background: var(--ice-tint); }
+.poi-pin.is-shifted-x::after { display: none; }
 .poi-pin.is-heard { opacity: 0.55; }
 .poi-pin.is-active { box-shadow: 0 0 0 2px var(--accent-soft), 0 1px 2px rgba(74, 50, 24, 0.10), 0 6px 16px -8px rgba(74, 50, 24, 0.32); }
 
@@ -10512,7 +10513,10 @@ const POI_FEST_CAP = 12;
 const POI_LIFT_PX = 26;
 const POI_SIDE_PX = 58;
 /* 겹칠 때 시도하는 자리(px) — 위로 쌓기 우선, 다음은 옆으로 비켜 놓기 */
-const POI_PLACE_OFFSETS = [[0, 0], [0, -26], [0, -52], [-58, 0], [58, 0], [-58, -26], [58, -26], [0, -78], [-58, -52], [58, -52]];
+const POI_STACK_Y = 30;
+const POI_STACK_MAX = 3;
+/* 좁은 화면(휴대폰) 보호 — 예약 영역(상단 칩·검색 · 우측 버튼 · 하단 독)을 뺀 실제 쓸 수 있는 지도 넓이 1곳당 기준(px²). 넓은 화면은 상한 24~30 그대로 */
+const POI_AREA_PER_PIN = 15000;
 const POI_RELAYOUT_MS = 200;
 const POI_LAYER_ORDER = ['festivals', 'places', 'museum', 'market', 'farm', 'ice', 'civic'];
 const POI_BOX_W = { festivals: 104, places: 72, museum: 72, market: 72, farm: 72, civic: 64, ice: 72 };
@@ -10604,8 +10608,22 @@ function poiBoxesOverlap(a, b) {
   return a[0] < b[2] + 2 && a[2] > b[0] - 2 && a[1] < b[3] + 2 && a[3] > b[1] - 2;
 }
 /* 뷰포트 안에서 상한 내로 선별 — tier → 중심 가까운 순 → id 순, 화면 박스가 겹치면 위로 살짝 올려 보고(최대 2번) 그래도 겹치면 건너뜀 */
+function poiPlaceOffsets(layer) {
+  const sx = Math.round((POI_BOX_W[layer] || 72) + 8);
+  const sy = POI_STACK_Y;
+  const list = [[0, 0]];
+  for (let n = 1; n <= POI_STACK_MAX; n++) list.push([0, -sy * n]);
+  for (let dx = 1; dx <= 2; dx++) {
+    for (let n = 0; n <= POI_STACK_MAX; n++) {
+      list.push([-sx * dx, -sy * n]); list.push([sx * dx, -sy * n]);
+    }
+  }
+  return list;
+}
 function poiSelectLayer(layer, map, vp, occupied) {
-  const cap = layer === 'festivals' ? POI_FEST_CAP : poiCapForZoom(vp ? vp.zoom : 8);
+  let cap = layer === 'festivals' ? POI_FEST_CAP : poiCapForZoom(vp ? vp.zoom : 8);
+  if (vp && vp.usable > 0) cap = Math.min(cap, Math.max(3, Math.round(vp.usable / POI_AREA_PER_PIN)));
+  const offsets = poiPlaceOffsets(layer);
   const pool = poiLayerPool(layer);
   const cand = [];
   for (let i = 0; i < pool.length; i++) {
@@ -10626,8 +10644,8 @@ function poiSelectLayer(layer, map, vp, occupied) {
     const pt = poiScreenPoint(map, c.lm.lat, c.lm.lng);
     if (!pt) { chosen.push({ lm: c.lm, dx: 0, dy: 0 }); continue; }
     let placed = false;
-    for (let oi = 0; oi < POI_PLACE_OFFSETS.length; oi++) {
-      const off = POI_PLACE_OFFSETS[oi];
+    for (let oi = 0; oi < offsets.length; oi++) {
+      const off = offsets[oi];
       const box = poiBoxAt(pt.x, pt.y, off, layer);
       let clash = false;
       for (let k = 0; k < occupied.length; k++) { if (poiBoxesOverlap(box, occupied[k])) { clash = true; break; } }
@@ -10650,9 +10668,9 @@ function poiPinHtml(lm, layer, off, active) {
   const g = poiGlyphFor(layer, lm);
   const name = String(lm.name || '').replace(/\s+/g, ' ').trim();
   const heard = (typeof isHeard === 'function' && isHeard(lm.id)) ? ' is-heard' : '';
-  const cls = 'poi-pin poi-pin-' + layer + heard + (active ? ' is-active' : '');
   const dx = off ? (Number(off.dx) || 0) : 0;
   const dy = off ? (Number(off.dy) || 0) : 0;
+  const cls = 'poi-pin poi-pin-' + layer + heard + (dx ? ' is-shifted-x' : '') + (active ? ' is-active' : '');
   const style = (dx || dy) ? ' style="--poi-dx:' + dx + 'px;--poi-dy:' + dy + 'px"' : '';
   const kindLabel = layer === 'festivals' ? '축제' : (layer === 'civic' ? '행정구역' : (layer === 'ice' ? '블랙아이스' : '명소'));
   const label = kindLabel + ' · ' + name + ' — 해설 열기';
@@ -10673,13 +10691,66 @@ function poiClearMarkers(map) {
   });
   mapPoi.markers = {};
 }
+/* 지도 위 이미 쓰이는 자리(날씨 알약 · 유가 핀 · 상단 칩/검색 필 · 우측 버튼 · 하단 독 · 안내 접기)를 예약 박스로 돌려준다 — 축제·명소 핀이 그 위에 겹치지 않게 */
+function poiReservedBoxes(map) {
+  const out = [];
+  const addMarker = function (mk, hw, up, down) {
+    if (!mk) return;
+    let ll = mk._latlng || (typeof mk.getLatLng === 'function' ? mk.getLatLng() : null);
+    if (!ll) return;
+    const p = poiScreenPoint(map, ll.lat != null ? ll.lat : ll[0], ll.lng != null ? ll.lng : ll[1]);
+    if (p) out.push([p.x - hw, p.y - up, p.x + hw, p.y + down]);
+  };
+  try {
+    if (typeof mapWeather !== 'undefined' && mapWeather && mapWeather.markers) {
+      Object.keys(mapWeather.markers).forEach(function (id) { addMarker(mapWeather.markers[id], 36, 28, 2); });
+    }
+    if (typeof mapFuel !== 'undefined' && mapFuel && mapFuel.on && mapFuel.markers) {
+      Object.keys(mapFuel.markers).forEach(function (id) { addMarker(mapFuel.markers[id], 36, 46, 2); });
+    }
+  } catch (e) {}
+  try {
+    const boxEl = (typeof map.getContainer === 'function') ? map.getContainer() : null;
+    const cr = (boxEl && typeof boxEl.getBoundingClientRect === 'function') ? boxEl.getBoundingClientRect() : null;
+    if (cr && cr.width > 0 && cr.height > 0) {
+      const els = document.querySelectorAll('.topbar, #navSearchFloat, #mapLayerChips, #mapLocateBtn, #mapWeatherBtn, #mapFuelBtn, #miniPlayer, #liveTicker, #dockPill, #bottomTabs, #companionRadar, .nav-info-fold');
+      Array.prototype.forEach.call(els, function (el) {
+        if (!el || typeof el.getBoundingClientRect !== 'function') return;
+        const r = el.getBoundingClientRect();
+        if (!r || r.width <= 0 || r.height <= 0) return;
+        if (r.bottom < cr.top || r.top > cr.bottom || r.right < cr.left || r.left > cr.right) return;
+        out.push([r.left - cr.left - 4, r.top - cr.top - 4, r.right - cr.left + 4, r.bottom - cr.top + 4]);
+      });
+    }
+  } catch (e) {}
+  return out;
+}
+function poiUsableArea(target, reserved) {
+  try {
+    if (typeof target.getSize !== 'function') return 0;
+    const sz = target.getSize();
+    const w = sz && Number(sz.x), h = sz && Number(sz.y);
+    if (!isFinite(w) || !isFinite(h) || w <= 0 || h <= 0) return 0;
+    const total = w * h;
+    let blocked = 0;
+    for (let i = 0; i < reserved.length; i++) {
+      const b = reserved[i];
+      const bw = Math.max(0, Math.min(b[2], w) - Math.max(b[0], 0));
+      const bh = Math.max(0, Math.min(b[3], h) - Math.max(b[1], 0));
+      blocked += bw * bh;
+    }
+    return Math.max(0, total - Math.min(blocked, total));
+  } catch (e) { return 0; }
+}
 function poiRenderMarkers(map) {
   if (!window.L || typeof window.L.marker !== 'function' || typeof window.L.divIcon !== 'function') return;
   const target = map || poiMap();
   if (!target) return;
   poiBindMap(target);
   const vp = poiViewport(target);
-  const occupied = [];
+  const reserved = poiReservedBoxes(target);
+  if (vp) vp.usable = poiUsableArea(target, reserved);
+  const occupied = reserved.slice();
   const pane = poiEnsurePane(target);
   Object.keys(mapPoi.counts).forEach(function (k) { mapPoi.counts[k] = 0; });
   mapPoi.selection = {};
