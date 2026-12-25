@@ -30,7 +30,7 @@
 (function (global) {
   'use strict';
 
-  var HUB_VERSION = '10.1';
+  var HUB_VERSION = '10.2';
   var HUB_UPDATED = '2026-12-25';
 
   /* 어댑터 공통 스키마 — 모든 항목이 같은 필드 집합을 갖습니다 */

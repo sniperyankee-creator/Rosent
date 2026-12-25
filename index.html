@@ -2398,7 +2398,162 @@ body.is-immersive .leaflet-bottom.leaflet-right { bottom: calc(4px + var(--safe-
 }
 </style>
 
+<!-- v10.2 (12.25.) 스타일 블록 — 과일·콘텐츠 상식 아이콘 색 · 유휴 자동 디밍(is-idle-dim) · 하단 메뉴바 지도 가림 최소화 · 홈 화면에 추가 -->
+<style id="v10-2-ux">
+/* ① v10.2 과일·콘텐츠 범주 색 (이모지는 자체 색, SVG는 currentColor) */
+.roc-cat.roc-apple .poi-glyph, .nav-map-pin.roc-apple > span { color: #d32f2f !important; }
+.roc-cat.roc-pear .poi-glyph, .nav-map-pin.roc-pear > span { color: #9e9d24 !important; }
+.roc-cat.roc-grape .poi-glyph, .nav-map-pin.roc-grape > span { color: #7b1fa2 !important; }
+.roc-cat.roc-berry .poi-glyph, .nav-map-pin.roc-berry > span { color: #e91e63 !important; }
+.roc-cat.roc-citrus .poi-glyph, .nav-map-pin.roc-citrus > span { color: #f57c00 !important; }
+.roc-cat.roc-peach .poi-glyph, .nav-map-pin.roc-peach > span { color: #ef6c00 !important; }
+.roc-cat.roc-watermelon .poi-glyph, .nav-map-pin.roc-watermelon > span { color: #2e7d32 !important; }
+.roc-cat.roc-melon .poi-glyph, .nav-map-pin.roc-melon > span { color: #f9a825 !important; }
+.roc-cat.roc-persimmon .poi-glyph, .nav-map-pin.roc-persimmon > span { color: #e65100 !important; }
+.roc-cat.roc-nut .poi-glyph, .nav-map-pin.roc-nut > span { color: #6d4c41 !important; }
+.roc-cat.roc-cherry .poi-glyph, .nav-map-pin.roc-cherry > span { color: #c62828 !important; }
+.roc-cat.roc-sweetpotato .poi-glyph, .nav-map-pin.roc-sweetpotato > span { color: #8e24aa !important; }
+.roc-cat.roc-corn .poi-glyph, .nav-map-pin.roc-corn > span { color: #f9a825 !important; }
+.roc-cat.roc-tomato .poi-glyph, .nav-map-pin.roc-tomato > span { color: #d84315 !important; }
+.roc-cat.roc-mushroom .poi-glyph, .nav-map-pin.roc-mushroom > span { color: #8d6e63 !important; }
+.roc-cat.roc-honey .poi-glyph, .nav-map-pin.roc-honey > span { color: #f9a825 !important; }
+.roc-cat.roc-dairy .poi-glyph, .nav-map-pin.roc-dairy > span { color: #f9a825 !important; }
+.roc-cat.roc-church .poi-glyph, .nav-map-pin.roc-church > span { color: #5c6bc0 !important; }
+.roc-cat.roc-bakery .poi-glyph, .nav-map-pin.roc-bakery > span { color: #b5651d !important; }
+.roc-cat.roc-noodle .poi-glyph, .nav-map-pin.roc-noodle > span { color: #ad1457 !important; }
+.roc-cat.roc-meat .poi-glyph, .nav-map-pin.roc-meat > span { color: #b71c1c !important; }
+.roc-cat.roc-chicken .poi-glyph, .nav-map-pin.roc-chicken > span { color: #e65100 !important; }
+.roc-cat.roc-fish .poi-glyph, .nav-map-pin.roc-fish > span { color: #0277bd !important; }
+.roc-cat.roc-spa .poi-glyph, .nav-map-pin.roc-spa > span { color: #d84315 !important; }
+.roc-cat.roc-bridge .poi-glyph, .nav-map-pin.roc-bridge > span { color: #455a64 !important; }
+.roc-cat.roc-cave .poi-glyph, .nav-map-pin.roc-cave > span { color: #5d4037 !important; }
+.roc-cat.roc-rock .poi-glyph, .nav-map-pin.roc-rock > span { color: #607d8b !important; }
+.roc-cat.roc-moto .poi-glyph, .nav-map-pin.roc-moto > span { color: #2e7d32 !important; }
+.roc-cat.roc-station .poi-glyph, .nav-map-pin.roc-station > span { color: #455a64 !important; }
+.roc-cat.roc-sparkle .poi-glyph, .nav-map-pin.roc-sparkle > span { color: #f9a825 !important; }
+.roc-cat.roc-sunrise .poi-glyph, .nav-map-pin.roc-sunrise > span { color: #ef6c00 !important; }
+.roc-cat.roc-flower .poi-glyph, .nav-map-pin.roc-flower > span { color: #d81b60 !important; }
+.roc-cat.roc-dessert .poi-glyph, .nav-map-pin.roc-dessert > span { color: #ec407a !important; }
+
+/* ② 유휴 시 은은한 화면 디밍 — 15초 입력 없으면 opacity .24(완전 꺼짐 아님) · 입력 즉시 .18초 만에 복귀 */
+.idle-dim-overlay {
+  position: fixed; inset: 0; background: #000; opacity: 0;
+  pointer-events: none; z-index: 9000;
+  transition: opacity .18s ease;
+}
+body.is-idle-dim .idle-dim-overlay { opacity: .24; transition: opacity .6s ease; }
+
+/* ③ nav 탭 유휴 시 하단 메뉴바·미니 플레이어·독·뉴스 바를 아래로 슬라이드 다운해 지도 가림 최소화 */
+body[data-tab="nav"].is-idle-dim .bottom-tabs,
+body[data-tab="nav"].is-idle-dim .mini-player {
+  transform: translate(-50%, 110%) !important; opacity: 0 !important; pointer-events: none !important;
+}
+body[data-tab="nav"].is-idle-dim .live-ticker { transform: translateY(110%) !important; opacity: 0 !important; pointer-events: none !important; }
+body[data-tab="nav"].is-idle-dim .dock-pill { transform: translateY(110%) !important; opacity: 0 !important; pointer-events: none !important; }
+body[data-tab="nav"].is-idle-dim[data-dock="collapsed"] .dock-pill { transform: translate(-50%, 110%) !important; opacity: 0 !important; pointer-events: none !important; }
+body[data-tab="nav"].is-idle-dim .install-nav-pill { opacity: 0 !important; pointer-events: none !important; }
+body.is-immersive .install-nav-pill { opacity: 0 !important; pointer-events: none !important; transform: translateY(-6px); }
+
+/* ④ 평상시 nav 탭 하단 바 컴팩트 — 패딩·간격을 줄여 지도 노출 면적 확대 */
+body[data-tab="nav"] .bottom-tabs { bottom: calc(var(--ticker-h) + 4px + var(--safe-bottom)); padding: 4px; }
+body[data-tab="nav"] .bottom-tabs .tab-btn { min-height: 44px; padding: 3px 0 2px; gap: 1px; }
+body[data-tab="nav"] .bottom-tabs .tab-btn .tab-ico,
+body[data-tab="nav"] .bottom-tabs .tab-btn .tab-ico svg { width: 20px; height: 20px; }
+body[data-tab="nav"] .bottom-tabs .tab-btn .tab-label { font-size: 10px; }
+body[data-tab="nav"] .mini-player { bottom: calc(var(--ticker-h) + 58px + var(--safe-bottom)); padding: 8px 12px 7px; }
+
+/* ⑤ ☰ 설정 드로어 맨 위 홈 화면에 추가 강조 카드 (네이비 32px 미니 아이콘) */
+.install-promo-group[hidden] { display: none; }
+.install-promo-card {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 13px;
+  border: 0; border-radius: 16px; cursor: pointer; text-align: left; font: inherit; color: #fff;
+  background: linear-gradient(135deg, #1E3A5F 0%, #16304e 100%);
+  box-shadow: 0 12px 24px -16px rgba(30, 58, 95, .85), inset 0 1px 0 rgba(255, 255, 255, .16);
+  transition: transform .16s ease, filter .16s ease;
+}
+.install-promo-card:active { transform: scale(.985); filter: brightness(1.06); }
+.install-promo-ico { width: 32px; height: 32px; flex: 0 0 auto; border-radius: 9px; box-shadow: 0 2px 6px rgba(0, 0, 0, .28); }
+.install-promo-text { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.install-promo-text strong { font-size: 13.5px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; }
+.install-promo-text small { font-size: 11px; font-weight: 500; opacity: .82; line-height: 1.3; }
+.install-promo-cta { flex: 0 0 auto; padding: 6px 12px; border-radius: 999px; background: #fff; color: #1E3A5F; font-size: 11.5px; font-weight: 800; letter-spacing: -.01em; }
+
+/* ⑥ nav 탭 한 줄 알약 — 아직 설치 전일 때만(닫기 가능 · immersive/idle 이면 숨김) */
+.install-nav-pill {
+  position: fixed; z-index: 1045;
+  top: calc(var(--safe-top) + 152px); left: calc(var(--edge-tight) + var(--safe-left));
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 3px 4px 3px 11px; border-radius: 999px;
+  background: linear-gradient(135deg, #1E3A5F 0%, #274c77 100%); color: #fff;
+  box-shadow: 0 10px 20px -12px rgba(30, 58, 95, .85), inset 0 1px 0 rgba(255, 255, 255, .18);
+  transition: opacity .22s ease, transform .22s ease;
+}
+.install-nav-pill[hidden] { display: none; }
+body:not([data-tab="nav"]) .install-nav-pill { display: none; }
+.install-nav-pill-main {
+  border: 0; background: transparent; color: inherit; font: inherit;
+  font-size: 11.5px; font-weight: 700; letter-spacing: -.02em;
+  display: inline-flex; align-items: center; gap: 4px; padding: 5px 2px; cursor: pointer; white-space: nowrap;
+}
+.install-nav-pill-close {
+  width: 24px; height: 24px; padding: 0; border: 0; border-radius: 999px;
+  background: rgba(255, 255, 255, .18); color: #fff; font-size: 11px; line-height: 1; cursor: pointer;
+}
+
+/* ⑦ 홈 화면에 추가 방법 안내 미니 시트 (아이폰 Safari · 안드로이드 Chrome 폴백) */
+.install-guide { position: fixed; inset: 0; z-index: 1650; display: grid; place-items: end center; }
+.install-guide[hidden] { display: none; }
+.install-guide-scrim { position: absolute; inset: 0; background: var(--scrim); }
+.install-guide-panel {
+  position: relative; width: min(460px, calc(100% - 24px)); margin-bottom: calc(16px + var(--safe-bottom));
+  padding: 18px 18px 16px; border-radius: 24px; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); box-shadow: var(--shadow-float); display: grid; gap: 12px;
+}
+.install-guide-head { display: flex; align-items: center; gap: 11px; }
+.install-guide-head img { width: 32px; height: 32px; border-radius: 9px; flex: 0 0 auto; }
+.install-guide-head h2 { margin: 0; font-size: 15.5px; font-weight: 800; letter-spacing: -.02em; }
+.install-guide-head p { margin: 2px 0 0; font-size: 11.5px; color: var(--ink-muted); }
+.install-guide-close { margin-left: auto; flex: 0 0 auto; width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-muted); font: inherit; font-size: 13px; }
+.install-guide-step { display: grid; gap: 3px; padding: 11px 13px; border-radius: 14px; background: var(--surface-2); }
+.install-guide-os { font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: -.01em; }
+.install-guide-step strong { font-size: 13px; font-weight: 700; letter-spacing: -.02em; }
+.install-guide-ok { min-height: 44px; border: 0; border-radius: 14px; background: #1E3A5F; color: #fff; font: inherit; font-size: 13.5px; font-weight: 800; }
+
+@media (prefers-reduced-motion: reduce) {
+  .idle-dim-overlay, .install-promo-card, .install-nav-pill { transition: none !important; }
+  body[data-tab="nav"].is-idle-dim .bottom-tabs, body[data-tab="nav"].is-idle-dim .mini-player,
+  body[data-tab="nav"].is-idle-dim .live-ticker, body[data-tab="nav"].is-idle-dim .dock-pill { transform: none !important; }
+}
+</style>
+
 <body data-mode="family" data-tab="nav">
+
+<!-- v10.2 유휴 자동 디밍 오버레이(터치 통과 · 15초 유휴 시 opacity .24) -->
+<div class="idle-dim-overlay" id="idleDimOverlay" aria-hidden="true"></div>
+
+<!-- v10.2 홈 화면에 추가 방법 안내 미니 시트 (아이폰 Safari · 안드로이드 Chrome 폴백) -->
+<div class="install-guide" id="installGuideSheet" role="dialog" aria-modal="true" aria-labelledby="installGuideTitle" aria-hidden="true" hidden>
+  <div class="install-guide-scrim" id="installGuideScrim"></div>
+  <div class="install-guide-panel">
+    <div class="install-guide-head">
+      <img src="icons/icon-192.png" width="32" height="32" alt="">
+      <div>
+        <h2 id="installGuideTitle">홈 화면에 추가하는 방법</h2>
+        <p id="installGuideLead">한 번 추가하면 앱처럼 전체 화면으로 열려요.</p>
+      </div>
+      <button type="button" class="install-guide-close" id="installGuideClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="install-guide-step">
+      <span class="install-guide-os">아이폰 · Safari</span>
+      <strong>공유(□↑) → 홈 화면에 추가</strong>
+    </div>
+    <div class="install-guide-step">
+      <span class="install-guide-os">안드로이드 · Chrome</span>
+      <strong>우측 상단 ⋮ → 앱 설치 / 홈 화면에 추가</strong>
+    </div>
+    <button type="button" class="install-guide-ok" id="installGuideOk">확인</button>
+  </div>
+</div>
 
 <!-- v8.0 첫 방문 2-모드 선택 화면 (1회 선택 · localStorage rocent_mode_picked 자동 기억) -->
 <div class="mode-intro" id="modeIntroSheet" role="dialog" aria-modal="true" aria-labelledby="modeIntroTitle" aria-hidden="true" hidden>
@@ -2543,6 +2698,12 @@ body.is-immersive .leaflet-bottom.leaflet-right { bottom: calc(4px + var(--safe-
               <button type="button" class="chip nav-dest-chip" data-dest="해운대 빛축제">해운대 빛축제</button>
             </div>
           </div>
+        </div>
+
+        <!-- v10.2 홈 화면에 추가 한 줄 알약 — 설치 전에만 표시 · 닫기 가능 · 몰입/유휴 시 숨김 -->
+        <div class="install-nav-pill" id="installNavPill" role="region" aria-label="홈 화면에 추가">
+          <button type="button" class="install-nav-pill-main" id="installNavPillMain" aria-label="홈 화면에 추가">📲 홈 화면에 추가</button>
+          <button type="button" class="install-nav-pill-close" id="installNavPillClose" aria-label="홈 화면에 추가 안내 닫기">✕</button>
         </div>
 
         <!-- v9.1 지도 상단 개수 칩 — 검색 필 바로 아래, 탭하면 축제·명소 핀 레이어 ON/OFF (aria-pressed · localStorage) · 모두의 지도 열기 -->
@@ -3000,10 +3161,22 @@ body.is-immersive .leaflet-bottom.leaflet-right { bottom: calc(4px + var(--safe-
 <div class="menu-scrim" id="menuScrim"></div>
 <aside class="menu-drawer" id="menuDrawer" role="dialog" aria-modal="true" aria-label="설정" aria-hidden="true">
   <div class="menu-head">
-    <span class="menu-title">설정 <small style="font-weight:400">v10.1 · 12.25.</small></span>
+    <span class="menu-title">설정 <small style="font-weight:400">v10.2 · 12.25.</small></span>
     <button type="button" class="icon-btn" id="menuClose" aria-label="메뉴 닫기">✕</button>
   </div>
   <div class="menu-body">
+    <!-- v10.2 홈 화면에 추가 강조 카드 (드로어 맨 위 · 설치 전에만 표시) -->
+    <div class="menu-group install-promo-group" id="installPromoGroup">
+      <div class="menu-group-label">홈 화면</div>
+      <button type="button" class="install-promo-card" id="installPromoBtn" aria-label="앱처럼 홈 화면에 추가">
+        <img class="install-promo-ico" src="icons/icon-192.png" width="32" height="32" alt="">
+        <span class="install-promo-text">
+          <strong>앱처럼 홈 화면에 추가</strong>
+          <small>한 번 누르면 앱처럼 바로 열려요</small>
+        </span>
+        <span class="install-promo-cta" aria-hidden="true">추가</span>
+      </button>
+    </div>
     <div class="menu-group">
       <div class="menu-group-label">모두의 지도</div>
       <div class="menu-card">
@@ -11211,23 +11384,268 @@ function poiSelectLayer(layer, map, vp, occupied) {
   return chosen;
 }
 /* v10.0 장소 범주별 아이콘·색상 */
+/* v10.2 (12.25.) 장소 범주별 아이콘·색상 — 실제 수록 데이터 전수 점검 기반 상식 매핑
+   · 과일·채소·체험농장 세분화(사과·배·포도·딸기·감귤·복숭아·수박·참외·감·밤·체리·블루베리 등)
+   · 축제(눈·얼음❄️ / 군밤🌰 / 빛✨ / 일출🌅 / 꽃🌸) · 음식(빵🥐·국수🍜·고기🥩·회🐟·카페☕)
+   · 교회⛪·사찰🛕·미술관🖼️·박물관🏛️·온천♨️·다리🌉·동굴🕳️·바위·해변🌊·호수💧·산·전망대🔭·공원🌳
+   · '배·감·산·사' 같은 한 글자 매칭은 단어 경계·예외 목록으로 오탐 방지 */
+/* v10.2 (12.25.) 장소 범주별 아이콘·색상 — 실제 수록 데이터 전수 점검 기반 상식 매핑
+   · 과일·채소·체험농장 세분화(사과·배·포도·딸기·감귤·복숭아·수박·참외·감·밤·체리·블루베리 등)
+   · 축제(눈·얼음❄️ / 군밤🌰 / 빛✨ / 일출🌅 / 꽃🌸) · 음식(빵🥐·국수🍜·고기🥩·회🐟·카페☕)
+   · 교회⛪·사찰🛕·미술관🖼️·박물관🏛️·온천♨️·다리🌉·동굴🕳️·바위·해변🌊·호수💧·산·전망대🔭·공원🌳
+   · '배·감·산·사' 같은 한 글자 매칭은 단어 경계·예외 목록으로 오탐 방지 */
 function rocCat(lm, layer) {
-  const n = String(lm.name || '').replace(/\s*\(.*?\)/g, '');
-  const t = n + ' ' + (lm.cat || '') + ' ' + (lm.sub || '') + ' ' + (lm.theme || '');
+  lm = lm || {};
+  const raw = String(lm.name || '');
+  const n = raw.replace(/\s*\(.*?\)/g, '').trim();
+  const cat = String(lm.cat || '');
+  const sub = String(lm.sub || '');
+  const theme = String(lm.theme || '');
+  const story = String(lm.story || '');
+  const desc = String(lm.desc || '');
+  const itemsArr = Array.isArray(lm.items) ? lm.items.map(String) : [];
+  const fruitsArr = Array.isArray(lm.fruits) ? lm.fruits.map(String) : [];
+  const items = itemsArr.join(' ');
+  const fruits = fruitsArr.join(' ');
+  const f = [raw, cat, sub, items, fruits].join(' ');
   const svg = function (d) { return '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">' + d + '</svg>'; };
-  const R = [
-    [layer === 'ice', 'ice', '❄️'], [layer === 'festivals', 'fest', '🎉'], [layer === 'civic', 'civic', '🏛️'],
-    [/폭포/.test(t), 'falls', svg('<path fill="currentColor" d="M3 4h18v3H3zM6 7h3v10H6zM11 7h2v12h-2zM15 7h3v10h-3zM4 19q4-3 8 0t8 0v2q-4 3-8 0t-8 0z"/>')],
-    [/식당|음식|맛집|국밥|갈비|횟집/.test(t), 'food', '🍴'], [/카페|커피/.test(t), 'cafe', '☕'],
-    [/박물관|미술관|전시/.test(t), 'museum', '🖼️'], [/시장/.test(t), 'market', '🛒'], [/농장|농원|과수원/.test(t), 'farm', '🍓'],
-    [/사$|사찰|암자/.test(n), 'temple', '🛕'], [/산성|읍성|궁|고택|유적|서원|향교|왕릉/.test(t), 'heritage', '🏯'],
-    [/해수욕장|해변|해안|바다|등대|항$/.test(t), 'sea', '🌊'], [/호수|저수지|계곡|강변|습지/.test(t), 'water', '💧'],
-    [/전망대|스카이워크/.test(t), 'view', '🔭'],
-    [/산$|봉$|오름|등산|국립공원/.test(n), 'mount', svg('<path fill="currentColor" d="M1 20L9 5l4 7 3-4 7 12z"/>')],
-    [/공원|수목원|정원|숲/.test(t), 'park', '🌳']
-  ];
-  const r = R.find(function (x) { return x[0]; });
-  return r ? { key: r[1], icon: r[2] } : { key: 'spot', icon: '📍' };
+  const IC = {
+    falls: svg('<path fill="currentColor" d="M3 4h18v3H3zM6 7h3v10H6zM11 7h2v12h-2zM15 7h3v10h-3zM4 19q4-3 8 0t8 0v2q-4 3-8 0t-8 0z"/>'),
+    mount: svg('<path fill="currentColor" d="M1 20L9 5l4 7 3-4 7 12z"/>'),
+    persimmon: svg('<path fill="currentColor" d="M12 6.6c3.3 0 7.1 2 7.1 6.9 0 4.3-3.1 8-7.1 8s-7.1-3.7-7.1-8c0-4.9 3.8-6.9 7.1-6.9Z"/><path fill="#2e7d32" d="M12 6.6c-.6-1.7-2-2.9-3.8-3.1.8 1.3 1 2.5.7 3.4-1-.8-2.5-1.1-3.8-.6 1.1.9 2 2.1 2.4 3.4 1.4-.3 3-.4 4.5-1.5 1.5 1.1 3.1 1.2 4.5 1.5.4-1.3 1.3-2.5 2.4-3.4-1.3-.5-2.8-.2-3.8.6-.3-.9-.1-2.1.7-3.4-1.8.2-3.2 1.4-3.8 3.1Z"/><path fill="#fff" opacity=".35" d="M8.5 11.6c.5-1.6 1.8-2.5 3.1-2.6-.9.8-1.6 1.8-1.8 3.2-.5.1-.9 0-1.3-.6Z"/></svg>'),
+    rock: svg('<path fill="currentColor" d="M4 19l3-9 5-4 4 3 4 10z"/>')
+  };
+  const out = function (key, icon) { return { key: key, icon: icon }; };
+
+  /* ① 레이어·종류 최우선 규칙 */
+  if (layer === 'ice' || lm.ice) return out('ice', '❄️');
+  if (layer === 'civic' || lm.civicPlace) return out('civic', '🏛️');
+  if (layer === 'festivals' || lm.festival) {
+    const ft = n + ' ' + raw + ' ' + story;
+    if (/군밤|알밤|밤축제|밤\s*축제/.test(n)) return out('nut', '🌰');
+    if (/산천어|송어|꽁꽁|얼음|빙어|눈축제|눈조각|눈썰매|눈놀이터|스케이트|겨울왕국|눈꽃/.test(ft)) return out('ice', '❄️');
+    if (/빛초롱|라이트|빛축제|불빛|빛\s*조형|빛의|미디어아트|미디어파사드|라이트쇼|조명/.test(ft)) return out('sparkle', '✨');
+    if (/일출|해돋이|해맞이|새해 첫 해/.test(ft)) return out('sunrise', '🌅');
+    if (/벚꽃|국화|유채|튤립|연꽃|장미|꽃축제|꽃\s*박람회|꽃/.test(ft)) return out('flower', '🌸');
+    if (/불꽃|불꽃놀이/.test(ft)) return out('fest', '🎆');
+    return out('fest', '🎉');
+  }
+  const riderKind = lm.riderKind || '';
+  if (lm.themeCourse || lm.themeKind === 'lake' || lm.themeKind === 'pass') return out('moto', '🏍️');
+  if (riderKind === 'cafe') return out('cafe', '☕');
+  if (/축제|페스티벌/.test(raw)) {
+    const zt = raw + ' ' + story;
+    if (/군밤|알밤|밤축제/.test(raw)) return out('nut', '🌰');
+    if (/산천어|송어|꽁꽁|얼음|빙어|눈축제|눈조각|눈썰매|눈꽃/.test(zt)) return out('ice', '❄️');
+    if (/빛초롱|라이트|빛축제|불빛|빛\s*조형|미디어아트|미디어파사드|조명/.test(zt)) return out('sparkle', '✨');
+    if (/일출|해돋이|해맞이/.test(zt)) return out('sunrise', '🌅');
+    if (/벚꽃|국화|유채|튤립|연꽃|장미|꽃/.test(zt)) return out('flower', '🌸');
+    return out('fest', '🎉');
+  }
+
+  /* ② 공공데이터(농장·박물관·시장) — 데이터의 fruits/items/sub 를 함께 판정 */
+  function fruitByToken(tk) {
+    const s = String(tk || '');
+    if (/사과|홍로|부사|후지/.test(s)) return out('apple', '🍎');
+    if (/^배$|신고배|배나무/.test(s)) return out('pear', '🍐');
+    if (/포도|샤인머스캣|샤인머스켓|캠벨|머루/.test(s)) return out('grape', '🍇');
+    if (/딸기/.test(s)) return out('berry', '🍓');
+    if (/감귤|한라봉|천혜향|레드향|오렌지|청귤|황금향|카라향|^귤$/.test(s)) return out('citrus', '🍊');
+    if (/복숭아|황도|백도/.test(s)) return out('peach', '🍑');
+    if (/수박/.test(s)) return out('watermelon', '🍉');
+    if (/참외|멜론|메론/.test(s)) return out('melon', '🍈');
+    if (/블루베리|^베리$/.test(s)) return out('berry', '🫐');
+    if (/체리|버찌/.test(s)) return out('cherry', '🍒');
+    if (/밤/.test(s)) return out('nut', '🌰');
+    if (/고구마/.test(s)) return out('sweetpotato', '🍠');
+    if (/옥수수/.test(s)) return out('corn', '🌽');
+    if (/토마토/.test(s)) return out('tomato', '🍅');
+    if (/버섯|표고|송이/.test(s)) return out('mushroom', '🍄');
+    if (/꿀|양봉|벌꿀/.test(s)) return out('honey', '🍯');
+    if (/치즈|목장|낙농/.test(s)) return out('dairy', '🧀');
+    if (/감|단감|곶감|홍시|대봉|반시/.test(s)) return out('persimmon', IC.persimmon);
+    return null;
+  }
+  function fruitByName(name) {
+    const s = String(name || '');
+    if (/사과|홍로|부사|후지/.test(s)) return out('apple', '🍎');
+    if (/(?<!예|선|후)배(?!추|달|터리|경|관|송|우|구|드|기|정|식|알|려|신|속|치|출|분|역|꼽|아|지|양|치)/.test(s)) return out('pear', '🍐');
+    if (/포도|샤인머스캣|샤인머스켓|캠벨|머루/.test(s)) return out('grape', '🍇');
+    if (/딸기/.test(s)) return out('berry', '🍓');
+    if (/감귤|한라봉|천혜향|레드향|오렌지|청귤|황금향|카라향|귤/.test(s)) return out('citrus', '🍊');
+    if (/복숭아|황도|백도|복사꽃/.test(s)) return out('peach', '🍑');
+    if (/수박/.test(s)) return out('watermelon', '🍉');
+    if (/참외|멜론|메론/.test(s)) return out('melon', '🍈');
+    if (/블루베리/.test(s)) return out('berry', '🫐');
+    if (/체리|버찌/.test(s)) return out('cherry', '🍒');
+    if (/감나무|감밭|단감|곶감|홍시|대봉|반시|떫은감|(?:^|[\s·])감$/.test(s)) return out('persimmon', IC.persimmon);
+    if (/밤(?:나무|밭|체험|농장)/.test(s)) return out('nut', '🌰');
+    if (/고구마/.test(s)) return out('sweetpotato', '🍠');
+    if (/옥수수/.test(s)) return out('corn', '🌽');
+    if (/토마토/.test(s)) return out('tomato', '🍅');
+    if (/버섯|표고|송이/.test(s)) return out('mushroom', '🍄');
+    if (/꿀|양봉|벌꿀/.test(s)) return out('honey', '🍯');
+    if (/치즈|목장|낙농/.test(s)) return out('dairy', '🧀');
+    return null;
+  }
+  function fruitEarliest(text) {
+    const s = String(text || '');
+    const R = [
+      [/사과|홍로|부사|후지/g, 'apple', '🍎'],
+      [/ (?<!예|선|후)배(?!추|달|터리|경|관|송|우|구|드|기|정|식|알|려|신|속|치|출|분|역|꼽|아)/g, 'pear', '🍐'],
+      [/포도|샤인머스캣|샤인머스켓|캠벨|머루/g, 'grape', '🍇'],
+      [/딸기/g, 'berry', '🍓'],
+      [/감귤|한라봉|천혜향|레드향|오렌지/g, 'citrus', '🍊'],
+      [/복숭아|황도|백도/g, 'peach', '🍑'],
+      [/수박/g, 'watermelon', '🍉'],
+      [/참외|멜론|메론/g, 'melon', '🍈'],
+      [/블루베리/g, 'berry', '🫐'],
+      [/체리|버찌/g, 'cherry', '🍒'],
+      [/단감|곶감|홍시|대봉|감나무/g, 'persimmon', IC.persimmon],
+      [/밤/g, 'nut', '🌰'],
+      [/고구마/g, 'sweetpotato', '🍠'],
+      [/옥수수/g, 'corn', '🌽'],
+      [/토마토/g, 'tomato', '🍅'],
+      [/버섯/g, 'mushroom', '🍄']
+    ];
+    let best = null, bi = Infinity;
+    for (let i = 0; i < R.length; i++) {
+      const re = new RegExp(R[i][0].source);
+      const m = re.exec(s);
+      if (m && m.index < bi) { bi = m.index; best = R[i]; }
+    }
+    return best ? out(best[1], best[2]) : null;
+  }
+  function farmCat() {
+    const byName = fruitByName(raw);
+    if (byName) return byName;
+    let toks = fruitsArr.length ? fruitsArr : sub.replace(/^[^·]*·\s*/, '').split(/[\s·,\/]+/).filter(Boolean);
+    for (let i = 0; i < toks.length; i++) {
+      const r = fruitByToken(toks[i]);
+      if (r) return r;
+    }
+    const r3 = fruitEarliest(sub + ' ' + fruits + ' ' + story);
+    if (r3) return r3;
+    if (/치즈|목장|낙농/.test(f)) return out('dairy', '🧀');
+    if (/꿀|양봉/.test(f)) return out('honey', '🍯');
+    if (/버섯/.test(f)) return out('mushroom', '🍄');
+    if (/고구마/.test(f)) return out('sweetpotato', '🍠');
+    if (/옥수수/.test(f)) return out('corn', '🌽');
+    return out('farm', '🌾');
+  }
+  function museumCat() {
+    if (/미술관|갤러리|아트센터|아트홀|화랑|미술/.test(raw + ' ' + sub)) return out('museum', '🖼️');
+    return out('museum', '🏛️');
+  }
+  function marketCat() {
+    const s = raw + ' ' + cat + ' ' + sub;
+    const onlySea = itemsArr.length && itemsArr.indexOf('수산물') !== -1 && itemsArr.indexOf('농산물') === -1 && itemsArr.indexOf('축산물') === -1;
+    if (/수산|어시장|해산물|건어물|젓갈|수협|자갈치/.test(s) || onlySea) return out('fish', '🐟');
+    return out('market', '🛒');
+  }
+  const pk = lm.publicKind || ((layer === 'museum' || layer === 'market' || layer === 'farm') ? layer : '');
+  if (pk === 'farm') return farmCat();
+  if (pk === 'museum') return museumCat();
+  if (pk === 'market') return marketCat();
+
+  /* ③ ODII 테마(코스) 기반 명확한 범주 */
+  if (theme === '한국의 사찰') return out('temple', '🛕');
+  if (theme === '전통시장나들이') return marketCat();
+  if (theme === '청계천 다리') return /청계천$/.test(n) ? out('water', '💧') : out('bridge', '🌉');
+  if (theme === '폐역') return out('station', '🚉');
+  if (theme === '한국의 역사마을') return out('heritage', '🏯');
+  if (theme === '람사르습지') return out('water', '💧');
+
+  /* ④ 라이더 식당 — 이름으로 국수·고기·해산물 구분 */
+  if (riderKind === 'food') {
+    if (/국수|칼국수|냉면|막국수|우동|라면|짬뽕|짜장/.test(raw)) return out('noodle', '🍜');
+    if (/횟집|물회|생선회|회센터|수산|해산물|해물|대게|조개|낙지|오징어|문어|장어|참치|복탕|복국|보말|딱새우|새우|게장|굴구이|굴밥|매운탕|황태|명태|동태|갈치|고등어|전복|멍게|성게/.test(raw)) return out('fish', '🐟');
+    if (/국밥|갈비|한우|삼겹살|고기|축산|순대|부대찌개|막창|곱창|족발|보쌈|육회/.test(raw)) return out('meat', '🥩');
+    if (/닭강정|통닭|찜닭|닭갈비|치킨/.test(raw)) return out('chicken', '🍗');
+    return out('food', '🍴');
+  }
+
+  /* ⑤ 종교 건물 — 이성당(빵집)·수성당(제주 마을 신당)·화성당성(성곽) 오탐 제외 */
+  if (!/성심당|이성당|수성당|화성당성/.test(raw) && /성당|교회|예배당|성공회/.test(raw)) return out('church', '⛪');
+
+  /* ⑥ 스카이워크(다리보다 전망 우선) · 폭포 · 다리 */
+  if (/스카이워크/.test(raw) && !/출렁/.test(raw)) return out('view', '🔭');
+  if (/폭포/.test(raw)) return out('falls', IC.falls);
+  if (!/거리$|전망대|공원|수목원|정원|휴양림|시장|기념관|전시관|박물관|카페/.test(raw)) {
+    if (/출렁다리|보행교|목책교|현수교|스카이브릿지|육교|철교|교량/.test(raw)
+        || /다리(?![가-힣])|다리$/.test(raw) && !/도다리$/.test(raw)
+        || /대교(?!리|회|공원|로|길|학)/.test(raw)
+        || (/교$/.test(n) && !/향교|학교|비교|외교|교육|종교|원교|기교|연교|선교|생교|전교|개교|증교|부잔교|벌교|황학교|무학교/.test(n))) {
+      return out('bridge', '🌉');
+    }
+  }
+
+  /* ⑦ 박물관·미술관·기념관·전시관 (음식점·유적보다 우선) */
+  if (/박물관|미술관|기념관|과학관|역사관|전시관|체험관|홍보관|문학관|사료관|전수관|문화관|문화전당|뮤지엄|추사관|박물/.test(raw)) return museumCat();
+
+  /* ⑧ 빵집·카페·분식·고기·해산물 (해변 커피거리 등 지명보다 음식점 우선) */
+  if (/빵|베이커리|제과|제빵|성심당|이성당|뚜쥬루/.test(raw)) return out('bakery', '🥐');
+  if (/카페|커피|로스터리|티하우스|테라로사|다방/.test(raw)) return out('cafe', '☕');
+  if (/국수|칼국수|냉면|막국수|우동|라면|짬뽕|짜장/.test(raw)) return out('noodle', '🍜');
+  if (/닭강정|통닭|찜닭|닭갈비|치킨/.test(raw)) return out('chicken', '🍗');
+  if (/국밥|갈비|한우|삼겹살|고기|축산|순대국|순댓국|부대찌개|막창|곱창|족발|보쌈|육회|보리밥|해장국|찜닭/.test(raw)) return out('meat', '🥩');
+  if (/횟집|물회|생선회|회센터|수산(?!제)|어시장|해산물|해물|대게|킹크랩|조개|낙지|오징어|문어|장어|참치|복탕|복국|보말|딱새우|새우|게장|굴구이|굴밥|매운탕|황태|명태|동태|갈치|고등어|전복|멍게|성게|자갈치/.test(raw) && !/공원$/.test(raw)) return out('fish', '🐟');
+  if (/아이스크림|젤라또|빙수/.test(raw)) return out('dessert', '🍦');
+  if (/치즈|목장|낙농/.test(raw)) return out('dairy', '🧀');
+
+  /* ⑧-b 사찰·사우 (바다·물 이름의 사찰도 우선) */
+  if (/향일암|간월암|보리암|사성암|문수암|약사암|석굴암|용암사|암자|사찰/.test(raw + ' ' + cat)) return out('temple', '🛕');
+  if (/충렬사|충절사|오충사|사당/.test(raw)) return out('heritage', '🏯');
+  if (/사$/.test(n) && !/(?:역사|봉사|공사|박사|전시사|잠사|정사|회사|본사|조사|연구사|시사|상사|투자사|건설사|운수사|종사|지사|학사|교사|근현대사)$/.test(n)) return out('temple', '🛕');
+  if (/온천|스파/.test(raw)) return out('spa', '♨️');
+
+  /* ⑨ 둘러보기 자연 — 수목원·정원은 바다/산보다 먼저 */
+  if (/수목원|정원|휴양림|녹원|식물원|가든/.test(raw) || (cat !== '카페·베이커리' && /수목원|정원|휴양림|식물원|가든/.test(desc))) return out('park', '🌳');
+  if (/해수욕장|해변|해안|등대|포구|바다|해양|해상|갯벌|염전|해수|바닷|해맞이해안|항$|잔교/.test(n + ' ' + raw)) {
+    if (!/공항$/.test(n)) return out('sea', '🌊');
+  }
+  if (/해금강|채석강/.test(n)) return out('sea', '🌊');
+  if (/소금강/.test(n)) return out('mount', IC.mount);
+  if (/호수|저수지|계곡|강변|습지|연못|늪|호반|유수지|주산지|못$|(?:호)$/.test(n) && !/철호|3호|방공호|창고|건물/.test(n)) return out('water', '💧');
+  if (/(?:강|천|천변)$/.test(n) && !/(?:^|[\s\-])(?:순천|서천|인천|제천|옥천|사천|연천|춘천|합천|김천|화천|양천|성천|의천)$/.test(n)) return out('water', '💧');
+
+  /* ⑩ 고갯길·능선 (라이더 고갯길) */
+  if (/고갯길|옛길/.test(raw) || /(?:령|재|고개)$/.test(n) && !/(?:^|[\s\-])(?:의령|고령|횡성|곡성)$/.test(n) || /(?:한계령|대관령|미시령)(?:마을)?휴게소$/.test(n)) return out('moto', '🏍️');
+
+  /* ⑪ 산·봉·오름 — 지명(부산·울산·아산…)·동산·뮤지엄 산 오탐 제외 */
+  if (/국립공원|군립공원|도립공원|등산로$/.test(n)) return out('mount', IC.mount);
+  if (/오름|소금산/.test(raw)) return out('mount', IC.mount);
+  if (/(?:산|봉)$/.test(n)) {
+    const badMountain = /(?:^|[\s\-·])(?:부산|울산|아산|논산|익산|군산|서산|경산|양산|예산|우산|횡성|곡성|안성|음성)$/.test(n)
+      || /동산$|등산$|유산$|뮤지엄\s*산/.test(n);
+    if (!badMountain) return out('mount', IC.mount);
+  }
+
+  /* ⑫ 동굴 · 바위 · 사찰 · 온천 */
+  if (/동굴|굴$/.test(n)) return out('cave', '🕳️');
+  if (/암$/.test(n)) return out('rock', IC.rock);
+
+  /* ⑬ 전통시장 */
+  if (/전통시장|시장|장터|오일장|5일장/.test(raw) && !/극장터|장터길/.test(raw)) return marketCat();
+
+  /* ⑭ 전망대·타워 (정자·유적보다 먼저 — 팔각정·고석정 등) */
+  if (/전망대|스카이워크|타워|천문대|전망|팔각정|해맞이광장|해돋이광장|일출광장|케이블카|모노레일|스카이브릿지/.test(raw + ' ' + cat)) return out('view', '🔭');
+
+  if (/공원|숲|파크|동산$|생태원|테마공원|국가정원/.test(raw) && !/테마파크|레일파크|대장금파크|솔로몬\s*로파크/.test(raw)) return out('park', '🌳');
+  /* ⑮ 유적·궁궐·성곽·고택·서원·왕릉·전통 마을 */
+  if (/궁|산성|읍성|왜성|토성|도성|성$|릉$|묘$|고택|가옥|오죽헌|서원|향교|한옥마을|하회마을|전통마을|역사마을|경기전|종묘|석탑|석불|불상|사지$|유적|문화유산|문화재|고인돌|고분|왕릉|첨성대|성지|사적|행궁|광성보|생가|관아|(?:정|루|당|보|문)$/.test(n)
+      && !/(?:^|[\s\-·])(?:횡성|곡성|안성|음성|진성|강릉|보성|화성|감성|개성|인성|정문)$/.test(n)
+      && !/뮤지엄\s*산/.test(n)) return out('heritage', '🏯');
+
+
+  /* ⑰ 일반 농장·치즈·양봉 */
+  if (/농장|농원|과수원|체험마을|양봉|벌꿀|버섯/.test(raw + ' ' + sub) || /체험농장/.test(cat)) return farmCat();
+
+  /* ⑱ 음식점 일반 · 카페거리(cat 맛집·카페) */
+  if (cat === '카페·베이커리') return out('cafe', '☕');
+  if (/식당|음식|맛집|포차|먹거리|거리$/.test(raw + ' ' + cat)) return out('food', '🍴');
+
+  return out('spot', '📍');
 }
 /* v10.0 넓은 지도(zoom < 10) 깔끔 모드 — Leaflet zoomend + 지도 생성 직후 1회 (setInterval 없음) */
 function rocUpdateFar() {
@@ -12408,13 +12826,154 @@ window.addEventListener('beforeinstallprompt', e => {
   const hint = document.getElementById('installHint');
   if (btn) btn.hidden = false;
   if (hint) hint.textContent = '모두의 지도를 홈 화면에 추가해 앱처럼 열어 보세요';
+  if (typeof rocSyncInstallUI === 'function') rocSyncInstallUI();
 });
 window.addEventListener('appinstalled', () => {
   deferredInstallPrompt = null;
   const banner = document.getElementById('installBanner');
   if (banner) banner.hidden = true;
+  if (typeof rocInstallAccepted === 'function') rocInstallAccepted();
 });
 initInstallBanner();
+
+/* ==========================================================================
+   v10.2 (12.25.) — 유휴 자동 디밍 · 하단 메뉴바 지도 가림 최소화 · 홈 화면에 추가 강조 UI
+   --------------------------------------------------------------------------
+   · 마지막 입력(pointerdown·touchstart·keydown·wheel·scroll·click) 후 15초 유휴 → body.is-idle-dim
+     → .idle-dim-overlay opacity .24 (완전 꺼짐 아님) · 입력 즉시 해제 + 타이머 리셋
+   · nav 탭 유휴 시 하단 메뉴바·미니 플레이어·독·뉴스 바를 아래로 슬라이드 다운 · 터치 즉시 복귀
+   · 수동 몰입(is-immersive)은 그대로 — 서로 충돌 없이 함께 숨김/복귀
+   · beforeinstallprompt 를 캡처해 버튼 한 번으로 prompt() 실행 · 미지원/아이폰은 방법 미니 시트
+   · display-mode: standalone / navigator.standalone 설치 환경에서는 자동 숨김
+   ========================================================================== */
+var ROC_IDLE_MS = 15000;
+var rocIdleTimer = 0;
+var rocInstallDone = false;
+function isIdleDimActive() {
+  return !!(document.body && document.body.classList && document.body.classList.contains('is-idle-dim'));
+}
+function setIdleDim(on) {
+  if (!document.body || !document.body.classList) return false;
+  const next = !!on;
+  if (document.body.classList.contains('is-idle-dim') !== next) document.body.classList.toggle('is-idle-dim', next);
+  if (document.body.dataset) document.body.dataset.idle = next ? '1' : '';
+  if (next && typeof setTabbarCompact === 'function') setTabbarCompact(false);
+  return next;
+}
+function rocIdleResetTimer() {
+  if (rocIdleTimer) { try { clearTimeout(rocIdleTimer); } catch (e) {} rocIdleTimer = 0; }
+  rocIdleTimer = setTimeout(function () {
+    rocIdleTimer = 0;
+    setIdleDim(true);
+  }, ROC_IDLE_MS);
+}
+function onRocIdleActivity() {
+  if (isIdleDimActive()) setIdleDim(false);
+  rocIdleResetTimer();
+}
+function rocInitIdleDim() {
+  setIdleDim(false);
+  const types = ['pointerdown', 'touchstart', 'mousedown', 'click', 'keydown', 'wheel', 'scroll'];
+  if (document.addEventListener) {
+    types.forEach(function (t) {
+      try { document.addEventListener(t, onRocIdleActivity, (t === 'scroll' || t === 'wheel' || t === 'touchstart') ? { capture: true, passive: true } : true); }
+      catch (e) { document.addEventListener(t, onRocIdleActivity); }
+    });
+  }
+  try { window.addEventListener('pointerdown', onRocIdleActivity, true); } catch (e) {}
+  rocIdleResetTimer();
+}
+function rocInstallPillDismissed() {
+  try { return localStorage.getItem('rocent_install_pill_dismissed') === '1'; } catch (e) { return false; }
+}
+function rocInstallIsDone() {
+  if (rocInstallDone) return true;
+  if (typeof isStandaloneMode === 'function' && isStandaloneMode()) return true;
+  return false;
+}
+function rocSyncInstallUI() {
+  const promo = document.getElementById('installPromoGroup');
+  const pill = document.getElementById('installNavPill');
+  const banner = document.getElementById('installBanner');
+  const done = rocInstallIsDone();
+  if (promo) promo.hidden = done;
+  if (pill) pill.hidden = done || rocInstallPillDismissed();
+  if (banner && done) banner.hidden = true;
+}
+function rocInstallGuideOpen() {
+  const g = document.getElementById('installGuideSheet');
+  return !!(g && g.hidden === false);
+}
+function openInstallGuide() {
+  const g = document.getElementById('installGuideSheet');
+  if (!g) return;
+  g.hidden = false;
+  g.setAttribute('aria-hidden', 'false');
+}
+function closeInstallGuide() {
+  const g = document.getElementById('installGuideSheet');
+  if (!g) return;
+  g.hidden = true;
+  g.setAttribute('aria-hidden', 'true');
+}
+function rocInstallAccepted() {
+  rocInstallDone = true;
+  try { localStorage.setItem('rocent_install_done', '1'); } catch (e) {}
+  deferredInstallPrompt = null;
+  rocSyncInstallUI();
+  closeInstallGuide();
+}
+function rocInstallTrigger() {
+  if (rocInstallIsDone()) { rocSyncInstallUI(); return false; }
+  const p = deferredInstallPrompt;
+  if (p && typeof p.prompt === 'function') {
+    let choice = null;
+    try { choice = p.prompt(); } catch (e) { choice = null; }
+    deferredInstallPrompt = null;
+    const after = function (res) {
+      const accepted = !!(res && res.outcome === 'accepted') || !!(choice && choice.outcome === 'accepted');
+      if (accepted) rocInstallAccepted();
+      else rocSyncInstallUI();
+    };
+    try {
+      if (p.userChoice && typeof p.userChoice.then === 'function') {
+        const pr = p.userChoice.then(after);
+        if (pr && typeof pr.catch === 'function') pr.catch(function () { rocSyncInstallUI(); });
+      } else after(choice);
+    } catch (e) { rocSyncInstallUI(); }
+    return true;
+  }
+  openInstallGuide();
+  return false;
+}
+function rocInitInstallPromo() {
+  try { if (localStorage.getItem('rocent_install_done') === '1') rocInstallDone = true; } catch (e) {}
+  const openers = ['installPromoBtn', 'installNavPillMain'];
+  openers.forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el && el.addEventListener) el.addEventListener('click', function () { rocInstallTrigger(); });
+  });
+  const pillClose = document.getElementById('installNavPillClose');
+  if (pillClose && pillClose.addEventListener) {
+    pillClose.addEventListener('click', function () {
+      const pill = document.getElementById('installNavPill');
+      if (pill) pill.hidden = true;
+      try { localStorage.setItem('rocent_install_pill_dismissed', '1'); } catch (e) {}
+    });
+  }
+  ['installGuideClose', 'installGuideOk', 'installGuideScrim'].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el && el.addEventListener) el.addEventListener('click', closeInstallGuide);
+  });
+  if (document.addEventListener) {
+    document.addEventListener('keydown', function (e) {
+      if (e && e.key === 'Escape' && rocInstallGuideOpen()) closeInstallGuide();
+    });
+  }
+  rocSyncInstallUI();
+}
+rocInitIdleDim();
+rocInitInstallPromo();
 
 // 서비스워커: HTTPS·localhost에서만 등록 (그 밖의 환경에서는 조용힐 건너뜀)
 try {

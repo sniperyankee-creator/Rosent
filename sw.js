@@ -72,8 +72,13 @@
      ⌖ 나침반 버튼 홈 복귀 수정(캐시 GPS 즉시 z13 flyTo/setView · GPS 없으면 요청 후 실패 시 전국 홈 뷰 z7 복귀 + 짧은 안내 · navEnsureMap 보장) ·
      하단 메뉴바 모션(스크롤 반응 body.tabbar-compact 슬림 축소·복귀 · 탭 눌림 scale(.92)·활성 아이콘 팝·슬라이딩 캡슐 인디케이터 #tabIndicator · 시트 열림 시 뒤로 물러남 · prefers-reduced-motion 존중) ·
      설정 v10.1 · 12.25. · public-api-hub.js 10.1(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 쉘 파일 목록은 v26과 동일, 캐시 이름만 상향)
+   - v28: v10.2 (12.25.) — 장소 범주 아이콘 상식 개편(rocCat: 사과·배·포도·딸기·감귤·복숭아·수박·참외·감 SVG · 밤·체리·블루베리·고구마·옥수수·토마토·버섯·꿀·치즈 · 축제 눈❄️/군밤🌰/빛✨/일출🌅/꽃🌸 · 성당⛪·사찰🛕·미술관🖼️·박물관🏛️·온천♨️·다리🌉·동굴·바위·해변·호수·산·전망대·공원 · 빵집🥐·국수🍜·고기🥩·회🐟 · 배·감·산·사 단어경계 오탐 방지) ·
+     유휴 자동 디밍(body.is-idle-dim · 15초 입력 없으면 .idle-dim-overlay opacity .24 · 입력 즉시 복귀 + 타이머 리셋) ·
+     nav 탭 유휴 시 하단 메뉴바·미니 플레이어·독·뉴스 바 슬라이드 다운 + 평상시 nav 하단 바 컴팩트(지도 가림 최소화) ·
+     홈 화면에 추가 강조 UI(beforeinstallprompt 캡처 → 원탭 prompt() · 설정 드로어 상단 네이비 카드 · nav 한 줄 알약 · iOS/Chrome 폴백 미니 시트 · standalone 자동 숨김) ·
+     설정 v10.2 · 12.25. · public-api-hub.js 10.2(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 셸 파일 목록은 v27과 동일, 캐시 이름만 상향)
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v27';
+const CACHE = 'rocent-pwa-v28';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',
