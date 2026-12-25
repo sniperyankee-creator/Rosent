@@ -7988,6 +7988,8 @@ function navAddTileLayer(url) {
       attribution: NAV_TILE_ATTR
     });
     if (layer && typeof layer.addTo === 'function') layer.addTo(navState.map);
+    /* Leaflet GridLayer 의 tileerror 는 레이어에서만 발생하므로(맵으로 전파 안 됨) 레이어에 직접 연결 */
+    if (layer && typeof layer.on === 'function') layer.on('tileerror', navOnTileError);
   } catch (e) { layer = null; }
   navState.tileLayer = layer;
   navState.tileUrl = url;
