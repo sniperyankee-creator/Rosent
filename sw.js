@@ -77,8 +77,15 @@
      nav 탭 유휴 시 하단 메뉴바·미니 플레이어·독·뉴스 바 슬라이드 다운 + 평상시 nav 하단 바 컴팩트(지도 가림 최소화) ·
      홈 화면에 추가 강조 UI(beforeinstallprompt 캡처 → 원탭 prompt() · 설정 드로어 상단 네이비 카드 · nav 한 줄 알약 · iOS/Chrome 폴백 미니 시트 · standalone 자동 숨김) ·
      설정 v10.2 · 12.25. · public-api-hub.js 10.2(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 셸 파일 목록은 v27과 동일, 캐시 이름만 상향)
+   - v29: v10.7 (12.26.) — v10.3 UX(지도 보는 중 하단 바·음성안내 숨김 body.is-map-viewing → 손 뗀 뒤 2.5초 복귀 · nav 탭 유휴 디밍 오버레이 제거·유휴 5초) ·
+     모두의 지도 마스터 스위치(#chipEveryonesMap role=switch · 켜짐/꺼짐 · 하위 칩 6종 축제·명소·주유소·박물관·체험농장·전통시장 · 직전 상태 기억 rocent_master_prev_v1) ·
+     v10.4 설치 환경별 안내(beforeinstallprompt 선캡처 window.__rocBip · rocGuideForEnv file://·카카오톡/인앱·iOS Safari·Android Chrome 분기 · #installGuideAct) ·
+     v10.5 외부 지도 런처 칩 아이콘(.nl-ico) · 카카오맵 딥링크(kakaomap://route?ep=lat,lng&by=CAR · kakaomap://open) · 지도 전체창/닫기 원형 토글 #mapFullBtn ·
+     v10.6 대중교통 UI(#chipTransit 🚌 대중교통 · #transitSheet · 주변 정류장 6곳 도보시간 · 도착정보 30초 자동 갱신 · 놓칠 수 있음 · 카카오맵 도보/지하철 링크 · Worker /api/transit 미배포 시 정직한 '키 대기' 안내) ·
+     v10.7 자동 안내 레이더(#companionRadar 에메랄드 그린 #0aa852→#057a3b · is-live #0b4f2b · radarPulse rgba(10,168,82,.7) · '자동 안내 시작'/'자동 안내 중지') ·
+     설정 v10.7 · 12.26. · public-api-hub.js 10.7(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 셸 파일 목록은 v28과 동일, 캐시 이름만 상향)
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v28';
+const CACHE = 'rocent-pwa-v29';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',

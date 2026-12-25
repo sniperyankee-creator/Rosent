@@ -17,6 +17,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
 <link rel="manifest" href="manifest.json">
+<script>window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__rocBip=e;});</script>
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
 <link rel="icon" href="icons/favicon.ico" sizes="any">
@@ -2158,14 +2159,14 @@ body.roc-far .poi-pin.roc-cat { background: transparent; border: 0; box-shadow: 
 body[data-tab="nav"] .companion-radar {
   display: inline-flex !important; bottom: auto; max-width: none; min-height: 40px; padding: 8px 16px;
   font-size: 14px; font-weight: 800; color: #fff;
-  background: linear-gradient(135deg, #ff7a1a, #e8341c); border: 2px solid #fff;
-  box-shadow: 0 4px 14px rgba(232, 52, 28, 0.45); animation: radarPulse 1.8s ease-out infinite;
+  background: linear-gradient(135deg, #0aa852, #057a3b); border: 2px solid #fff;
+  box-shadow: 0 4px 14px rgba(5, 122, 59, 0.45); animation: radarPulse 1.8s ease-out infinite;
 }
 body[data-tab="nav"] .companion-radar .radar-play { border-color: transparent transparent transparent #fff; border-width: 6px 0 6px 9px; }
-body[data-tab="nav"] .companion-radar.is-live { background: #1b7f3b; color: #fff; animation: none; }
+body[data-tab="nav"] .companion-radar.is-live { background: #0b4f2b; color: #fff; animation: none; }
 body[data-tab="nav"] .companion-radar.is-live .radar-dot { background: #fff; }
 body[data-tab="nav"] .companion-radar .radar-stop { color: #fff; border-color: rgba(255, 255, 255, 0.5); }
-@keyframes radarPulse { 0% { box-shadow: 0 0 0 0 rgba(255, 100, 30, 0.7); } 100% { box-shadow: 0 0 0 14px rgba(255, 100, 30, 0); } }
+@keyframes radarPulse { 0% { box-shadow: 0 0 0 0 rgba(10, 168, 82, 0.7); } 100% { box-shadow: 0 0 0 14px rgba(10, 168, 82, 0); } }
 @media (prefers-reduced-motion: reduce) { body[data-tab="nav"] .companion-radar { animation: none; } }
 #navDestField .companion-radar { position: static; flex: 0 0 auto; margin: 0; bottom: auto; left: auto; }
 #navDestField .nav-input { min-width: 0; flex: 1 1 0; }
@@ -2524,6 +2525,53 @@ body:not([data-tab="nav"]) .install-nav-pill { display: none; }
   body[data-tab="nav"].is-idle-dim .bottom-tabs, body[data-tab="nav"].is-idle-dim .mini-player,
   body[data-tab="nav"].is-idle-dim .live-ticker, body[data-tab="nav"].is-idle-dim .dock-pill { transform: none !important; }
 }
+/* v10.3 지도 보는 중 — 하단 바·음성안내 숨김 (지도 전체는 어둡게 하지 않음) */
+body[data-tab="nav"] .idle-dim-overlay { display: none; }
+body[data-tab="nav"] .bottom-tabs, body[data-tab="nav"] .mini-player,
+body[data-tab="nav"] .live-ticker, body[data-tab="nav"] .dock-pill { transition: transform .35s ease, opacity .35s ease !important; }
+body[data-tab="nav"].is-map-viewing .bottom-tabs,
+body[data-tab="nav"].is-map-viewing .mini-player { transform: translate(-50%, 110%) !important; opacity: 0 !important; pointer-events: none !important; }
+body[data-tab="nav"].is-map-viewing .live-ticker,
+body[data-tab="nav"].is-map-viewing .dock-pill { transform: translateY(110%) !important; opacity: 0 !important; pointer-events: none !important; }
+body[data-tab="nav"].is-map-viewing[data-dock="collapsed"] .dock-pill { transform: translate(-50%, 110%) !important; }
+
+/* v10.3 모두의 지도 토글 + 하위 항목 */
+.map-layer-chips { flex-flow: row wrap; align-items: center; overflow: visible; }
+.map-sub-chips { flex-basis: 100%; order: 3; }
+.map-sub-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.map-sub-chips[hidden] { display: none; }
+.map-sub-chips .map-chip { height: 34px; padding: 0 10px; }
+.map-sub-chips .map-chip[aria-pressed="true"] { border-color: var(--accent); }
+.map-master-sw { width: 30px; height: 18px; border-radius: 999px; background: var(--line-strong); position: relative; }
+.map-master-sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .18s; }
+.map-chip-everyones[aria-checked="true"] .map-master-sw { background: var(--accent); }
+.map-chip-everyones[aria-checked="true"] .map-master-sw::after { transform: translateX(12px); }
+.install-nav-pill { top: calc(var(--safe-top) + 248px); }
+body:has(#mapSubChips[hidden]) .install-nav-pill { top: calc(var(--safe-top) + 164px); }
+body[data-tab="nav"].is-map-viewing .nav-launcher, body[data-tab="nav"].is-idle-dim .nav-launcher { opacity: 0 !important; visibility: hidden; pointer-events: none !important; }
+.nav-tile-banner { translate: 0 170px; }
+.install-guide-step[hidden], #installGuideAct[hidden] { display: none; }
+/* v10.5 외부 지도 아이콘 · 지도 전체창 토글 */
+.nav-launch-chip { gap: 5px; min-height: 36px; padding: 0 7px 0 4px; }
+.nav-launcher-chips { gap: 4px; }
+body[data-tab="nav"] .nav-launcher { margin-right: 10px; }
+.nl-ico { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; flex: 0 0 auto; }
+.nl-ico svg { width: 15px; height: 15px; }
+#dockCollapseBtn { visibility: hidden; }
+.map-full-btn { position: fixed; z-index: 1060; right: calc(var(--edge) + var(--safe-right)); bottom: var(--dock-row-bottom);
+  width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font: inherit; font-size: 9.5px; font-weight: 700; line-height: 1; }
+.map-full-btn svg { width: 17px; height: 17px; }
+.map-full-btn[aria-pressed="true"] { background: var(--accent); color: #fff; }
+body:not([data-tab="nav"]) .map-full-btn { display: none; }
+body.is-immersive .map-full-btn { bottom: calc(24px + var(--safe-bottom)); }
+.tr-sheet { position: fixed; z-index: 1100; left: 12px; right: 12px; bottom: calc(16px + var(--safe-bottom)); max-width: 460px; margin: 0 auto; max-height: 52vh; overflow: auto; padding: 12px; border-radius: 20px; background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); box-shadow: var(--shadow-float); }
+.tr-sheet[hidden], body:not([data-tab="nav"]) .tr-sheet, body.is-immersive .tr-sheet { display: none; }
+.tr-head { display: flex; justify-content: space-between; align-items: center; }
+.tr-row { display: flex; width: 100%; justify-content: space-between; gap: 8px; min-height: 44px; align-items: center; padding: 6px 4px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: inherit; font: inherit; font-size: 13px; text-align: left; }
+.tr-miss { color: var(--muted); }
+.tr-btn { display: inline-flex; align-items: center; min-height: 36px; margin: 6px 6px 0 0; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font: inherit; font-size: 12px; text-decoration: none; }
+.tr-msg, .tr-title { font-size: 13px; margin: 10px 0 4px; }
 </style>
 
 <body data-mode="family" data-tab="nav">
@@ -2551,6 +2599,7 @@ body:not([data-tab="nav"]) .install-nav-pill { display: none; }
       <span class="install-guide-os">안드로이드 · Chrome</span>
       <strong>우측 상단 ⋮ → 앱 설치 / 홈 화면에 추가</strong>
     </div>
+    <button type="button" class="install-guide-ok" id="installGuideAct" hidden></button>
     <button type="button" class="install-guide-ok" id="installGuideOk">확인</button>
   </div>
 </div>
@@ -2708,18 +2757,18 @@ body:not([data-tab="nav"]) .install-nav-pill { display: none; }
 
         <!-- v9.1 지도 상단 개수 칩 — 검색 필 바로 아래, 탭하면 축제·명소 핀 레이어 ON/OFF (aria-pressed · localStorage) · 모두의 지도 열기 -->
         <div class="map-layer-chips" id="mapLayerChips" role="group" aria-label="지도 레이어">
-          <button type="button" class="map-chip" id="chipFestivals" data-layer-chip="festivals" aria-pressed="true" aria-label="축제 핀 표시" title="축제 핀 표시">
-            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/></svg>
-            <span>축제</span><span class="map-chip-count" id="chipFestivalsCount">0</span>
+          <button type="button" class="map-chip map-chip-everyones" id="chipEveryonesMap" role="switch" aria-checked="true" aria-controls="mapSubChips">
+            <span>모두의 지도</span><span class="map-master-sw" aria-hidden="true"></span><span class="map-master-state" id="mapMasterState">켜짐</span>
           </button>
-          <button type="button" class="map-chip" id="chipPlaces" data-layer-chip="places" aria-pressed="true" aria-label="명소 핀 표시" title="명소 핀 표시">
-            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21s6.5-5.8 6.5-10.5A6.5 6.5 0 0 0 5.5 10.5C5.5 15.2 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2.2"/></svg>
-            <span>명소</span><span class="map-chip-count" id="chipPlacesCount">0</span>
-          </button>
-          <button type="button" class="map-chip map-chip-everyones" id="chipEveryonesMap" aria-haspopup="dialog" aria-controls="everyonesMapSheet" aria-label="모두의 지도 열기" title="모두의 지도">
-            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 4l8 4.2-8 4.2-8-4.2z"/><path d="M4 12.4l8 4.2 8-4.2"/><path d="M4 16.4l8 4.2 8-4.2"/></svg>
-            <span>모두의 지도</span>
-          </button>
+          <button type="button" class="map-chip" id="chipTransit" aria-pressed="false" aria-controls="transitSheet">🚌 대중교통</button>
+          <div class="map-sub-chips" id="mapSubChips" role="group" aria-label="모두의 지도 하위 항목">
+            <button type="button" class="map-chip" id="chipFestivals" aria-pressed="false" aria-label="축제 표시" title="축제 표시"><span>축제</span><span class="map-chip-count" id="chipFestivalsCount">0</span></button>
+            <button type="button" class="map-chip" id="chipPlaces" aria-pressed="false" aria-label="명소 표시" title="명소 표시"><span>명소</span><span class="map-chip-count" id="chipPlacesCount">0</span></button>
+            <button type="button" class="map-chip" id="chipFuel" aria-pressed="false" aria-label="주유소 표시" title="주유소 표시"><span>주유소</span><span class="map-chip-count" id="chipFuelCount">0</span></button>
+            <button type="button" class="map-chip" id="chipMuseum" aria-pressed="false" aria-label="박물관·미술관 표시" title="박물관·미술관 표시"><span>박물관</span><span class="map-chip-count" id="chipMuseumCount">0</span></button>
+            <button type="button" class="map-chip" id="chipFarm" aria-pressed="false" aria-label="체험농장 표시" title="체험농장 표시"><span>체험농장</span><span class="map-chip-count" id="chipFarmCount">0</span></button>
+            <button type="button" class="map-chip" id="chipMarket" aria-pressed="false" aria-label="전통시장 표시" title="전통시장 표시"><span>전통시장</span><span class="map-chip-count" id="chipMarketCount">0</span></button>
+          </div>
         </div>
 
         <div class="nav-stage" id="navStage">
@@ -2769,10 +2818,10 @@ body:not([data-tab="nav"]) .install-nav-pill { display: none; }
         </div>
 
         <!-- v8.1 ② 원탭 시작 레이더 버튼 (GuideAlong 패턴) — 지도 바로 아래 1줄 · 누르면 자동 해설 시작/중지 -->
-        <button type="button" class="companion-radar" id="companionRadar" aria-live="polite" aria-label="자동 해설 시작">
+        <button type="button" class="companion-radar" id="companionRadar" aria-live="polite" aria-label="자동 안내 시작">
           <span class="radar-play" aria-hidden="true"></span>
           <span class="radar-dot" aria-hidden="true"></span>
-          <span id="companionRadarText">자동 해설 시작</span>
+          <span id="companionRadarText">자동 안내 시작</span>
           <span class="radar-stop" id="companionRadarStop" hidden>중지</span>
         </button>
 
@@ -2780,9 +2829,9 @@ body:not([data-tab="nav"]) .install-nav-pill { display: none; }
         <div class="nav-launcher" id="navLauncher" aria-label="상용 내비와 함께 켜 두세요">
           <span class="nav-launcher-note" id="navLauncherNote">내비와 함께 켜 두세요</span>
           <div class="nav-launcher-chips" role="group" aria-label="상용 내비 바로 실행">
-            <a class="nav-launch-chip" id="launchTmap" href="#" data-deeplink="tmap://" data-weblink="#" target="_blank" rel="noopener noreferrer">티맵</a>
-            <a class="nav-launch-chip" id="launchKakao" href="#" data-deeplink="kakaonavi://" data-weblink="#" target="_blank" rel="noopener noreferrer">카카오내비</a>
-            <a class="nav-launch-chip" id="launchNaver" href="#" data-deeplink="nmap://" data-weblink="#" target="_blank" rel="noopener noreferrer">네이버지도</a>
+            <a class="nav-launch-chip" id="launchTmap" href="#" data-deeplink="tmap://" data-weblink="#" target="_blank" rel="noopener noreferrer"><span class="nl-ico" style="background:#1E3A5F" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l6.5 15-6.5-3.5L5.5 19z"/></svg></span>티맵</a>
+            <a class="nav-launch-chip" id="launchKakao" href="#" data-deeplink="kakaomap://open" data-weblink="#" target="_blank" rel="noopener noreferrer"><span class="nl-ico" style="background:#9A6B12" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6-5.4 6-10.5a6 6 0 0 0-12 0C6 15.600 12 21 12 21z"/><circle cx="12" cy="10.500" r="1.8"/></svg></span>카카오지도</a>
+            <a class="nav-launch-chip" id="launchNaver" href="#" data-deeplink="nmap://" data-weblink="#" target="_blank" rel="noopener noreferrer"><span class="nl-ico" style="background:#2F6F62" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5L4 7v12l5-2 6 2 5-2V5l-5 2zM9 5v12M15 7v12"/></svg></span>네이버지도</a>
           </div>
         </div>
 
@@ -3161,7 +3210,7 @@ body:not([data-tab="nav"]) .install-nav-pill { display: none; }
 <div class="menu-scrim" id="menuScrim"></div>
 <aside class="menu-drawer" id="menuDrawer" role="dialog" aria-modal="true" aria-label="설정" aria-hidden="true">
   <div class="menu-head">
-    <span class="menu-title">설정 <small style="font-weight:400">v10.2 · 12.25.</small></span>
+    <span class="menu-title">설정 <small style="font-weight:400">v10.7 · 12.26.</small></span>
     <button type="button" class="icon-btn" id="menuClose" aria-label="메뉴 닫기">✕</button>
   </div>
   <div class="menu-body">
@@ -3387,6 +3436,9 @@ body:not([data-tab="nav"]) .install-nav-pill { display: none; }
   </button>
 </div>
 
+<button type="button" class="map-full-btn" id="mapFullBtn" aria-pressed="false" aria-label="지도 전체창 켜기"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span id="mapFullLabel">전체창</span></button>
+
+<section class="tr-sheet" id="transitSheet" aria-label="대중교통 도착정보" hidden><div class="tr-head"><strong>주변 버스</strong><button type="button" class="tr-btn" id="transitClose" aria-label="대중교통 닫기">✕</button></div><div id="transitBody" aria-live="polite"></div></section>
 <nav class="bottom-tabs" id="bottomTabs" role="tablist" aria-label="화면 전환">
   <!-- v10.1 활성 탭 슬라이딩 캡슐 인디케이터 (setTab → --tab-idx) -->
   <span class="tab-indicator" id="tabIndicator" aria-hidden="true" data-tab="nav" data-index="0"></span>
@@ -9235,7 +9287,7 @@ function radarNextDestination(pos) {
   if (!best) { scan(ALL_PLACES, true); if (!best) scan(CIVIC_PLACES, true); if (!best) scan(ALL_PLACES, false); if (!best) scan(CIVIC_PLACES, false); }
   return best ? { place: best, dist: bestD } : null;
 }
-const RADAR_IDLE_LABEL = '자동 해설 시작';
+const RADAR_IDLE_LABEL = '자동 안내 시작';
 function updateCompanionRadar() {
   const box = document.getElementById('companionRadar');
   const txt = document.getElementById('companionRadarText');
@@ -9263,7 +9315,7 @@ function updateCompanionRadar() {
       }
     }
   }
-  box.setAttribute('aria-label', active ? ('자동 해설 중지 · ' + txt.textContent) : RADAR_IDLE_LABEL);
+  box.setAttribute('aria-label', active ? ('자동 안내 중지 · ' + txt.textContent) : RADAR_IDLE_LABEL);
 }
 
 /* v8.1 원탭 시작 레이더 버튼 — 대기 상태에서 누르면 기존 startDrive() 그대로(오디오 언락 + GPS 추적 + Wake Lock),
@@ -9404,7 +9456,7 @@ function navLaunchConfig(kind, d) {
   }
   if (kind === 'kakao') {
     return {
-      deep: d ? ('kakaonavi://route?ep=' + name + '&x=' + lng + '&y=' + lat) : 'kakaonavi://',
+      deep: d ? ('kakaomap://route?ep=' + lat + ',' + lng + '&by=CAR') : 'kakaomap://open',
       web: d ? ('https://map.kakao.com/link/to/' + name + ',' + lat + ',' + lng) : 'https://map.kakao.com/'
     };
   }
@@ -10776,6 +10828,7 @@ function fuelFetch() {
         mapFuel.at = Date.now();
         mapFuel.updatedAt = parsed.updatedAt;
         mapFuel.stations = parsed.stations;
+        setTimeout(rocSyncMaster, 0);
         mapFuel.center = center;
         fuelWriteCache();
         if (mapFuel.on) fuelRender();
@@ -11184,6 +11237,7 @@ function setFuelLayerOn(on, persist) {
   mapFuel.on = !!on;
   if (persist !== false) { try { localStorage.setItem(FUEL_TOGGLE_KEY, mapFuel.on ? '1' : '0'); } catch (e) {} }
   fuelSyncUI();
+  rocSyncMaster();
   if (mapFuel.on) {
     if (!fuelConnected()) { fuelClearMarkers(); fuelShowNotice('unconnected'); return; }   // 미연결: 가짜 데이터 없이 안내만
     fuelRefresh();
@@ -11830,15 +11884,54 @@ function poiScheduleRender() {
     try { poiRender(); } catch (e) {}
   }, 60);
 }
+/* v10.3 모두의 지도 마스터 토글 — 하위 항목 중 하나라도 켜져 있으면 '켜짐' */
+const ROC_MASTER_KEY = 'rocent_master_prev_v1';
+function rocAnyLayerOn() {
+  return EM_POI_LAYER_IDS.some(function (id) { return !!mapPoi.layers[id]; }) || !!mapFuel.on;
+}
+function rocToggleMaster() {
+  let prev = null;
+  if (rocAnyLayerOn()) {
+    prev = { layers: Object.assign({}, mapPoi.layers), fuel: !!mapFuel.on };
+    try { localStorage.setItem(ROC_MASTER_KEY, JSON.stringify(prev)); } catch (e) {}
+    EM_POI_LAYER_IDS.forEach(function (id) { mapPoi.layers[id] = false; });
+    setFuelLayerOn(false);
+  } else {
+    try { prev = JSON.parse(localStorage.getItem(ROC_MASTER_KEY)); } catch (e) {}
+    const layers = (prev && prev.layers) || { festivals: true, places: true };
+    EM_POI_LAYER_IDS.forEach(function (id) { mapPoi.layers[id] = !!layers[id]; });
+    if (prev && prev.fuel) setFuelLayerOn(true);
+  }
+  poiPersistLayers();
+  poiSyncUI();
+  poiRender();
+  if (typeof renderEveryonesMap === 'function') renderEveryonesMap();
+}
+function rocSyncMaster() {
+  const on = rocAnyLayerOn();
+  const m = document.getElementById('chipEveryonesMap');
+  const sub = document.getElementById('mapSubChips');
+  const st = document.getElementById('mapMasterState');
+  if (m) m.setAttribute('aria-checked', String(on));
+  if (st) st.textContent = on ? '켜짐' : '꺼짐';
+  if (sub) sub.hidden = !on;
+  const set = function (id, pressed, count) {
+    const b = document.getElementById(id);
+    const c = document.getElementById(id + 'Count');
+    if (b) b.setAttribute('aria-pressed', String(!!pressed));
+    if (c) c.textContent = count;
+  };
+  const num = function (n) { return Number(n).toLocaleString('ko-KR'); };
+  const pub = function (kind) { return PUBLIC_PLACES.filter(function (p) { return p.publicKind === kind; }).length; };
+  set('chipFestivals', mapPoi.layers.festivals, num(getActiveFestivals().length));
+  set('chipPlaces', mapPoi.layers.places, num(ALL_PLACES.length + HOT_PLACES.length));
+  set('chipFuel', mapFuel.on, mapFuel.stations.length ? num(mapFuel.stations.length) : '–');
+  set('chipMuseum', mapPoi.layers.museum, num(pub('museum')));
+  set('chipFarm', mapPoi.layers.farm, num(pub('farm')));
+  set('chipMarket', mapPoi.layers.market, num(pub('market')));
+}
 function poiSyncUI() {
-  const fBtn = document.getElementById('chipFestivals');
-  const pBtn = document.getElementById('chipPlaces');
-  if (fBtn) fBtn.setAttribute('aria-pressed', String(!!mapPoi.layers.festivals));
-  if (pBtn) pBtn.setAttribute('aria-pressed', String(!!mapPoi.layers.places));
-  const fC = document.getElementById('chipFestivalsCount');
-  const pC = document.getElementById('chipPlacesCount');
-  if (fC) fC.textContent = String(mapPoi.counts.festivals || 0);
-  if (pC) pC.textContent = String(mapPoi.counts.places || 0);
+  rocSyncMaster();
 }
 function poiPersistLayers() {
   try { localStorage.setItem(POI_LAYERS_KEY, JSON.stringify(mapPoi.layers)); } catch (e) {}
@@ -12202,7 +12295,13 @@ if (chipFestivalsEl) chipFestivalsEl.addEventListener('click', function () { poi
 const chipPlacesEl = document.getElementById('chipPlaces');
 if (chipPlacesEl) chipPlacesEl.addEventListener('click', function () { poiToggleLayer('places'); });
 const chipEveryonesEl = document.getElementById('chipEveryonesMap');
-if (chipEveryonesEl) chipEveryonesEl.addEventListener('click', function () { setEveryonesMapOpen(true); });
+if (chipEveryonesEl) chipEveryonesEl.addEventListener('click', function () { rocToggleMaster(); });
+[['chipMuseum', 'museum'], ['chipFarm', 'farm'], ['chipMarket', 'market']].forEach(function (p) {
+  const el = document.getElementById(p[0]);
+  if (el) el.addEventListener('click', function () { poiToggleLayer(p[1]); });
+});
+const chipFuelEl = document.getElementById('chipFuel');
+if (chipFuelEl) chipFuelEl.addEventListener('click', function () { setFuelLayerOn(!mapFuel.on); });
 const emCloseEl = document.getElementById('emClose');
 if (emCloseEl) emCloseEl.addEventListener('click', function () { setEveryonesMapOpen(false); });
 /* v10.1 지도 레이어 전체 선택 · 전체 해제 */
@@ -12592,8 +12691,73 @@ function rocInitV10Layout() {
   if (note && drive && typeof drive.after === 'function') drive.after(note);
 }
 rocInitV10Layout();
+document.getElementById('mapFullBtn').addEventListener('click', function () { toggleImmersive(); });
+setDockCollapsed(false);
 rocInitSheetGrabDrag();
 rocInitTabGrabs();
+/* v10.6 대중교통 1단계 — TAGO 버스 (인증키는 Worker 시크릿에만) */
+(function () {
+  const API = 'https://rocent-opinet-proxy.atmcasa22.workers.dev/api/transit';
+  const $ = function (id) { return document.getElementById(id); };
+  const sheet = $('transitSheet'), body = $('transitBody'), btn = $('chipTransit');
+  let me = null, timer = 0, seq = 0;
+  const el = function (tag, text, cls) { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+  const meters = function (a, b) { const r = Math.PI / 180; const x = (b.lng - a.lng) * r * Math.cos((a.lat + b.lat) / 2 * r), y = (b.lat - a.lat) * r; return Math.hypot(x, y) * 6371000; };
+  const walkMin = function (m) { return Math.max(1, Math.ceil(m * 1.3 / 67)); };
+  const get = function (url) { return fetch(url, { signal: AbortSignal.timeout(8000) }).then(function (r) { if (!r.ok) throw r.status; return r.json(); }); };
+  function message(t, retry) {
+    body.textContent = ''; body.appendChild(el('p', t, 'tr-msg'));
+    if (retry) { const b = el('button', '다시 시도', 'tr-btn'); b.type = 'button'; b.onclick = retry; body.appendChild(b); }
+  }
+  function fail(e, retry) { message(e === 404 || e === 503 ? '키 대기: 버스 도착정보 중계 서버가 아직 연결되지 않았어요.' : '도착정보를 불러오지 못했어요.', retry); }
+  function stops() {
+    const n = ++seq; clearInterval(timer); message('현 위치를 확인하고 있어요.');
+    if (!navigator.geolocation) return message('이 브라우저에서는 위치를 확인할 수 없어요.');
+    navigator.geolocation.getCurrentPosition(function (p) {
+      if (n !== seq) return;
+      me = { lat: p.coords.latitude, lng: p.coords.longitude };
+      get(API + '/stops?lat=' + me.lat.toFixed(5) + '&lng=' + me.lng.toFixed(5)).then(function (d) {
+        if (n !== seq) return;
+        const list = d.stops.map(function (s) { s.m = meters(me, s); return s; }).sort(function (a, b) { return a.m - b.m; }).slice(0, 6);
+        if (!list.length) return message('반경 500m에서 조회되는 정류장이 없어요. 서울 등은 아직 지원하지 않을 수 있어요.', stops);
+        body.textContent = '';
+        list.forEach(function (s) {
+          const b = el('button', '', 'tr-row'); b.type = 'button';
+          b.appendChild(el('strong', s.name)); b.appendChild(el('span', '도보 약 ' + walkMin(s.m) + '분'));
+          b.onclick = function () { arrivals(s); }; body.appendChild(b);
+        });
+      }).catch(function (e) { if (n === seq) fail(e, stops); });
+    }, function () { if (n === seq) message('위치 권한을 허용해 주세요.', stops); }, { enableHighAccuracy: true, timeout: 10000 });
+  }
+  function arrivals(s) {
+    const n = ++seq, walk = walkMin(s.m); clearInterval(timer);
+    const load = function () {
+      get(API + '/arrivals?city=' + encodeURIComponent(s.city) + '&node=' + encodeURIComponent(s.id)).then(function (d) {
+        if (n !== seq) return;
+        body.textContent = '';
+        const back = el('button', '‹ 정류장 목록', 'tr-btn'); back.type = 'button'; back.onclick = stops; body.appendChild(back);
+        body.appendChild(el('p', s.name + ' · 도보 약 ' + walk + '분', 'tr-title'));
+        d.arrivals.sort(function (a, b) { return a.sec - b.sec; }).forEach(function (a) {
+          const min = Math.floor(a.sec / 60), row = el('div', '', 'tr-row' + (min < walk ? ' tr-miss' : ''));
+          row.appendChild(el('strong', a.route + '번'));
+          row.appendChild(el('span', (min < 1 ? '곧 도착' : min + '분 후') + ' · ' + a.stopsAway + '정거장 전' + (min < walk ? ' · 놓칠 수 있음' : '')));
+          body.appendChild(row);
+        });
+        if (!d.arrivals.length) body.appendChild(el('p', '지금 도착 예정인 버스가 없어요.', 'tr-msg'));
+        const link = function (t, href) { const a = el('a', t, 'tr-btn'); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; body.appendChild(a); };
+        const name = encodeURIComponent(s.name.replace(/,/g, ' '));
+        link('정류장까지 도보 길찾기', 'https://map.kakao.com/link/by/walk/' + encodeURIComponent('현위치') + ',' + me.lat + ',' + me.lng + '/' + name + ',' + s.lat + ',' + s.lng);
+        link('주변 지하철역 찾기', 'https://map.kakao.com/link/search/' + encodeURIComponent(s.name + ' 지하철역'));
+      }).catch(function (e) { if (n === seq) { clearInterval(timer); fail(e, function () { arrivals(s); }); } });
+    };
+    message('도착정보를 불러오고 있어요.'); load();
+    timer = setInterval(function () { if (!document.hidden) load(); }, 30000);
+  }
+  const close = function () { seq++; clearInterval(timer); sheet.hidden = true; btn.setAttribute('aria-pressed', 'false'); };
+  btn.addEventListener('click', function () { if (!sheet.hidden) return close(); sheet.hidden = false; btn.setAttribute('aria-pressed', 'true'); stops(); });
+  $('transitClose').addEventListener('click', close);
+})();
+
 
 /* ==========================================================================
    v10.1 (12.25.) — 지도 빈 공간 터치 몰입(전체화면) 토글 · 하단 메뉴바 모션 디테일
@@ -12612,6 +12776,12 @@ function setImmersive(on) {
   const cur = document.body.classList.contains('is-immersive');
   if (cur !== next) document.body.classList.toggle('is-immersive', next);
   if (document.body.dataset) document.body.dataset.immersive = next ? '1' : '';
+  const fb = document.getElementById('mapFullBtn');
+  if (fb) {
+    fb.setAttribute('aria-pressed', String(next));
+    fb.setAttribute('aria-label', next ? '지도 전체창 끄기' : '지도 전체창 켜기');
+    document.getElementById('mapFullLabel').textContent = next ? '닫기' : '전체창';
+  }
   if (next && typeof setTabbarCompact === 'function') setTabbarCompact(false);
   if (next) {
     /* 들어가는 순간 지도 위에 떠 있던 날씨·유가 카드는 닫는다(나중에 열린 카드도 다음 틱에 정리) */
@@ -12769,7 +12939,7 @@ openModeIntroIfFirst();
 updateCompanionRadar();
 
 /* ---------- PWA: 홈 화면에 추가 한 줄 안내 + 서비스워커 등록 ---------- */
-let deferredInstallPrompt = null;
+let deferredInstallPrompt = window.__rocBip || null;
 function isStandaloneMode() {
   try {
     if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
@@ -12846,7 +13016,7 @@ initInstallBanner();
    · beforeinstallprompt 를 캡처해 버튼 한 번으로 prompt() 실행 · 미지원/아이폰은 방법 미니 시트
    · display-mode: standalone / navigator.standalone 설치 환경에서는 자동 숨김
    ========================================================================== */
-var ROC_IDLE_MS = 15000;
+var ROC_IDLE_MS = 5000;
 var rocIdleTimer = 0;
 var rocInstallDone = false;
 function isIdleDimActive() {
@@ -12904,9 +13074,41 @@ function rocInstallGuideOpen() {
   const g = document.getElementById('installGuideSheet');
   return !!(g && g.hidden === false);
 }
+/* v10.3 접속 환경별 설치 안내 — 설치가 불가능한 환경에서는 이유와 다음 행동을 먼저 표시 */
+function rocGuideForEnv(g) {
+  const ua = navigator.userAgent || '';
+  const ios = /iphone|ipad|ipod/i.test(ua);
+  const kakao = /KAKAOTALK/i.test(ua);
+  const inApp = kakao || /NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|; wv\)/i.test(ua);
+  const web = /^https?:$/.test(location.protocol);
+  const meta = document.querySelector('meta[property="og:url"]');
+  const url = web ? location.href.split('#')[0] : (meta ? meta.content : '');
+  const lead = document.getElementById('installGuideLead');
+  const act = document.getElementById('installGuideAct');
+  const steps = g.querySelectorAll('.install-guide-step');
+  const copy = function () {
+    const done = function () { act.textContent = '주소를 복사했어요'; };
+    const fail = function () { lead.textContent = '아래 주소를 직접 입력해 주세요: ' + url; };
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, fail); else fail();
+  };
+  steps.forEach(function (el, i) { el.hidden = web && !inApp && (ios ? i !== 0 : i !== 1); });
+  act.hidden = true;
+  if (!web) {
+    lead.textContent = '지금은 파일로 열려 있어 설치할 수 없어요. 인터넷 주소로 접속한 뒤 추가해 주세요.';
+    act.textContent = '접속 주소 복사'; act.onclick = copy; act.hidden = !url;
+  } else if (inApp) {
+    lead.textContent = '앱 안의 브라우저에서는 설치할 수 없어요. ' + (ios ? 'Safari' : 'Chrome') + '에서 열어 주세요.';
+    act.textContent = kakao ? '외부 브라우저로 열기' : '주소 복사';
+    act.onclick = kakao ? function () { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url); } : copy;
+    act.hidden = false;
+  } else {
+    lead.textContent = ios ? '아이폰은 버튼으로 바로 설치할 수 없어요. 아래 순서로 직접 추가해 주세요.' : '설치 창이 뜨지 않으면 아래 순서로 추가해 주세요. 이미 설치되어 있는지도 확인해 주세요.';
+  }
+}
 function openInstallGuide() {
   const g = document.getElementById('installGuideSheet');
   if (!g) return;
+  try { rocGuideForEnv(g); } catch (e) {}
   g.hidden = false;
   g.setAttribute('aria-hidden', 'false');
 }
@@ -12974,6 +13176,28 @@ function rocInitInstallPromo() {
 }
 rocInitIdleDim();
 rocInitInstallPromo();
+
+/* v10.3 지도를 끌거나 확대하는 동안 하단 메뉴바·음성안내 창 숨김 → 손을 뗀 뒤 2.5초 후 복귀 */
+(function () {
+  const map = document.getElementById('navMap');
+  if (!map) return;
+  let start = null, timer = 0;
+  const hide = function () { clearTimeout(timer); document.body.classList.add('is-map-viewing'); };
+  const later = function () {
+    start = null;
+    if (!document.body.classList.contains('is-map-viewing')) return;
+    clearTimeout(timer);
+    timer = setTimeout(function () { document.body.classList.remove('is-map-viewing'); }, 2500);
+  };
+  const opt = { capture: true, passive: true };
+  map.addEventListener('pointerdown', function (e) { start = { x: e.clientX, y: e.clientY }; }, opt);
+  map.addEventListener('pointermove', function (e) {
+    if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8) hide();
+  }, opt);
+  map.addEventListener('touchmove', function () { hide(); }, opt);
+  map.addEventListener('wheel', function () { hide(); later(); }, opt);
+  ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(function (t) { window.addEventListener(t, later, opt); });
+})();
 
 // 서비스워커: HTTPS·localhost에서만 등록 (그 밖의 환경에서는 조용힐 건너뜀)
 try {

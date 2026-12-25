@@ -1,5 +1,5 @@
 /*!
- * 모두의 지도 공공데이터 API 허브 (v10.1) — public-api-hub.js
+ * 모두의 지도 공공데이터 API 허브 (v10.7) — public-api-hub.js
  * ----------------------------------------------------------------------------
  * 대한민국 공공기관 API를 하나의 어댑터 스키마로 관리하는 정직한 연결 지도입니다.
  *  - 허위 데이터·가짜 엔드포인트·가짜 키 0건: 연결되지 않은 API는 configured:false,
@@ -30,8 +30,8 @@
 (function (global) {
   'use strict';
 
-  var HUB_VERSION = '10.2';
-  var HUB_UPDATED = '2026-12-25';
+  var HUB_VERSION = '10.7';
+  var HUB_UPDATED = '2026-12-26';
 
   /* 어댑터 공통 스키마 — 모든 항목이 같은 필드 집합을 갖습니다 */
   var SCHEMA = [
