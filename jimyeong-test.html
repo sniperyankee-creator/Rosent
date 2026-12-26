@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>국가지명 항목 확인</title>
+<h3>국가지명 API 항목 확인 (세종청사 주변)</h3>
+<pre id="o" style="white-space:pre-wrap;word-break:break-all">불러오는 중…</pre>
+<script>
+const out=document.getElementById('o');
+const t=setTimeout(()=>out.textContent='응답 없음: 접속 주소·키 설정을 확인해 주세요.',10000);
+function show(d){
+  clearTimeout(t);
+  const r=d&&d.response;
+  if(!r||r.status!=='OK'){out.textContent=JSON.stringify(r||d,null,2);return;}
+  const f=r.result.featureCollection.features;
+  out.textContent='건수: '+f.length+'\n항목: '+Object.keys(f[0].properties).join(', ')+'\n\n'+JSON.stringify(f.slice(0,5).map(x=>x.properties),null,2);
+}
+const s=document.createElement('script');
+s.src='https://api.vworld.kr/req/data?service=data&version=2.0&request=GetFeature&format=json&size=20&data=LT_P_NSNMSSITENM&geomFilter=BOX(127.23,36.47,127.30,36.53)&key=341293F0-8E1E-4132-B71E-B0D3F1A7CD7A&domain='+encodeURIComponent(location.hostname)+'&callback=show';
+s.onerror=()=>out.textContent='호출 실패';
+document.head.appendChild(s);
+</script>

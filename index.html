@@ -2663,6 +2663,36 @@ body.is-immersive .leaflet-origins-pane * { pointer-events: none !important; }
 @media (prefers-reduced-motion: reduce) { .origin-tts-btn { transition: none !important; } }
 </style>
 
+<!-- v10.14 (12.26.) 주행 따라가기 — 내 위치 추적·자동 안내 중 지도가 내 위치를 따라가고, 손으로 옮기면 멈췄다가 '◎ 내 위치로' 버튼으로 복귀 -->
+<style id="v10-14-follow">
+/* ==========================================================================
+   v10.14 (12.26.) 주행 따라가기 — '◎ 내 위치로' 복귀 버튼
+   · 지도는 warm editorial / Liquid Glass 톤(네이비 알약 + 글래스 헤어라인 + inset 하이라이트)
+   · 기본: 하단 독 스택(--dock-stack-h 241px) 바로 위 + 가운데 정렬 → 하단 탭·미니 플레이어·레이더·런처와 겹침 0
+   · 접힌 독(body[data-dock="collapsed"])이면 슬림 필 바로 위로 내려감 · 토스트(z 1500) 아래 z 1200
+   · 지도 탭 밖 · 몰입 모드(is-immersive) 에서는 숨김
+   ========================================================================== */
+#followResumeBtn {
+  position: fixed; left: 50%; bottom: calc(var(--dock-stack-h) + 14px + var(--safe-bottom));
+  transform: translateX(-50%); z-index: 1200;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 46px; margin: 0; padding: 0 22px;
+  border: 1px solid var(--glass-border); border-radius: 999px;
+  background: var(--accent); color: var(--accent-ink);
+  font-family: var(--font); font-size: 14px; font-weight: 700; letter-spacing: -0.01em; line-height: 1;
+  white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  box-shadow: var(--glass-highlight), var(--shadow-float);
+  transition: opacity .22s ease, transform .22s ease;
+}
+#followResumeBtn[hidden] { display: none; }
+#followResumeBtn:active { transform: translateX(-50%) scale(.96); }
+body[data-dock="collapsed"] #followResumeBtn { bottom: calc(var(--dock-collapsed-h) + 14px + var(--safe-bottom)); }
+body:not([data-tab="nav"]) #followResumeBtn { display: none; }
+body.is-immersive #followResumeBtn { opacity: 0 !important; pointer-events: none !important; }
+body.is-immersive #followResumeBtn * { pointer-events: none !important; }
+@media (prefers-reduced-motion: reduce) { #followResumeBtn { transition: none !important; } }
+</style>
+
 <body data-mode="family" data-tab="nav">
 
 <!-- v10.2 유휴 자동 디밍 오버레이(터치 통과 · 15초 유휴 시 opacity .24) -->
@@ -3317,7 +3347,7 @@ body.is-immersive .leaflet-origins-pane * { pointer-events: none !important; }
 <div class="menu-scrim" id="menuScrim"></div>
 <aside class="menu-drawer" id="menuDrawer" role="dialog" aria-modal="true" aria-label="설정" aria-hidden="true">
   <div class="menu-head">
-    <span class="menu-title">설정 <small style="font-weight:400">v10.13 · 12.26.</small></span>
+    <span class="menu-title">설정 <small style="font-weight:400">v10.14 · 12.26.</small></span>
     <button type="button" class="icon-btn" id="menuClose" aria-label="메뉴 닫기">✕</button>
   </div>
   <div class="menu-body">
@@ -7597,11 +7627,40 @@ function endDrive(showStatus) {
 }
 
 /* ---------- GPS & simulation ---------- */
+/* v10.14 주행 따라가기: 내 위치 추적·자동 안내 중 지도가 내 위치를 따라가고, 지도를 손으로 옮기면 멈췄다가 '◎ 내 위치로' 버튼으로 복귀 */
+let followPaused = false, followZoomed = false, followBoundMap = null;
+function followButton(show) {
+  let b = document.getElementById('followResumeBtn');
+  if (!b) {
+    if (!show) return;
+    b = document.createElement('button');
+    b.id = 'followResumeBtn'; b.type = 'button'; b.textContent = '◎ 내 위치로';
+    b.setAttribute('aria-label', '◎ 내 위치로 — 내 위치 따라가기 다시 시작');
+    b.addEventListener('click', () => { followPaused = false; followZoomed = false; followMe(); });
+    document.body.appendChild(b);
+  }
+  b.hidden = !show;
+}
+function followMe() {
+  if (state.watchId == null || state.userLat == null || state.userLng == null || !navHasLeaflet()) return;
+  const m = navEnsureMap();
+  if (!m) return;
+  if (followBoundMap !== m) {
+    followBoundMap = m;
+    if (typeof m.on === 'function') m.on('dragstart', () => { if (state.watchId != null) { followPaused = true; followButton(true); } });
+  }
+  followButton(followPaused);
+  if (followPaused) return;
+  if (typeof m.setView === 'function') m.setView([state.userLat, state.userLng], followZoomed ? (typeof m.getZoom === 'function' ? m.getZoom() : 16) : 16);
+  followZoomed = true;
+}
+
 function onPosition(pos) {
   state.userLat = pos.coords.latitude;
   state.userLng = pos.coords.longitude;
   if (pos.coords && pos.coords.accuracy != null) navState.gpsAccuracy = Number(pos.coords.accuracy) || 0;
   if (typeof updateUserGpsDot === 'function') updateUserGpsDot(pos.coords.latitude, pos.coords.longitude, pos.coords && pos.coords.accuracy);
+  followMe();
   if (typeof onFuelGpsUpdate === 'function') onFuelGpsUpdate(pos.coords.latitude, pos.coords.longitude);
   if (typeof renderLiveTicker === 'function') renderLiveTicker();
   if (typeof updateCompanionRadar === 'function') updateCompanionRadar();
@@ -7637,6 +7696,7 @@ function stopGps() {
     navigator.geolocation.clearWatch(state.watchId);
   }
   state.watchId = null;
+  followPaused = false; followZoomed = false; followButton(false);
   const b = document.getElementById('gpsBtn');
   b.classList.remove('warn');
   b.classList.remove('is-stop');

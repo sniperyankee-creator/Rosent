@@ -96,8 +96,10 @@
    - v32: v10.13 (12.26.) — ⛰️ 전국 산·강·고개·지명 유래 레이어(place-origins.js 377곳 = 산 125 + 강·고개·폭포·섬·마을·지명 252 · 기존 121곳 그대로 + 241곳 추가 · '산·강·고개·지명 유래' 라벨) ·
      줌 연동 상한 확대(z10~11 산 최대 12 + 지명 최대 10 · z>=12 짧은 유래 한 줄 화면당 최대 22) · 검색어에 유래·이야기 포함 · 지명 유래·역사 해설 안내 문구 ·
      설정 v10.13 · 12.26. · public-api-hub.js 10.13(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 셸 파일 목록은 v31과 동일)
+   - v33: v10.14 (12.26.) — 🧭 주행 따라가기 — 내 위치 추적·자동 안내(GPS watch) 중 지도가 내 위치를 따라가고(첫 수신 z16 · 이후 현재 줌 유지) · 지도를 손으로 옮기면(dragstart) 따라가기 일시정지 + '◎ 내 위치로' 버튼(#followResumeBtn · 하단 독 스택 바로 위 글래스 알약 · z-index 1200) · 버튼 탭 → 다시 따라가기 · 내 위치 추적 중지(stopGps · clearWatch) 시 버튼 숨김·상태 초기화 ·
+     설정 v10.14 · 12.26. · public-api-hub.js 10.14(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 셸 파일 목록은 v32와 동일 · 테스트 페이지 jimyeong-test.html 은 프리캐시 제외)
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v32';
+const CACHE = 'rocent-pwa-v33';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',
