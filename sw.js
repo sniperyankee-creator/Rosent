@@ -98,8 +98,10 @@
      설정 v10.13 · 12.26. · public-api-hub.js 10.13(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 셸 파일 목록은 v31과 동일)
    - v33: v10.14 (12.26.) — 🧭 주행 따라가기 — 내 위치 추적·자동 안내(GPS watch) 중 지도가 내 위치를 따라가고(첫 수신 z16 · 이후 현재 줌 유지) · 지도를 손으로 옮기면(dragstart) 따라가기 일시정지 + '◎ 내 위치로' 버튼(#followResumeBtn · 하단 독 스택 바로 위 글래스 알약 · z-index 1200) · 버튼 탭 → 다시 따라가기 · 내 위치 추적 중지(stopGps · clearWatch) 시 버튼 숨김·상태 초기화 ·
      설정 v10.14 · 12.26. · public-api-hub.js 10.14(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 셸 파일 목록은 v32와 동일 · 테스트 페이지 jimyeong-test.html 은 프리캐시 제외)
+   - v34: v10.15 (12.26.) — 지도앱 버튼 브랜드 색상 — 외부 지도 런처(티맵·카카오맵·네이버지도 .nl-ico)와 길찾기·지도 버튼(#navTmapLink·#navKakaoLink·#navNaverLink·#mapKakao·#mapNaver·.fuel-link.kakao·.fuel-link.naver)을 각 지도앱 공식 브랜드 컬러로(티맵 #14246B→#00A66A 그라디언트 · 카카오맵 #FEE500 · 네이버지도 #07864A · <style id="v10-15-mapapp-colors">) ·
+     설정 v10.15 · 12.26. · public-api-hub.js 10.15(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 셸 파일 목록은 v33과 동일 · 테스트 페이지 jimyeong-test.html 은 프리캐시 제외)
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v33';
+const CACHE = 'rocent-pwa-v34';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',

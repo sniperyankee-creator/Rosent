@@ -2693,6 +2693,14 @@ body.is-immersive #followResumeBtn * { pointer-events: none !important; }
 @media (prefers-reduced-motion: reduce) { #followResumeBtn { transition: none !important; } }
 </style>
 
+<!-- v10.15 (12.26.) 지도앱 버튼 브랜드 색상 — 티맵·카카오맵·네이버지도 런처와 길찾기 버튼을 각 지도앱 공식 브랜드 컬러로 -->
+<style id="v10-15-mapapp-colors">
+/* v10.15 (12.26.) 지도앱 버튼 브랜드 색상 */
+#navTmapLink,#launchTmap .nl-ico{background:linear-gradient(135deg,#14246B 45%,#00A66A)!important;color:#fff!important;border-color:transparent!important}
+#navKakaoLink,#mapKakao,.fuel-link.kakao,#launchKakao .nl-ico{background:#FEE500!important;color:#191919!important;border-color:transparent!important}
+#navNaverLink,#mapNaver,.fuel-link.naver,#launchNaver .nl-ico{background:#07864A!important;color:#fff!important;border-color:transparent!important}
+</style>
+
 <body data-mode="family" data-tab="nav">
 
 <!-- v10.2 유휴 자동 디밍 오버레이(터치 통과 · 15초 유휴 시 opacity .24) -->
@@ -3347,7 +3355,7 @@ body.is-immersive #followResumeBtn * { pointer-events: none !important; }
 <div class="menu-scrim" id="menuScrim"></div>
 <aside class="menu-drawer" id="menuDrawer" role="dialog" aria-modal="true" aria-label="설정" aria-hidden="true">
   <div class="menu-head">
-    <span class="menu-title">설정 <small style="font-weight:400">v10.14 · 12.26.</small></span>
+    <span class="menu-title">설정 <small style="font-weight:400">v10.15 · 12.26.</small></span>
     <button type="button" class="icon-btn" id="menuClose" aria-label="메뉴 닫기">✕</button>
   </div>
   <div class="menu-body">
