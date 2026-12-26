@@ -3355,7 +3355,7 @@ body.is-immersive #followResumeBtn * { pointer-events: none !important; }
 <div class="menu-scrim" id="menuScrim"></div>
 <aside class="menu-drawer" id="menuDrawer" role="dialog" aria-modal="true" aria-label="설정" aria-hidden="true">
   <div class="menu-head">
-    <span class="menu-title">설정 <small style="font-weight:400">v10.17 · 12.27.</small></span>
+    <span class="menu-title">설정 <small style="font-weight:400">v10.19 · 12.27.</small></span>
     <button type="button" class="icon-btn" id="menuClose" aria-label="메뉴 닫기">✕</button>
   </div>
   <div class="menu-body">
@@ -13923,6 +13923,100 @@ try {
     });
   }
 } catch (e) {}
+</script>
+<!-- v10.19 이동 도우미 (걷기·달리기·자전거·화물차) -->
+<style>
+#wkBtn{position:fixed;left:12px;top:55%;z-index:1000;border:0;border-radius:22px;padding:11px 14px;background:#0f7b6c;color:#fff;font-weight:700;box-shadow:0 4px 14px #0004}
+body:not([data-tab="nav"]) #wkBtn{display:none}
+body.is-immersive #wkBtn{opacity:0;pointer-events:none}
+#wkPanel{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:440px;margin:auto;max-height:70vh;overflow:auto;z-index:1350;background:#fff;color:#17212b;border-radius:18px;padding:16px;box-shadow:0 8px 30px #0006}
+#wkPanel[hidden]{display:none}
+#wkPanel h3{margin:0 0 10px;font-size:17px}
+#wkStat{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-bottom:10px}
+#wkStat b{display:block;font-size:22px}
+.wkRow{display:flex;gap:8px;margin-top:8px}
+.wkRow>*{flex:1;text-align:center;border:1px solid #cfd8dc;border-radius:12px;padding:10px;background:#f5f7f8;color:#17212b;font-size:14px;text-decoration:none}
+#wkMsg{font-size:13px;margin:8px 0 0}
+#wkList a{display:block;padding:8px 0;border-bottom:1px solid #e3e8ea;color:#0b5cad;font-size:14px}
+@media(prefers-color-scheme:dark){#wkPanel{background:#1b232b;color:#eef2f4}.wkRow>*{background:#27323c;color:#eef2f4;border-color:#3d4a55}#wkList a{color:#8cc4ff}}
+</style>
+<button type="button" id="wkBtn">🚶🚲🚚 이동 도우미</button>
+<div id="wkPanel" role="dialog" aria-label="이동 도우미" hidden>
+<h3>걷기·달리기·자전거</h3>
+<div id="wkStat"><div><b id="wkD">0.00</b>km</div><div><b id="wkT">0:00</b>시간</div><div><b id="wkP">–</b>분/km</div></div>
+<div class="wkRow"><button type="button" id="wkGo">시작</button><button type="button" id="wkClose">닫기</button></div>
+<div class="wkRow"><button type="button" data-k="toilets">🚻 화장실</button><button type="button" data-k="drinking_water">🚰 음수대</button></div>
+<div class="wkRow"><button type="button" id="wkShare">📍 내 위치 공유</button><a href="tel:119">🚨 119 전화</a></div>
+<h3 style="margin-top:14px">자전거</h3>
+<div class="wkRow"><button type="button" data-k="pump">🔧 공기주입·수리대</button><button type="button" data-k="shop">🚲 자전거점</button></div>
+<div class="wkRow"><a href="https://www.bike.go.kr" target="_blank" rel="noopener">국토종주 자전거길</a></div>
+<h3 style="margin-top:14px">화물차</h3>
+<div class="wkRow"><button type="button" id="trGo">⏱ 2시간 운전 알림 시작</button></div>
+<div class="wkRow"><button type="button" data-k="rest">🅿️ 휴게소·쉼터</button><a href="https://map.kakao.com/link/search/%ED%99%94%EB%AC%BC%EC%B0%A8%ED%9C%B4%EA%B2%8C%EC%86%8C" target="_blank" rel="noopener">화물차 휴게소</a></div>
+<p style="font-size:13px;line-height:1.6">· 2시간 연속운전 후 15분 이상 휴식 (불가피한 사유 시 1시간 연장, 이후 30분 이상 휴식)<br>· 운행제한: 축하중 10톤·총중량 40톤·폭 2.5m·높이 4.0m·길이 16.7m 초과<br>· 조작은 정차 중에만 · <a href="https://www.ospermit.go.kr" target="_blank" rel="noopener">운행허가 신청</a></p>
+<p id="wkMsg">화면을 켜 둔 상태에서 거리가 측정됩니다.</p>
+<div id="wkList"></div>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+let watch=null,timer=null,t0=0,dist=0,last=null,km=1,lock=null,layer=null;
+const msg=s=>$('wkMsg').textContent=s;
+const m=(a,b)=>{const r=Math.PI/180,x=(b[1]-a[1])*r*Math.cos((a[0]+b[0])*r/2),y=(b[0]-a[0])*r;return Math.hypot(x,y)*6371000};
+const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const here=()=>new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>ok([p.coords.latitude,p.coords.longitude]),no,{enableHighAccuracy:true,timeout:10000}):no());
+function draw(){const s=(Date.now()-t0)/1000;$('wkD').textContent=(dist/1000).toFixed(2);$('wkT').textContent=clock(s);$('wkP').textContent=dist>50?clock(s/(dist/1000)):'–'}
+function stop(){navigator.geolocation.clearWatch(watch);clearInterval(timer);watch=null;if(lock){lock.release().catch(()=>{});lock=null}$('wkGo').textContent='시작'}
+$('wkGo').onclick=async()=>{
+ if(watch!==null){stop();msg('측정을 마쳤습니다.');return}
+ if(!navigator.geolocation){msg('위치 기능을 지원하지 않는 기기입니다.');return}
+ dist=0;last=null;km=1;t0=Date.now();$('wkGo').textContent='정지';msg('측정 중 · 1km마다 음성으로 알려드립니다.');
+ watch=navigator.geolocation.watchPosition(p=>{
+  if(p.coords.accuracy>30)return;
+  const c=[p.coords.latitude,p.coords.longitude];
+  if(!last){last=c;return}
+  const d=m(last,c);if(d<5)return;
+  dist+=d;last=c;draw();
+  if(dist>=km*1000){if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(km+'킬로미터, '+Math.floor((Date.now()-t0)/60000)+'분 지났습니다.');u.lang='ko-KR';speechSynthesis.speak(u)}km++}
+ },()=>{stop();msg('위치 권한을 확인해 주세요.')},{enableHighAccuracy:true});
+ timer=setInterval(draw,1000);
+ try{lock=await navigator.wakeLock.request('screen')}catch(e){}
+};
+const KINDS={toilets:['화장실',1500,['node[amenity=toilets]']],drinking_water:['음수대',1500,['node[amenity=drinking_water]']],
+ pump:['공기주입·수리대',3000,['node[amenity=compressed_air]','node[amenity=bicycle_repair_station]']],
+ shop:['자전거점',3000,['nwr[shop=bicycle]']],rest:['휴게소·쉼터',30000,['nwr[highway=rest_area]','nwr[highway=services]']]};
+document.querySelectorAll('#wkPanel [data-k]').forEach(btn=>btn.onclick=async()=>{
+ const [name,r,f]=KINDS[btn.dataset.k];$('wkList').textContent='';msg('주변 '+name+' 찾는 중…');$('wkMsg').scrollIntoView({block:'nearest'});
+ let c;try{c=await here()}catch(e){msg('위치 권한을 확인해 주세요.');return}
+ try{
+  const q='[out:json][timeout:15];('+f.map(x=>x+`(around:${r},${c[0]},${c[1]});`).join('')+');out center 200;';
+  const res=await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q));
+  if(!res.ok)throw 0;
+  const list=(await res.json()).elements.map(e=>{const p=e.center||e;return {n:(e.tags&&e.tags.name)||name,c:[p.lat,p.lon],d:m(c,[p.lat,p.lon])}}).sort((a,b)=>a.d-b.d).slice(0,5);
+  msg(list.length?'가까운 순 (직선거리, 진행 방향 미반영) · 출처 OpenStreetMap, 누락 가능':r/1000+'km 안에 등록된 '+name+' 정보가 없습니다.');
+  list.forEach(x=>{const a=document.createElement('a');a.href='https://map.kakao.com/link/to/'+encodeURIComponent(x.n)+','+x.c[0]+','+x.c[1];a.target='_blank';a.rel='noopener';a.textContent=x.n+' · '+Math.round(x.d)+'m · 길찾기';$('wkList').appendChild(a)});
+  if(typeof navState!=='undefined'&&navState.map&&window.L){if(layer)layer.remove();layer=L.layerGroup(list.map(x=>L.circleMarker(x.c,{radius:8,color:'#0f7b6c'}).bindTooltip(x.n))).addTo(navState.map)}
+ }catch(e){msg('검색에 실패했습니다. 잠시 후 다시 눌러 주세요.')}
+});
+let trip=null,end=0;
+const say=t=>{msg(t);if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';speechSynthesis.speak(u)}};
+$('trGo').onclick=()=>{
+ if(trip){clearInterval(trip);trip=null;$('trGo').textContent='⏱ 2시간 운전 알림 시작';return}
+ end=Date.now()+7200000;let warned=false;say('운전 알림을 시작합니다.');
+ trip=setInterval(()=>{const left=end-Date.now();
+  $('trGo').textContent='휴식까지 '+clock(Math.max(0,left)/1000/60)+' (시:분) · 누르면 종료';
+  if(!warned&&left<=900000){warned=true;say('15분 안에 쉴 곳을 정하세요.')}
+  if(left<=0){clearInterval(trip);trip=null;$('trGo').textContent='⏱ 2시간 운전 알림 시작';say('2시간이 지났습니다. 15분 이상 쉬어 주세요.')}
+ },1000);
+};
+$('wkShare').onclick=async()=>{
+ let c;try{c=await here()}catch(e){msg('위치 권한을 확인해 주세요.');return}
+ const url='https://map.kakao.com/link/map/'+encodeURIComponent('내 위치')+','+c[0]+','+c[1];
+ try{if(navigator.share)await navigator.share({title:'내 위치',url});else{await navigator.clipboard.writeText(url);msg('위치 링크를 복사했습니다.')}}catch(e){}
+};
+$('wkBtn').onclick=()=>{$('wkPanel').hidden=false};
+$('wkClose').onclick=()=>{$('wkPanel').hidden=true};
+})();
 </script>
 </body>
 </html>

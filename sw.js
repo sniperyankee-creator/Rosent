@@ -104,8 +104,12 @@
      설정 v10.16 · 12.26. · public-api-hub.js 10.16(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 셸 파일 목록은 v34와 동일 · 테스트 페이지 jimyeong-test.html 은 프리캐시 제외)
    - v36: v10.17 (12.27.) — 모두의 지도 마스터 토글 판정 수정 — rocAnyLayerOn() 에서 주유소(mapFuel.on) 단독 켜짐은 마스터 '켜짐'으로 보지 않음(|| !!mapFuel.on 제거 · 축제·명소·박물관·체험농장·전통시장·행정구역·블랙아이스 레이어 또는 산·강·고개·지명 유래 레이어만 판정) ·
      설정 v10.17 · 12.27. · public-api-hub.js 10.17(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 셸 파일 목록은 v35와 동일 · 테스트 페이지 jimyeong-test.html 은 프리캐시 제외)
+   - v37: v10.19 (12.27.) — 🚶🚲🚚 이동 도우미(걷기·달리기·자전거·화물차) — 거리·시간·페이스 측정(오차 >30m 위치 무시 · 1km TTS · Wake Lock) ·
+     주변 화장실·음수대·공기주입·수리대·자전거점·휴게소/쉼터(Overpass API · 지도 circleMarker) · 내 위치 공유 · 119 전화 ·
+     화물차 2시간 연속운전 알림·15분 전 예고·운행제한/운행허가 안내 · #wkBtn z-index 1000(nav 탭 전용 · 몰입 모드 숨김) · #wkPanel z-index 1350 ·
+     설정 v10.19 · 12.27. · public-api-hub.js 10.19(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 셸 파일 목록은 v36과 동일 · 테스트 페이지 jimyeong-test.html 은 프리캐시 제외)
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v36';
+const CACHE = 'rocent-pwa-v37';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',
