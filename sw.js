@@ -100,8 +100,10 @@
      설정 v10.14 · 12.26. · public-api-hub.js 10.14(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 셸 파일 목록은 v32와 동일 · 테스트 페이지 jimyeong-test.html 은 프리캐시 제외)
    - v34: v10.15 (12.26.) — 지도앱 버튼 브랜드 색상 — 외부 지도 런처(티맵·카카오맵·네이버지도 .nl-ico)와 길찾기·지도 버튼(#navTmapLink·#navKakaoLink·#navNaverLink·#mapKakao·#mapNaver·.fuel-link.kakao·.fuel-link.naver)을 각 지도앱 공식 브랜드 컬러로(티맵 #14246B→#00A66A 그라디언트 · 카카오맵 #FEE500 · 네이버지도 #07864A · <style id="v10-15-mapapp-colors">) ·
      설정 v10.15 · 12.26. · public-api-hub.js 10.15(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 셸 파일 목록은 v33과 동일 · 테스트 페이지 jimyeong-test.html 은 프리캐시 제외)
+   - v35: v10.16 (12.26.) — 📍 GPS 정확도 개선 — 오차 1km 초과 위치(기지국·IP 추정)는 내 위치로 쓰지 않음(watchPosition onPosition 가드 · '위치 정확도가 낮아요 (오차 약 Nkm)' 안내) · 첫 로드 파란 점 initGpsDotOnLoad 도 1km 초과 무시 · 수동 위치 조회 locateUser 는 대략적인 위치라고 표시하고 최신·정확 GPS 우선(enableHighAccuracy true · timeout 15000 · maximumAge 0) ·
+     설정 v10.16 · 12.26. · public-api-hub.js 10.16(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 셸 파일 목록은 v34와 동일 · 테스트 페이지 jimyeong-test.html 은 프리캐시 제외)
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v34';
+const CACHE = 'rocent-pwa-v35';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',

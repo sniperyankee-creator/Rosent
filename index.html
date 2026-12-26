@@ -3355,7 +3355,7 @@ body.is-immersive #followResumeBtn * { pointer-events: none !important; }
 <div class="menu-scrim" id="menuScrim"></div>
 <aside class="menu-drawer" id="menuDrawer" role="dialog" aria-modal="true" aria-label="설정" aria-hidden="true">
   <div class="menu-head">
-    <span class="menu-title">설정 <small style="font-weight:400">v10.15 · 12.26.</small></span>
+    <span class="menu-title">설정 <small style="font-weight:400">v10.16 · 12.26.</small></span>
     <button type="button" class="icon-btn" id="menuClose" aria-label="메뉴 닫기">✕</button>
   </div>
   <div class="menu-body">
@@ -7664,6 +7664,11 @@ function followMe() {
 }
 
 function onPosition(pos) {
+  /* v10.16 오차 1km 초과 위치(기지국·IP 추정)는 내 위치로 쓰지 않아요 */
+  if (pos.coords && pos.coords.accuracy > 1000) {
+    setStatus('live', '위치 정확도가 낮아요 (오차 약 ' + Math.round(pos.coords.accuracy / 1000) + 'km) · GPS와 정확한 위치 권한을 켜 주세요.');
+    return;
+  }
   state.userLat = pos.coords.latitude;
   state.userLng = pos.coords.longitude;
   if (pos.coords && pos.coords.accuracy != null) navState.gpsAccuracy = Number(pos.coords.accuracy) || 0;
@@ -8971,11 +8976,12 @@ function locateUser(opts) {
       if (typeof weatherOnLocate === 'function') { try { weatherOnLocate(lat, lng, o); } catch (e) {} }
       updateCompanionRadar();
       renderLiveTicker();
-      setStatus('live', '내 위치 표시 중 · ' + lat.toFixed(4) + ', ' + lng.toFixed(4));
+      /* v10.16 오차 1km 초과(기지국·IP 추정)면 대략적인 위치라고 정직하게 표시 + 수동 조회는 최신·정확 GPS 우선 */
+      setStatus('live', (acc > 1000 ? '대략적인 위치(오차 약 ' + Math.round(acc / 1000) + 'km) · ' : '내 위치 표시 중 · ') + lat.toFixed(4) + ', ' + lng.toFixed(4));
       if (btn) btn.classList.remove('is-locating');
     }, function (err) {
       finishFail('위치를 가져오지 못해 홈 화면으로 돌아왔어요 (' + ((err && err.message) || '권한 거부') + ').');
-    }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 15000 });
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
   } catch (e) { finishFail(); }
 }
 function initGpsDotOnLoad() {
@@ -8987,6 +8993,8 @@ function initGpsDotOnLoad() {
           navigator.geolocation.getCurrentPosition(function (pos) {
             const c = (pos && pos.coords) || {};
             const lat = c.latitude, lng = c.longitude, acc = c.accuracy;
+            /* v10.16 오차 1km 초과(기지국·IP 추정)는 첫 위치 표시에 쓰지 않아요 */
+            if (acc > 1000) return;
             if (!isFinite(lat) || !isFinite(lng)) return;
             state.userLat = lat; state.userLng = lng;
             navState.gpsAccuracy = Number(acc) || 0;
@@ -8999,7 +9007,7 @@ function initGpsDotOnLoad() {
             }
             updateCompanionRadar();
             renderLiveTicker();
-          }, function () {}, { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 });
+          }, function () {}, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
         }
       }).catch(function () {});
     }
