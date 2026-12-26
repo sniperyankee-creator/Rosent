@@ -89,8 +89,12 @@
    - v30: v10.10 (12.26.) — 🚌 대중교통 정류소 병합(정규화 정류소명 — 공백·쉼표·점 통일 — 이 같고 좌표 60m 이내인 같은 물리 정류소를 1줄로 · 대표 거리 최솟값 · 자연스러운 표시명 naturalName · stops 배열에 모든 {city,id} 보관 · 다른 이름·60m 초과 반대편 정류소는 합치지 않음) ·
      묶인 줄 탭 시 그룹의 모든 city|node 도착정보를 Promise.allSettled 로 병렬 조회 → route|sec|stopsAway 중복 제거 후 sec 오름차순 병합 표시(일부 도시 실패·세션 30/30 소진 시에도 성공한 도시 도착정보는 정상 표시 · 전부 실패일 때만 오류 + 다시 시도) ·
      설정 v10.10 · 12.26. · public-api-hub.js 10.10(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 셸 파일 목록은 v29와 동일, 캐시 이름만 상향)
+   - v31: v10.11 (12.26.) — ⛰️ 산·지명 유래 레이어(place-origins.js 프리캐시 · 산 70곳 정상 좌표·해발 + 지명 51곳 · 모든 유래는 백과·향토문화대전·지자체 자료 확인) ·
+     #originsPane(z-index 575 · 배경 타일 위 · POI 590 · 날씨 600 · 유가 640 아래) · zoom < 10 숨김 · z10~11 산 최대 10 + 지명 최대 8 이름 칩 · z>=12 짧은 유래 한 줄(화면당 최대 14 · 날씨/주유소/POI 핀과 겹치면 비켜 배치하거나 숨김) ·
+     핀 탭 → #originCard(이름·구분 '산 845m'/'지명'·유래 전문·출처·🔊 듣기 기기 TTS) · 모두의 지도 시트 '산·지명 유래' 스위치(기본 ON · 마스터 스위치 OFF 시 함께 꺼지고 ON 시 복원 · 전체 선택/해제 연동) ·
+     설정 v10.11 · 12.26. · public-api-hub.js 10.11(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 셸 파일 목록은 v30 + place-origins.js)
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v30';
+const CACHE = 'rocent-pwa-v31';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',
@@ -100,7 +104,7 @@ const LOCAL_AUDIO_FILES = [
 
 const SHELL = [
   './', './index.html', './manifest.json',
-  './odii-data.js', './odii-audio.js', './festivals.js', './rider-spots.js', './rider-themes.js', './public-places.js', './civic-places.js', './hot-places.js', './public-api-hub.js',
+  './odii-data.js', './odii-audio.js', './festivals.js', './rider-spots.js', './rider-themes.js', './public-places.js', './civic-places.js', './hot-places.js', './place-origins.js', './public-api-hub.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
   './icons/apple-touch-icon-180.png', './icons/og-image.png',
   './icons/favicon.ico', './icons/favicon-32.png', './icons/favicon-16.png'

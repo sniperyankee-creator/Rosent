@@ -2218,9 +2218,9 @@ body[data-tab="nav"] #navDestField .companion-radar { padding: 6px 10px; font-si
 
 /* ① 몰입 모드 페이드 트랜지션 — 지도 위 UI 크롬이 부드럽게 사라지고 다시 나타남 */
 .topbar, .search-float, .map-layer-chips, .leaflet-control-zoom, .map-locate-btn, .map-weather-btn, .map-fuel-btn,
-.nav-launcher, .nav-hud, .fuel-filters, .nav-pins-wrap, .wx-card, .fuel-card, .nav-tile-banner, .live-ticker,
+.nav-launcher, .nav-hud, .fuel-filters, .nav-pins-wrap, .wx-card, .fuel-card, .origin-card, .nav-tile-banner, .live-ticker,
 .dock-pill, .bottom-tabs, .mini-player, .toast, .audio-recovery-chip,
-.leaflet-poi-pane, .leaflet-fuel-pane, .leaflet-marker-pane .wx-marker,
+.leaflet-poi-pane, .leaflet-fuel-pane, .leaflet-origins-pane, .leaflet-marker-pane .wx-marker,
 .leaflet-marker-pane .nav-map-pin:not(.nav-pin-me) {
   transition: opacity .22s ease, transform .22s ease;
 }
@@ -2307,6 +2307,7 @@ body.is-immersive .toast,
 body.is-immersive .audio-recovery-chip,
 body.is-immersive .leaflet-poi-pane,
 body.is-immersive .leaflet-fuel-pane,
+body.is-immersive .leaflet-origins-pane,
 body.is-immersive .leaflet-marker-pane .wx-marker,
 body.is-immersive .leaflet-marker-pane .nav-map-pin:not(.nav-pin-me) {
   opacity: 0 !important;
@@ -2332,6 +2333,7 @@ body.is-immersive .bottom-tabs *,
 body.is-immersive .mini-player *,
 body.is-immersive .leaflet-poi-pane *,
 body.is-immersive .leaflet-fuel-pane *,
+body.is-immersive .leaflet-origins-pane *,
 body.is-immersive .leaflet-marker-pane .wx-marker *,
 body.is-immersive .leaflet-marker-pane .nav-map-pin * { pointer-events: none !important; }
 body.is-immersive .topbar { transform: translateY(-14px); }
@@ -2583,6 +2585,84 @@ body[data-sheet="open"] .map-full-btn { display: none; }
 .map-near-cap { grid-column: 1 / -1; flex-basis: 100%; font-size: 10.5px; color: var(--muted); padding: 2px 6px 0; }
 </style>
 
+
+<style id="v10-11-origins">
+/* ==========================================================================
+   v10.11 (12.26.) 산·지명 유래 레이어 — 확대할수록 이름과 짧은 유래가 담백하게
+   · #originsPane(z-index 575): 배경 타일 위 · poiPane 590 · 날씨/경로 600 · 유가 640 아래
+   · zoom < 10 숨김 · zoom 10~11 산 이름 칩 최대 10 + 지명 이름 칩 최대 8
+   · zoom >= 12 짧은 유래 한 줄(⛰️ 계룡산 · 닭 벼슬 쓴 용) 화면당 최대 14
+   ========================================================================== */
+.origin-marker { background: transparent; border: 0; }
+.origin-anchor { position: relative; display: block; width: 0; height: 0; pointer-events: none; }
+.origin-dot { position: absolute; left: -2px; top: -2px; width: 4px; height: 4px; border-radius: 999px; background: var(--ink); opacity: 0.42; pointer-events: none; }
+.origin-pin {
+  position: absolute; left: var(--origin-dx, 0px); bottom: calc(8px - var(--origin-dy, 0px)); transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 22px; padding: 0 8px 0 6px; border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
+  color: var(--ink); font: inherit; font-size: 11px; font-weight: 650; line-height: 1;
+  letter-spacing: -0.02em; white-space: nowrap; cursor: pointer; pointer-events: auto;
+  box-shadow: 0 1px 2px rgba(74, 50, 24, 0.10), 0 6px 14px -8px rgba(74, 50, 24, 0.32);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.origin-pin::after {
+  content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: calc(7px - var(--origin-dy, 0px));
+  background: var(--line-strong); transform: translateX(-50%);
+}
+.origin-pin.is-detail { height: 24px; }
+.origin-glyph { font-style: normal; font-size: 10px; line-height: 1; display: inline-block; }
+.origin-pin-mountain .origin-glyph { color: #2e7d32; }
+.origin-pin-place .origin-glyph { color: var(--accent); }
+.origin-pin-mountain { border-color: color-mix(in srgb, #2e7d32 34%, var(--line-strong)); }
+.origin-name { font-weight: 700; }
+.origin-short { color: var(--ink-muted); font-weight: 550; }
+.origin-pin.is-shifted-x::after { display: none; }
+.origin-pin.is-active { box-shadow: 0 0 0 2px var(--accent-soft), 0 1px 2px rgba(74, 50, 24, 0.10), 0 6px 16px -8px rgba(74, 50, 24, 0.32); }
+.origin-card {
+  position: absolute; z-index: 1002; top: 12px; left: 56px;
+  width: min(292px, calc(100% - 112px));
+  padding: 12px 13px 11px; border-radius: 18px;
+  border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 95%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
+  color: var(--ink); box-shadow: var(--shadow-float);
+}
+.origin-card[hidden] { display: none; }
+.origin-card-close {
+  position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 999px;
+  border: 0; background: transparent; color: var(--ink-muted); font-size: 12px; line-height: 1;
+  display: grid; place-items: center; cursor: pointer;
+}
+.origin-card-head { display: flex; align-items: center; gap: 6px; padding-right: 24px; }
+.origin-card-kind {
+  flex: 0 0 auto; display: inline-flex; align-items: center; height: 19px; padding: 0 7px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--ink-muted);
+  font-size: 10px; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums;
+}
+.origin-card-kind.is-mountain { color: #2e7d32; border-color: color-mix(in srgb, #2e7d32 36%, transparent); background: color-mix(in srgb, #2e7d32 8%, var(--surface)); }
+.origin-card-name { font-size: 16px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; }
+.origin-card-region { margin: 3px 0 0; font-size: 10.5px; font-weight: 550; color: var(--ink-muted); }
+.origin-card-text { margin: 9px 0 0; font-size: 12.5px; line-height: 1.62; color: var(--ink); word-break: keep-all; }
+.origin-card-src { margin: 7px 0 0; font-size: 10.5px; line-height: 1.45; color: var(--ink-muted); }
+.origin-card-actions { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.origin-tts-btn {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 13px; border-radius: 999px;
+  border: 1px solid var(--accent-soft); background: var(--accent-tint); color: var(--accent);
+  font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.origin-tts-btn:active { transform: scale(0.97); }
+.origin-tts-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.origin-card-note { margin: 6px 0 0; font-size: 10.5px; line-height: 1.45; color: var(--ink-muted); }
+.origin-card-note[hidden] { display: none; }
+body:not([data-tab="nav"]) .origin-card { display: none; }
+body.is-immersive .origin-card { opacity: 0 !important; pointer-events: none !important; }
+body.is-immersive .origin-card * { pointer-events: none !important; }
+body.is-immersive .leaflet-origins-pane { opacity: 0 !important; pointer-events: none !important; }
+body.is-immersive .leaflet-origins-pane * { pointer-events: none !important; }
+@media (prefers-reduced-motion: reduce) { .origin-tts-btn { transition: none !important; } }
+</style>
+
 <body data-mode="family" data-tab="nav">
 
 <!-- v10.2 유휴 자동 디밍 오버레이(터치 통과 · 15초 유휴 시 opacity .24) -->
@@ -2797,6 +2877,23 @@ body[data-sheet="open"] .map-full-btn { display: none; }
           <div class="fuel-card" id="fuelCard" role="dialog" aria-label="주유소 유가" hidden>
             <button type="button" class="fuel-card-close" id="fuelCardClose" aria-label="주유소 닫기">✕</button>
             <div class="fuel-card-body" id="fuelCardBody"></div>
+          </div>
+          <!-- v10.11 산·지명 유래 카드 — 핀 탭 시 이름·구분(산 845m / 지명)·유래 전문·출처·🔊 듣기(TTS) -->
+          <div class="origin-card" id="originCard" role="dialog" aria-label="산·지명 유래" hidden>
+            <button type="button" class="origin-card-close" id="originCardClose" aria-label="유래 닫기">✕</button>
+            <div class="origin-card-body" id="originCardBody">
+              <div class="origin-card-head">
+                <span class="origin-card-kind" id="originKind"></span>
+                <strong class="origin-card-name" id="originName"></strong>
+              </div>
+              <p class="origin-card-region" id="originRegion"></p>
+              <p class="origin-card-text" id="originText"></p>
+              <p class="origin-card-src" id="originSrc"></p>
+              <div class="origin-card-actions">
+                <button type="button" class="origin-tts-btn" id="originTtsBtn" aria-pressed="false">🔊 듣기</button>
+              </div>
+              <p class="origin-card-note" id="originCardNote" hidden></p>
+            </div>
           </div>
           <!-- v8.6 유종 필터 칩 — 레이어 활성 시 지도 하단에 슬림하게 -->
           <div class="fuel-filters" id="fuelFilters" role="group" aria-label="유종 필터" hidden>
@@ -3220,7 +3317,7 @@ body[data-sheet="open"] .map-full-btn { display: none; }
 <div class="menu-scrim" id="menuScrim"></div>
 <aside class="menu-drawer" id="menuDrawer" role="dialog" aria-modal="true" aria-label="설정" aria-hidden="true">
   <div class="menu-head">
-    <span class="menu-title">설정 <small style="font-weight:400">v10.10 · 12.26.</small></span>
+    <span class="menu-title">설정 <small style="font-weight:400">v10.11 · 12.26.</small></span>
     <button type="button" class="icon-btn" id="menuClose" aria-label="메뉴 닫기">✕</button>
   </div>
   <div class="menu-body">
@@ -3482,6 +3579,8 @@ body[data-sheet="open"] .map-full-btn { display: none; }
 <script src="public-places.js"></script>
 <script src="civic-places.js"></script>
 <script src="hot-places.js"></script>
+<!-- v10.11 산·지명 유래 데이터(window.PLACE_ORIGINS) -->
+<script src="place-origins.js"></script>
 <script src="public-api-hub.js"></script>
 <!-- v6.0 실제 도로 내비: Leaflet 1.9.4 공식 CDN(unpkg). 실패 시 인라인 스크립트가 jsdelivr·cdnjs 로 폴백 로드 -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -11898,7 +11997,7 @@ function poiScheduleRender() {
 /* v10.3 모두의 지도 마스터 토글 — 하위 항목 중 하나라도 켜져 있으면 '켜짐' */
 const ROC_MASTER_KEY = 'rocent_master_prev_v1';
 function rocAnyLayerOn() {
-  return EM_POI_LAYER_IDS.some(function (id) { return !!mapPoi.layers[id]; }) || !!mapFuel.on;
+  return EM_POI_LAYER_IDS.some(function (id) { return !!mapPoi.layers[id]; }) || !!mapFuel.on || (typeof mapOrigins !== 'undefined' && !!mapOrigins.on);
 }
 /* v10.8 터치한 지점 반경 10km 개수 */
 var rocPicked = null, rocRing = null, rocFuelN = null, rocFuelSeq = 0;
@@ -11951,15 +12050,17 @@ function rocPickNear(ll) {
 function rocToggleMaster() {
   let prev = null;
   if (rocAnyLayerOn()) {
-    prev = { layers: Object.assign({}, mapPoi.layers), fuel: !!mapFuel.on };
+    prev = { layers: Object.assign({}, mapPoi.layers), fuel: !!mapFuel.on, origins: (typeof mapOrigins !== 'undefined' && !!mapOrigins.on) };
     try { localStorage.setItem(ROC_MASTER_KEY, JSON.stringify(prev)); } catch (e) {}
     EM_POI_LAYER_IDS.forEach(function (id) { mapPoi.layers[id] = false; });
     setFuelLayerOn(false);
+    if (typeof originSetLayer === 'function') originSetLayer(false, false);
   } else {
     try { prev = JSON.parse(localStorage.getItem(ROC_MASTER_KEY)); } catch (e) {}
     const layers = (prev && prev.layers) || { festivals: true, places: true };
     EM_POI_LAYER_IDS.forEach(function (id) { mapPoi.layers[id] = !!layers[id]; });
     if (prev && prev.fuel) setFuelLayerOn(true);
+    if (typeof originSetLayer === 'function') originSetLayer(!(prev && prev.origins === false), false);
   }
   poiPersistLayers();
   poiSyncUI();
@@ -12048,6 +12149,380 @@ function initPoiLayer() {
   try { if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener('resize', function () { poiScheduleRender(); }); } catch (e) {}
 }
 
+/* ---------- v10.11 산·지명 유래 레이어 — 확대할수록 산·지명 이름과 짧은 유래 ----------
+   · window.PLACE_ORIGINS(place-origins.js): { id, name, kind:'mountain'|'place', lat, lng, region, elev, origin, short, source }
+   · #originsPane(z-index 575): 배경 타일 위 · poiPane 590 · 날씨/경로 600 · 유가 640 아래
+   · zoom < 10 숨김 · zoom 10~11 산 최대 10 + 지명 최대 8 이름 칩 · zoom >= 12 짧은 유래 한 줄 · 화면당 최대 14
+   · 핀 탭 → #originCard(이름 · 구분 · 유래 전문 · 출처 · 🔊 듣기 TTS) · 모두의 지도 시트 '산·지명 유래' 스위치(기본 ON) */
+const ORIGIN_LAYER_KEY = 'rocent_origin_layer_v1';
+const ORIGIN_PANE_NAME = 'originsPane';
+const ORIGIN_PANE_Z = 575;
+const ORIGIN_MIN_ZOOM = 10;
+const ORIGIN_DETAIL_ZOOM = 12;
+const ORIGIN_M_CAP = 10;              // z10~11: 뷰포트 안 산 이름 칩 최대 10
+const ORIGIN_P_CAP = 8;               // z10~11: 뷰포트 안 지명 이름 칩 최대 8
+const ORIGIN_HIGH_TOTAL = 14;         // z>=12: 화면당 최대 14
+const ORIGIN_HIGH_M = 9;
+const ORIGIN_HIGH_P = 6;
+const ORIGIN_STACK_Y = 26;
+const ORIGIN_RELAYOUT_MS = 200;
+const mapOrigins = {
+  on: true,                            // 산·지명 유래 레이어(기본 ON · localStorage 기억)
+  markers: {},                         // id -> Leaflet marker
+  selection: {},                       // id -> { item, dx, dy }
+  counts: { mountains: 0, places: 0, total: 0 },
+  activeId: '',
+  speaking: false,
+  bound: false,
+  relayoutTimer: 0
+};
+function originList() {
+  return (typeof window !== 'undefined' && window.PLACE_ORIGINS && Array.isArray(window.PLACE_ORIGINS)) ? window.PLACE_ORIGINS : [];
+}
+function originById(id) {
+  const list = originList();
+  for (let i = 0; i < list.length; i++) { if (list[i] && list[i].id === id) return list[i]; }
+  return null;
+}
+function originMap() {
+  if (typeof navHasLeaflet !== 'function' || !navHasLeaflet()) return null;
+  try { return navEnsureMap(); } catch (e) { return null; }
+}
+function originEnsurePane(map) {
+  if (!map || typeof map.createPane !== 'function') return null;
+  try {
+    let pane = (typeof map.getPane === 'function') ? map.getPane(ORIGIN_PANE_NAME) : null;
+    if (!pane) pane = map.createPane(ORIGIN_PANE_NAME);
+    if (pane && pane.style) pane.style.zIndex = String(ORIGIN_PANE_Z);
+    return ORIGIN_PANE_NAME;
+  } catch (e) { return null; }
+}
+function originViewport(map) {
+  if (!map || typeof map.getBounds !== 'function') return null;
+  try {
+    const b = map.getBounds();
+    if (!b) return null;
+    const w = Number(b.getWest()), e = Number(b.getEast()), s = Number(b.getSouth()), n = Number(b.getNorth());
+    if (!isFinite(w) || !isFinite(e) || !isFinite(s) || !isFinite(n)) return null;
+    const z = (typeof map.getZoom === 'function') ? Number(map.getZoom()) : 0;
+    return { south: s, north: n, west: w, east: e, zoom: (isFinite(z) ? z : 0), center: { lat: (s + n) / 2, lng: (w + e) / 2 } };
+  } catch (e) { return null; }
+}
+function originScreenPoint(map, lat, lng) {
+  if (!map || typeof map.latLngToContainerPoint !== 'function') return null;
+  try {
+    const p = map.latLngToContainerPoint([Number(lat), Number(lng)]);
+    if (p && isFinite(p.x) && isFinite(p.y)) return { x: Number(p.x), y: Number(p.y) };
+  } catch (e) {}
+  return null;
+}
+function originKindLabel(o) {
+  if (!o) return '';
+  if (o.kind === 'mountain') return (o.elev != null && isFinite(Number(o.elev))) ? ('산 ' + o.elev + 'm') : '산';
+  return '지명';
+}
+function originChipWidth(o, detail) {
+  const nameW = String((o && o.name) || '').length * 12.2 + 36;
+  if (!detail) return nameW;
+  return nameW + 16 + String((o && o.short) || '').length * 11.2;
+}
+function originPinHtml(o, off, detail, active) {
+  const dx = off ? (Number(off.dx) || 0) : 0;
+  const dy = off ? (Number(off.dy) || 0) : 0;
+  const isM = o.kind === 'mountain';
+  const glyph = isM ? '⛰️' : '📍';
+  const cls = 'origin-pin origin-pin-' + (isM ? 'mountain' : 'place') + (detail ? ' is-detail' : '') + (dx ? ' is-shifted-x' : '') + (active ? ' is-active' : '');
+  const style = (dx || dy) ? ' style="--origin-dx:' + dx + 'px;--origin-dy:' + dy + 'px"' : '';
+  const label = originKindLabel(o) + ' · ' + o.name + ' — 유래 보기';
+  return '<span class="origin-anchor"><i class="origin-dot" aria-hidden="true"></i>' +
+    '<button type="button" class="' + cls + '" data-origin-id="' + escapeHtml(o.id) + '" data-origin-kind="' + escapeHtml(o.kind) + '"' + style +
+    ' aria-label="' + escapeHtml(label) + '">' +
+    '<i class="origin-glyph" aria-hidden="true">' + glyph + '</i><span class="origin-name">' + escapeHtml(o.name) + '</span>' +
+    (detail && o.short ? '<span class="origin-short"> · ' + escapeHtml(o.short) + '</span>' : '') +
+    '</button></span>';
+}
+function originClearMarkers(map) {
+  const m = map || originMap();
+  Object.keys(mapOrigins.markers).forEach(function (key) {
+    const mk = mapOrigins.markers[key];
+    if (!mk) return;
+    try {
+      if (m && typeof m.removeLayer === 'function') m.removeLayer(mk);
+      else if (typeof mk.remove === 'function') mk.remove();
+    } catch (e) {}
+  });
+  mapOrigins.markers = {};
+}
+/* 지도 위 이미 쓰이는 자리(날씨 알약·유가 핀·POI 핀·상단 칩·검색 필·우측 버튼·하단 독)를 피해 배치 */
+function originReservedBoxes(map) {
+  const out = (typeof poiReservedBoxes === 'function') ? poiReservedBoxes(map).slice() : [];
+  try {
+    if (typeof mapPoi !== 'undefined' && mapPoi && mapPoi.markers) {
+      const keys = Object.keys(mapPoi.markers);
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        const mk = mapPoi.markers[k];
+        const layer = String(k).split(':')[0];
+        const ll = mk && mk._latlng;
+        if (!ll) continue;
+        const p = originScreenPoint(map, ll[0] != null ? ll[0] : ll.lat, ll[1] != null ? ll[1] : ll.lng);
+        if (!p) continue;
+        const h = String(mk && mk._opts && mk._opts.icon && mk._opts.icon.html || '');
+        const rx = /--poi-dx:(-?[0-9.]+)px;--poi-dy:(-?[0-9.]+)px/.exec(h);
+        const dx = rx ? Number(rx[1]) : 0;
+        const dy = rx ? Number(rx[2]) : 0;
+        const hw = ((typeof POI_BOX_W !== 'undefined' && POI_BOX_W[layer]) || 90) / 2;
+        out.push([p.x + dx - hw, p.y + dy - 32, p.x + dx + hw, p.y + dy - 4]);
+      }
+    }
+  } catch (e) {}
+  return out;
+}
+function originSelect(map, vp, occupied) {
+  if (!vp || !(vp.zoom >= ORIGIN_MIN_ZOOM)) return [];
+  const high = vp.zoom >= ORIGIN_DETAIL_ZOOM;
+  const mCap = high ? ORIGIN_HIGH_M : ORIGIN_M_CAP;
+  const pCap = high ? ORIGIN_HIGH_P : ORIGIN_P_CAP;
+  const totalCap = high ? ORIGIN_HIGH_TOTAL : (ORIGIN_M_CAP + ORIGIN_P_CAP);
+  let mapW = 0, mapH = 0;
+  try {
+    if (map && typeof map.getSize === 'function') { const sz = map.getSize(); mapW = Number(sz && sz.x) || 0; mapH = Number(sz && sz.y) || 0; }
+  } catch (e) {}
+  const cand = [];
+  const list = originList();
+  for (let i = 0; i < list.length; i++) {
+    const o = list[i];
+    if (!o || !o.id) continue;
+    const lat = Number(o.lat), lng = Number(o.lng);
+    if (!isFinite(lat) || !isFinite(lng)) continue;
+    if (lat < vp.south || lat > vp.north || lng < vp.west || lng > vp.east) continue;
+    const dx0 = lng - vp.center.lng, dy0 = lat - vp.center.lat;
+    cand.push({ o: o, d2: dx0 * dx0 + dy0 * dy0, id: String(o.id) });
+  }
+  cand.sort(function (a, b) {
+    if (a.d2 !== b.d2) return a.d2 - b.d2;
+    return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+  });
+  const chosen = [];
+  let mN = 0, pN = 0;
+  for (let i = 0; i < cand.length && chosen.length < totalCap; i++) {
+    const o = cand[i].o;
+    const isM = o.kind === 'mountain';
+    if (isM && mN >= mCap) continue;
+    if (!isM && pN >= pCap) continue;
+    const w = originChipWidth(o, high) + 6;
+    const pt = originScreenPoint(map, o.lat, o.lng);
+    if (!pt) { chosen.push({ o: o, dx: 0, dy: 0 }); if (isM) mN++; else pN++; continue; }
+    const top = high ? 48 : 32;
+    const offsets = [[0, 0], [0, -ORIGIN_STACK_Y], [0, -ORIGIN_STACK_Y * 2], [-w, 0], [w, 0], [-w, -ORIGIN_STACK_Y], [w, -ORIGIN_STACK_Y]];
+    let placed = false;
+    for (let oi = 0; oi < offsets.length; oi++) {
+      const off = offsets[oi];
+      const box = [pt.x + off[0] - w / 2, pt.y + off[1] - top, pt.x + off[0] + w / 2, pt.y + off[1] - 4];
+      let clash = (mapW > 0 && (box[0] < 2 || box[2] > mapW - 2 || box[1] < 2 || box[3] > mapH - 2));
+      if (!clash) for (let k = 0; k < occupied.length; k++) { if (poiBoxesOverlap(box, occupied[k])) { clash = true; break; } }
+      if (!clash) { occupied.push(box); chosen.push({ o: o, dx: off[0], dy: off[1] }); if (isM) mN++; else pN++; placed = true; break; }
+    }
+    if (!placed) continue;
+  }
+  return chosen;
+}
+function originRenderMarkers(map) {
+  if (!window.L || typeof window.L.marker !== 'function' || typeof window.L.divIcon !== 'function') return;
+  const target = map || originMap();
+  if (!target) return;
+  originBindMap(target);
+  const vp = originViewport(target);
+  const reserved = originReservedBoxes(target);
+  const occupied = reserved.slice();
+  const pane = originEnsurePane(target);
+  const detail = !!(vp && vp.zoom >= ORIGIN_DETAIL_ZOOM);
+  const chosen = originSelect(target, vp, occupied);
+  mapOrigins.selection = {};
+  mapOrigins.counts = { mountains: 0, places: 0, total: 0 };
+  chosen.forEach(function (item) {
+    const o = item.o;
+    const kindKey = o.kind === 'mountain' ? 'mountains' : 'places';
+    mapOrigins.counts[kindKey] += 1;
+    mapOrigins.selection[o.id] = { item: o, dx: item.dx, dy: item.dy };
+    let mk = null;
+    try {
+      const icon = window.L.divIcon({
+        className: 'origin-marker origin-marker-' + o.kind,
+        html: originPinHtml(o, { dx: item.dx, dy: item.dy }, detail, mapOrigins.activeId === o.id),
+        iconSize: [0, 0], iconAnchor: [0, 0]
+      });
+      const opts = { icon: icon, title: originKindLabel(o) + ' · ' + o.name, keyboard: false };
+      if (pane) opts.pane = pane;
+      mk = window.L.marker([Number(o.lat), Number(o.lng)], opts);
+      if (mk && typeof mk.addTo === 'function') mk.addTo(target);
+      if (mk && typeof mk.on === 'function') {
+        try { mk.on('click', function () { originOpen(o.id); }); } catch (e) {}
+      }
+    } catch (e) { mk = null; }
+    if (mk) mapOrigins.markers[o.id] = mk;
+  });
+  mapOrigins.counts.total = chosen.length;
+  originSyncUI();
+}
+function originRender() {
+  const map = originMap();
+  if (!map) { originSyncUI(); return; }
+  originClearMarkers(map);
+  if (!mapOrigins.on) { originSyncUI(); return; }
+  originRenderMarkers(map);
+}
+function originBindMap(map) {
+  if (mapOrigins.bound) return;
+  const m = map || originMap();
+  if (!m || typeof m.on !== 'function') return;
+  mapOrigins.bound = true;
+  try { m.on('zoomend', originOnMapMove); m.on('moveend', originOnMapMove); } catch (e) {}
+}
+function originOnMapMove() {
+  if (mapOrigins.relayoutTimer) { try { clearTimeout(mapOrigins.relayoutTimer); } catch (e) {} }
+  mapOrigins.relayoutTimer = setTimeout(function () {
+    mapOrigins.relayoutTimer = 0;
+    originRender();
+  }, ORIGIN_RELAYOUT_MS);
+}
+let originScheduleTimer = 0;
+function originScheduleRender() {
+  if (originScheduleTimer) { try { clearTimeout(originScheduleTimer); } catch (e) {} }
+  originScheduleTimer = setTimeout(function () {
+    originScheduleTimer = 0;
+    try { originRender(); } catch (e) {}
+  }, 60);
+}
+function originCardHtml(o) {
+  const isM = o.kind === 'mountain';
+  return (isM ? '⛰️ ' : '📍 ') + originKindLabel(o);
+}
+function originSpeakText(o) {
+  const kind = (o.kind === 'mountain') ? ('산' + ((o.elev != null && isFinite(Number(o.elev))) ? ', 해발 ' + o.elev + '미터' : '')) : '지명';
+  return o.name + ', ' + kind + '. ' + (o.origin || '') + ' 출처, ' + (o.source || '') + '.';
+}
+function originStopSpeak() {
+  mapOrigins.speaking = false;
+  try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (e) {}
+  const b = document.getElementById('originTtsBtn');
+  if (b) { b.setAttribute('aria-pressed', 'false'); b.textContent = '🔊 듣기'; }
+}
+function originToggleSpeak() {
+  const o = originById(mapOrigins.activeId);
+  if (!o) return;
+  const note = document.getElementById('originCardNote');
+  if (mapOrigins.speaking) { originStopSpeak(); if (note) { note.hidden = true; note.textContent = ''; } return; }
+  const canSpeak = (typeof window !== 'undefined') && (typeof window.speechSynthesis !== 'undefined' && !!window.speechSynthesis) && (typeof SpeechSynthesisUtterance !== 'undefined');
+  if (!canSpeak) {
+    if (note) { note.hidden = false; note.textContent = '이 기기에서는 음성 읽기를 사용할 수 없어요. 위 유래를 읽어 주세요.'; }
+    return;
+  }
+  try {
+    if (typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(originSpeakText(o));
+    u.lang = 'ko-KR';
+    u.rate = 0.96;
+    u.pitch = 1.02;
+    try { if (typeof pickKoreanVoice === 'function') { const v = pickKoreanVoice(); if (v) u.voice = v; } } catch (e) {}
+    const done = function () {
+      mapOrigins.speaking = false;
+      const b = document.getElementById('originTtsBtn');
+      if (b) { b.setAttribute('aria-pressed', 'false'); b.textContent = '🔊 듣기'; }
+    };
+    u.onstart = function () {
+      mapOrigins.speaking = true;
+      const b = document.getElementById('originTtsBtn');
+      if (b) { b.setAttribute('aria-pressed', 'true'); b.textContent = '■ 멈추기'; }
+    };
+    u.onend = done;
+    u.onerror = done;
+    window.speechSynthesis.speak(u);
+    const b0 = document.getElementById('originTtsBtn');
+    if (note) { note.hidden = true; note.textContent = ''; }
+  } catch (e) {
+    if (note) { note.hidden = false; note.textContent = '이 기기에서는 음성 읽기를 시작하지 못했어요. 위 유래를 읽어 주세요.'; }
+  }
+}
+function originMarkActive() {
+  Object.keys(mapOrigins.markers).forEach(function (key) {
+    const mk = mapOrigins.markers[key];
+    try {
+      const el = (mk && typeof mk.getElement === 'function') ? mk.getElement() : null;
+      const btn = (el && typeof el.querySelector === 'function') ? el.querySelector('.origin-pin') : null;
+      if (btn && btn.classList) btn.classList.toggle('is-active', !!mapOrigins.activeId && btn.getAttribute('data-origin-id') === mapOrigins.activeId);
+    } catch (e) {}
+  });
+}
+function originClose() {
+  const card = document.getElementById('originCard');
+  if (card) card.hidden = true;
+  if (mapOrigins.activeId) { mapOrigins.activeId = ''; originMarkActive(); }
+  originStopSpeak();
+}
+function originOpen(id) {
+  const o = originById(id);
+  const card = document.getElementById('originCard');
+  if (!o || !card) return;
+  if (typeof weatherCloseCard === 'function') weatherCloseCard();
+  if (typeof fuelCloseCard === 'function') fuelCloseCard();
+  mapOrigins.activeId = id;
+  mapOrigins.speaking = false;
+  const isM = o.kind === 'mountain';
+  const kindEl = document.getElementById('originKind');
+  if (kindEl) { kindEl.textContent = originCardHtml(o); kindEl.className = 'origin-card-kind' + (isM ? ' is-mountain' : ''); }
+  const nameEl = document.getElementById('originName'); if (nameEl) nameEl.textContent = o.name;
+  const regionEl = document.getElementById('originRegion'); if (regionEl) regionEl.textContent = o.region || '';
+  const textEl = document.getElementById('originText'); if (textEl) textEl.textContent = o.origin || '';
+  const srcEl = document.getElementById('originSrc'); if (srcEl) srcEl.textContent = '출처 · ' + (o.source || '');
+  const note = document.getElementById('originCardNote'); if (note) { note.hidden = true; note.textContent = ''; }
+  const tts = document.getElementById('originTtsBtn');
+  if (tts) { tts.setAttribute('aria-pressed', 'false'); tts.textContent = '🔊 듣기'; }
+  card.hidden = false;
+  originMarkActive();
+  try { if (typeof setStatus === 'function') setStatus('live', originKindLabel(o) + ' · ' + o.name + ' — 유래 보기'); } catch (e) {}
+}
+function originPersist() {
+  try { localStorage.setItem(ORIGIN_LAYER_KEY, mapOrigins.on ? '1' : '0'); } catch (e) {}
+}
+function originReadLayer() {
+  try {
+    const v = localStorage.getItem(ORIGIN_LAYER_KEY);
+    if (v === '0' || v === 'off') mapOrigins.on = false;
+    else if (v === '1' || v === 'on') mapOrigins.on = true;
+  } catch (e) {}
+}
+function originSetLayer(on, persist) {
+  mapOrigins.on = !!on;
+  if (persist !== false) originPersist();
+  if (mapOrigins.on) { originBindMap(); originRender(); }
+  else { originClearMarkers(); originClose(); }
+  originSyncUI();
+  if (typeof rocSyncMaster === 'function') rocSyncMaster();
+  if (typeof renderEveryonesMap === 'function') renderEveryonesMap();
+}
+function originSyncUI() {
+  try {
+    const row = document.querySelector ? document.querySelector('[data-em-layer="origins"]') : null;
+    if (row && typeof row.querySelector === 'function') {
+      const cnt = row.querySelector('.em-count');
+      if (cnt) cnt.textContent = (mapOrigins.counts.total || 0) + '곳';
+      row.setAttribute('aria-checked', String(!!mapOrigins.on));
+      row.setAttribute('aria-label', '산·지명 유래 레이어 ' + (mapOrigins.on ? '끄기' : '켜기'));
+    }
+  } catch (e) {}
+}
+function initOriginLayer() {
+  originReadLayer();
+  originBindMap();
+  originRender();
+  const close = document.getElementById('originCardClose');
+  if (close) close.addEventListener('click', function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); originClose(); });
+  const tts = document.getElementById('originTtsBtn');
+  if (tts) tts.addEventListener('click', function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); originToggleSpeak(); });
+  try { if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener('resize', function () { originScheduleRender(); }); } catch (e) {}
+}
+
 /* ---------- v9.1 Everyone's MAP (모두의 지도) — 공공기관 데이터 레이어 디렉터리 + 키 대기 API ---------- */
 function emLayerRows() {
   const c = mapPoi.counts || {};
@@ -12064,6 +12539,10 @@ function emLayerRows() {
   addPoi('farm', '체험농장', '공공데이터포털 표준데이터, 인기 과수원', pubN('farm'));
   addPoi('civic', '행정구역·청와대', '광역·기초 자치단체와 국가 상징 기관', (typeof CIVIC_PLACES !== 'undefined') ? CIVIC_PLACES.length : 0);
   addPoi('ice', '블랙아이스', '겨울철 상습 결빙 구간 안전 안내', (typeof getSeasonAlerts === 'function') ? getSeasonAlerts().length : 0);
+  if (typeof originList === 'function') {
+    const oAll = originList();
+    rows.push({ key: 'origins', group: 'poi', id: 'origins', name: '산·지명 유래', on: (typeof mapOrigins !== 'undefined' && !!mapOrigins.on), meta: '확대하면 보이는 산·지명 이름과 짧은 유래, 전체 ' + fmtNum(oAll.length) + '곳', count: ((typeof mapOrigins !== 'undefined' && mapOrigins.counts ? mapOrigins.counts.total : 0)) + '곳' });
+  }
   rows.push({ key: 'weather', group: 'weather', name: '날씨', on: !!mapWeather.on, meta: 'Open-Meteo 실시간, 줌 연동 3단계', count: '실시간' });
   rows.push({ key: 'fuel:all', group: 'fuel', filter: 'all', name: '주유소', on: !!mapFuel.on && mapFuel.filter === 'all', meta: '한국석유공사 오피넷 실시간, 전체 유종', count: '실시간' });
   rows.push({ key: 'fuel:lpg', group: 'fuel', filter: 'lpg', name: 'LPG', on: !!mapFuel.on && mapFuel.filter === 'lpg', meta: '오피넷 실시간 LPG 가격과 최저가 표시', count: '실시간' });
@@ -12134,6 +12613,7 @@ function renderEveryonesMap() {
   }
 }
 function emToggleRow(key) {
+  if (key === 'origins') { if (typeof originSetLayer === 'function') originSetLayer(!mapOrigins.on); return; }
   if (key.indexOf('poi:') === 0) {
     const id = key.slice(4);
     poiSetLayer(id, !mapPoi.layers[id]);
@@ -12168,11 +12648,13 @@ function emSetAllLayers(on) {
   } else if (typeof setFuelLayerOn === 'function') {
     setFuelLayerOn(false);
   }
+  /* ④ 산·지명 유래 레이어(기본 ON) — 전체 선택/해제에 맞춰 함께 켜고 끔 */
+  if (typeof originSetLayer === 'function') originSetLayer(next, false);
   renderEveryonesMap();
   return next;
 }
 function emAllLayersOn() {
-  return EM_POI_LAYER_IDS.every(function (id) { return !!mapPoi.layers[id]; }) && !!mapWeather.on && !!mapFuel.on && mapFuel.filter === 'all';
+  return EM_POI_LAYER_IDS.every(function (id) { return !!mapPoi.layers[id]; }) && !!mapWeather.on && !!mapFuel.on && mapFuel.filter === 'all' && (typeof mapOrigins === 'undefined' || !!mapOrigins.on);
 }
 function setEveryonesMapOpen(open) {
   const sheet = document.getElementById('everyonesMapSheet');
@@ -13046,6 +13528,8 @@ initWeatherLayer();
 initFuelLayer();
 /* v9.1 지도 축제·명소 핀 레이어 + 모두의 지도 — 저장값 복원 · 칩 동기 · 첫 렌더 */
 initPoiLayer();
+/* v10.11 산·지명 유래 레이어 — 저장값 복원 · 지도 확대 연동 핀 · 근처 카드 닫기 */
+initOriginLayer();
 setDrawerOpen(false);
 setSheetOpen(false);
 /* v8.0: 첫 방문 2-모드 선택(미선택 시 1회) · 레이더 상태 라인 초기화 */
