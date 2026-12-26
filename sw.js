@@ -86,8 +86,11 @@
      v10.8/v10.9 터치 지점 반경 10km 개수(#mapSubChips 3열 반투명 그리드 + #mapNearCap '현 위치 반경 10km · 지도를 터치하면 변경' → '터치한 곳 반경 10km' · rocPicked·rocRing 녹색 점선 10km 원 #0a8f48·rocKm·rocPickNear·rocCountFuel(5km 7곳 조회 중복 제거) ·
        빈 공간 탭 onNavMapEmptyClick → rocPickNear(전체창 토글은 #mapFullBtn 전담) · body[data-sheet=open] .map-full-btn 숨김 · .install-nav-pill top 272px/접힘 164px(left 줌 버튼 오른쪽 정렬)) ·
      설정 v10.9 · 12.26. · public-api-hub.js 10.9(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 셸 파일 목록은 v28과 동일, 캐시 이름만 상향)
+   - v30: v10.10 (12.26.) — 🚌 대중교통 정류소 병합(정규화 정류소명 — 공백·쉼표·점 통일 — 이 같고 좌표 60m 이내인 같은 물리 정류소를 1줄로 · 대표 거리 최솟값 · 자연스러운 표시명 naturalName · stops 배열에 모든 {city,id} 보관 · 다른 이름·60m 초과 반대편 정류소는 합치지 않음) ·
+     묶인 줄 탭 시 그룹의 모든 city|node 도착정보를 Promise.allSettled 로 병렬 조회 → route|sec|stopsAway 중복 제거 후 sec 오름차순 병합 표시(일부 도시 실패·세션 30/30 소진 시에도 성공한 도시 도착정보는 정상 표시 · 전부 실패일 때만 오류 + 다시 시도) ·
+     설정 v10.10 · 12.26. · public-api-hub.js 10.10(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 셸 파일 목록은 v29와 동일, 캐시 이름만 상향)
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v29';
+const CACHE = 'rocent-pwa-v30';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',
