@@ -11970,6 +11970,8 @@ function poiRender() {
   if (!map) { poiSyncUI(); return; }
   poiClearMarkers(map);
   poiRenderMarkers(map);
+  /* v10.13: 날씨 갱신 등으로 POI 가 다시 그려진 뒤에는 유래 핀도 이어서 다시 배치 — 새 POI 핀 자리를 피한다 */
+  try { if (typeof originScheduleRender === 'function' && typeof mapOrigins !== 'undefined' && mapOrigins.on) originScheduleRender(); } catch (e) {}
 }
 function poiBindMap(map) {
   if (mapPoi.bound) return;
@@ -12152,7 +12154,7 @@ function initPoiLayer() {
 /* ---------- v10.13 산·강·고개·지명 유래 레이어 — 확대할수록 산·강·고개·지명 이름과 짧은 유래 ----------
    · window.PLACE_ORIGINS(place-origins.js): { id, name, kind:'mountain'|'place', lat, lng, region, elev, origin, short, source }
    · #originsPane(z-index 575): 배경 타일 위 · poiPane 590 · 날씨/경로 600 · 유가 640 아래
-   · zoom < 10 숨김 · zoom 10~11 산 최대 10 + 지명 최대 8 이름 칩 · zoom >= 12 짧은 유래 한 줄 · 화면당 최대 14
+   · zoom < 10 숨김 · zoom 10~11 산 최대 12 + 지명 최대 10 이름 칩 · zoom >= 12 짧은 유래 한 줄 · 화면당 최대 22(산 13 · 지명 9)
    · 핀 탭 → #originCard(이름 · 구분 · 유래 전문 · 출처 · 🔊 듣기 TTS) · 모두의 지도 시트 '산·강·고개·지명 유래' 스위치(기본 ON) */
 const ORIGIN_LAYER_KEY = 'rocent_origin_layer_v1';
 const ORIGIN_PANE_NAME = 'originsPane';
@@ -12259,15 +12261,37 @@ function originReservedBoxes(map) {
   try {
     if (typeof mapPoi !== 'undefined' && mapPoi && mapPoi.markers) {
       const keys = Object.keys(mapPoi.markers);
+      let cr = null;
+      try {
+        const boxEl = (typeof map.getContainer === 'function') ? map.getContainer() : null;
+        cr = (boxEl && typeof boxEl.getBoundingClientRect === 'function') ? boxEl.getBoundingClientRect() : null;
+        if (!cr || !(cr.width > 0) || !(cr.height > 0)) cr = null;
+      } catch (e) { cr = null; }
       for (let i = 0; i < keys.length; i++) {
         const k = keys[i];
         const mk = mapPoi.markers[k];
         const layer = String(k).split(':')[0];
         const ll = mk && mk._latlng;
         if (!ll) continue;
+        /* 실제 Leaflet 에서는 divIcon 옵션이 icon.options.html 에 있고 _opts.icon.html 은 비어 있다 —
+           그래서 그려진 POI 핀 DOM 사각형(비켜 배치 --poi-dx/dy · 실제 글자 폭 포함)을 먼저 읽는다 */
+        if (cr) {
+          try {
+            const el = (typeof mk.getElement === 'function') ? mk.getElement() : null;
+            const btn = (el && typeof el.querySelector === 'function') ? el.querySelector('.poi-pin') : null;
+            if (btn && typeof btn.getBoundingClientRect === 'function') {
+              const r = btn.getBoundingClientRect();
+              if (r && r.width > 0 && r.height > 0) {
+                out.push([r.left - cr.left - 3, r.top - cr.top - 3, r.right - cr.left + 3, r.bottom - cr.top + 3]);
+                continue;
+              }
+            }
+          } catch (e) {}
+        }
         const p = originScreenPoint(map, ll[0] != null ? ll[0] : ll.lat, ll[1] != null ? ll[1] : ll.lng);
         if (!p) continue;
-        const h = String(mk && mk._opts && mk._opts.icon && mk._opts.icon.html || '');
+        const iconOpts = mk && mk._opts && mk._opts.icon;
+        const h = String((iconOpts && (iconOpts.html || (iconOpts.options && iconOpts.options.html))) || '');
         const rx = /--poi-dx:(-?[0-9.]+)px;--poi-dy:(-?[0-9.]+)px/.exec(h);
         const dx = rx ? Number(rx[1]) : 0;
         const dy = rx ? Number(rx[2]) : 0;
