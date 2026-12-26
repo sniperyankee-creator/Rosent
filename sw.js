@@ -108,8 +108,12 @@
      주변 화장실·음수대·공기주입·수리대·자전거점·휴게소/쉼터(Overpass API · 지도 circleMarker) · 내 위치 공유 · 119 전화 ·
      화물차 2시간 연속운전 알림·15분 전 예고·운행제한/운행허가 안내 · #wkBtn z-index 1000(nav 탭 전용 · 몰입 모드 숨김) · #wkPanel z-index 1350 ·
      설정 v10.19 · 12.27. · public-api-hub.js 10.19(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 셸 파일 목록은 v36과 동일 · 테스트 페이지 jimyeong-test.html 은 프리캐시 제외)
+   - v38: v10.22 (12.27.) — 🗺️ 국가지명 실시간 연동(국토교통부 브이월드 LT_P_NSNMSSITENM · z>=12 · 현재 지도 범위 BOX JSONP 직접 호출 · moveend 500ms 디바운스 · bbox 캐시 · 8초 타임아웃 · 실패 시 수록 377곳만 유지 · 후보 키 매핑 + 한글 문자열 폴백 · 이름 정규화+800m 중복 제거로 수록 377곳 우선 · #originCard '출처: 국토교통부 브이월드 국가지명 (실시간)' + 설명 없으면 키: 값 요약 · 모두의 지도 시트 '국가지명 실시간' 토글 기본 ON) ·
+     📍 GPS 실시간 정밀도 개선 — state.watchId maximumAge 0 · getCurrentPosition/폴백 watchPosition maximumAge 5000 · navState.watchId maximumAge 0 · 이동 도우미 #wkGo 'GPS 오차 약 Nm' 표시 + 동적 이동 필터 if(d<Math.max(3,p.coords.accuracy*0.25))return + maximumAge 0 ·
+     🎨 이동 도우미 KINDS 확장(지명·카페·식당·산봉우리) + window.wkFind 노출(지명은 위키백과 '지명 소개' 링크) · 글래스모피즘(#wkBtn·#wkPanel·.wkRow·#wkList a·#mapCats) · #mapCats 3단 카테고리 탭(교육·실생활/여행·레저/전문용도 · localStorage.mapCat) · 몰입 모드 #mapLocateBtn 항상 표시·클릭 가능 ·
+     설정 v10.22 · 12.27. · public-api-hub.js 10.22(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 셸 파일 목록은 v37과 동일 · 테스트 페이지 jimyeong-test.html 은 프리캐시 제외)
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v37';
+const CACHE = 'rocent-pwa-v38';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',

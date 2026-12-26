@@ -2663,6 +2663,20 @@ body.is-immersive .leaflet-origins-pane * { pointer-events: none !important; }
 @media (prefers-reduced-motion: reduce) { .origin-tts-btn { transition: none !important; } }
 </style>
 
+<!-- v10.20 (12.27.) 국토교통부 브이월드 국가지명 실시간 레이어 — 점선 핀으로 수록 지명과 구분 · 유래 설명이 없으면 키: 값 요약 줄 -->
+<style id="v10-20-live-names">
+/* ==========================================================================
+   v10.20 (12.27.) 국가지명 실시간(LT_P_NSNMSSITENM) — z>=12 · 현재 지도 범위 JSONP
+   · 수록 377곳(place-origins.js)이 항상 우선 · 이름 정규화 + 800m 이내 실시간 항목은 생략
+   · 실시간 국가지명 핀은 점선 테두리(.origin-pin-live)로 수록 지명과 구분
+   · 유래 설명 필드가 없으면 #originText 에 남은 속성을 '키: 값' 줄로 정직하게 표시(.is-summary)
+   ========================================================================== */
+.origin-pin-live { border-style: dashed; border-color: color-mix(in srgb, var(--accent) 42%, var(--line-strong)); }
+.origin-pin-live .origin-glyph { color: var(--accent); }
+.origin-card-kind.is-live { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 36%, transparent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+.origin-card-text.is-summary { white-space: pre-line; font-size: 12px; line-height: 1.55; }
+</style>
+
 <!-- v10.14 (12.26.) 주행 따라가기 — 내 위치 추적·자동 안내 중 지도가 내 위치를 따라가고, 손으로 옮기면 멈췄다가 '◎ 내 위치로' 버튼으로 복귀 -->
 <style id="v10-14-follow">
 /* ==========================================================================
@@ -3355,7 +3369,7 @@ body.is-immersive #followResumeBtn * { pointer-events: none !important; }
 <div class="menu-scrim" id="menuScrim"></div>
 <aside class="menu-drawer" id="menuDrawer" role="dialog" aria-modal="true" aria-label="설정" aria-hidden="true">
   <div class="menu-head">
-    <span class="menu-title">설정 <small style="font-weight:400">v10.19 · 12.27.</small></span>
+    <span class="menu-title">설정 <small style="font-weight:400">v10.22 · 12.27.</small></span>
     <button type="button" class="icon-btn" id="menuClose" aria-label="메뉴 닫기">✕</button>
   </div>
   <div class="menu-body">
@@ -7739,7 +7753,7 @@ function beginGpsWatch() {
           setStatus('', '위치를 가져오지 못했습니다 (' + msg + ').');
         }
       },
-      { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
     );
   } catch (e) {
     state.watchId = null;
@@ -8204,12 +8218,12 @@ function navRequestGpsOrigin(thenPlan) {
   };
   try {
     if (typeof navigator.geolocation.getCurrentPosition === 'function') {
-      navigator.geolocation.getCurrentPosition(ok, err, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
+      navigator.geolocation.getCurrentPosition(ok, err, { enableHighAccuracy: true, timeout: 8000, maximumAge: 5000 });
     } else {
       const wid = navigator.geolocation.watchPosition(function (pos) {
         try { navigator.geolocation.clearWatch(wid); } catch (e) {}
         ok(pos);
-      }, err, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
+      }, err, { enableHighAccuracy: true, timeout: 8000, maximumAge: 5000 });
     }
   } catch (e) { err(e); }
 }
@@ -9152,7 +9166,7 @@ function navToggleStart() {
         navStopNav(false);
         navSetNotice('위치를 가져오지 못했어요 (' + ((err && err.message) || '권한 거부') + '). 위치 권한을 확인하거나 [모의 주행]으로 체험해 보세요.');
       },
-      { enableHighAccuracy: true, maximumAge: 3000, timeout: 15000 }
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
     );
   } catch (e) { navState.watchId = null; }
   navUpdateNavButtons();
@@ -12244,11 +12258,36 @@ const ORIGIN_HIGH_M = 13;
 const ORIGIN_HIGH_P = 9;
 const ORIGIN_STACK_Y = 26;
 const ORIGIN_RELAYOUT_MS = 200;
+/* v10.20 국토교통부 브이월드 국가지명(LT_P_NSNMSSITENM) 실시간 JSONP 레이어 — 상세 주석은 originLiveFetch 위 */
+const LIVE_NAMES_KEY = 'rocent_origin_live_v1';
+const LIVE_NAMES_MIN_ZOOM = 12;            // z>=12 에서만 호출
+const LIVE_NAMES_DEBOUNCE_MS = 500;        // moveend 디바운스(450ms+)
+const LIVE_NAMES_TIMEOUT_MS = 8000;        // JSONP 타임아웃 8초
+const LIVE_NAMES_ERROR_COOLDOWN_MS = 20000;
+const LIVE_NAMES_SIZE = 60;                // 한 번에 받을 최대 건수(size=60)
+const LIVE_NAMES_DUP_M = 800;              // 수록 377곳과 이름+거리 중복 제거 반경(m)
+const LIVE_NAMES_CACHE_MAX = 12;           // bbox 캐시 최대 개수
+const LIVE_NAMES_SHOW_CAP = 8;             // z>=12 화면당 실시간 국가지명 최대 표시 수(수록 377곳 상한과 별도)
+const LIVE_NAMES_DATA = 'LT_P_NSNMSSITENM';
+const LIVE_NAMES_ENDPOINT = 'https://api.vworld.kr/req/data';
+const LIVE_NAMES_SOURCE = '국토교통부 브이월드 국가지명 (실시간)';
+const LIVE_NAMES_NAME_KEYS = ['kor_nm', 'nm_k', 'name', 'nm', 'geo_nm', 'place_nm', 'k_nm', 'lt_nm', 'nsnm', 'jnm', 'title', 'h_nm', 'kr_nm'];
+const LIVE_NAMES_HANJA_KEYS = ['hanja_nm', 'hj_nm', 'ch_nm', 'chn_nm', 'nm_h', 'hanja'];
+const LIVE_NAMES_KIND_KEYS = ['kind_nm', 'type_nm', 'clsf_nm', 'knd_nm', 'cat_nm', 'gubun', 'gb', 'cls', 'kind', 'type', 'category'];
+const LIVE_NAMES_DESC_KEYS = ['origin', 'ori', 'story', 'desc', 'rmk', 'memo', 'expln', 'note', 'reason', 'why', 'contents', 'summary', 'info', 'detail'];
 const mapOrigins = {
   on: true,                            // 전국 산·강·고개·마을 유래 레이어(기본 ON · localStorage 기억)
+  live: true,                          // v10.20 국가지명 실시간(기본 ON · localStorage 기억 · z>=12)
+  liveItems: [],                       // 현재 지도 범위의 실시간 국가지명 항목
+  liveCache: {},                       // bbox 키 -> 항목 배열
+  liveCacheOrder: [],
+  liveTimer: 0,
+  liveSeq: 0,
+  liveReqKey: '',
+  liveFailAt: 0,
   markers: {},                         // id -> Leaflet marker
   selection: {},                       // id -> { item, dx, dy }
-  counts: { mountains: 0, places: 0, total: 0 },
+  counts: { mountains: 0, places: 0, live: 0, total: 0 },
   activeId: '',
   speaking: false,
   bound: false,
@@ -12260,7 +12299,329 @@ function originList() {
 function originById(id) {
   const list = originList();
   for (let i = 0; i < list.length; i++) { if (list[i] && list[i].id === id) return list[i]; }
+  const live = (mapOrigins.liveItems && Array.isArray(mapOrigins.liveItems)) ? mapOrigins.liveItems : [];
+  for (let j = 0; j < live.length; j++) { if (live[j] && live[j].id === id) return live[j]; }
   return null;
+}
+/* v10.20 국토교통부 브이월드 국가지명 실시간 레이어 도우미 — 이름 정규화·거리(m)
+   · 실제 응답 필드명을 모른 채로도 동작하도록 후보 키를 순서대로 찾고 없으면 한글 문자열 폴백
+   · 좌표는 GeoJSON geometry.coordinates(Point [lng,lat] · MultiPoint/LineString/Polygon 대표 중심점) 안전 추출 */
+function originNormName(name) {
+  return String(name == null ? '' : name).replace(/\([^)]*\)/g, '').replace(/[\s·.\-_'"]/g, '').toLowerCase();
+}
+function originDistM(lat1, lng1, lat2, lng2) {
+  const r = Math.PI / 180;
+  const dLa = (Number(lat2) - Number(lat1)) * r, dLn = (Number(lng2) - Number(lng1)) * r;
+  const h = Math.pow(Math.sin(dLa / 2), 2) + Math.cos(Number(lat1) * r) * Math.cos(Number(lat2) * r) * Math.pow(Math.sin(dLn / 2), 2);
+  return 12742000 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+function originLiveRead() {
+  try {
+    const v = localStorage.getItem(LIVE_NAMES_KEY);
+    if (v === '0' || v === 'off') mapOrigins.live = false;
+    else if (v === '1' || v === 'on') mapOrigins.live = true;
+  } catch (e) {}
+}
+function originLivePersist() {
+  try { localStorage.setItem(LIVE_NAMES_KEY, mapOrigins.live ? '1' : '0'); } catch (e) {}
+}
+function originLiveScalar(v) {
+  if (v == null || typeof v === 'object') return '';
+  return String(v).replace(/\s+/g, ' ').trim();
+}
+function originLiveLookup(props) {
+  const out = {};
+  if (!props || typeof props !== 'object') return out;
+  const keys = Object.keys(props);
+  for (let i = 0; i < keys.length; i++) out[String(keys[i]).toLowerCase()] = { key: keys[i], value: props[keys[i]] };
+  return out;
+}
+function originLivePick(lookup, keys, maxLen) {
+  for (let i = 0; i < keys.length; i++) {
+    const hit = lookup[String(keys[i]).toLowerCase()];
+    if (!hit) continue;
+    const s = originLiveScalar(hit.value);
+    if (s) return s.slice(0, maxLen || 60);
+  }
+  return '';
+}
+function originLiveName(props) {
+  const lookup = originLiveLookup(props);
+  const hit = originLivePick(lookup, LIVE_NAMES_NAME_KEYS, 40);
+  if (hit) return hit;
+  /* 후보 키가 없으면 첫 한글 포함 문자열(1~25자 · 숫자/코드 제외) */
+  const keys = Object.keys(lookup);
+  for (let i = 0; i < keys.length; i++) {
+    const s = originLiveScalar(lookup[keys[i]].value);
+    if (!s || s.length > 25) continue;
+    if (!/[가-힣]/.test(s)) continue;
+    if (/^[0-9A-Za-z\-_.\s]+$/.test(s)) continue;
+    return s;
+  }
+  return '';
+}
+function originLiveHanja(props, name) {
+  const lookup = originLiveLookup(props);
+  const hit = originLivePick(lookup, LIVE_NAMES_HANJA_KEYS, 24);
+  if (hit) return hit;
+  const keys = Object.keys(lookup);
+  for (let i = 0; i < keys.length; i++) {
+    const s = originLiveScalar(lookup[keys[i]].value);
+    if (s && s.length <= 20 && s !== name && /^[\u4e00-\u9fff·\s]+$/.test(s)) return s;
+  }
+  return '';
+}
+function originLiveKind(props) {
+  const lookup = originLiveLookup(props);
+  const hit = originLivePick(lookup, LIVE_NAMES_KIND_KEYS, 24);
+  if (hit) return hit;
+  const keys = Object.keys(lookup);
+  for (let i = 0; i < keys.length; i++) {
+    if (/(kind|type|clsf|knd|cat|gubun|class)/.test(keys[i])) {
+      const s = originLiveScalar(lookup[keys[i]].value);
+      if (s && s.length <= 24) return s;
+    }
+  }
+  return '';
+}
+function originLiveDesc(props) {
+  const lookup = originLiveLookup(props);
+  return originLivePick(lookup, LIVE_NAMES_DESC_KEYS, 400);
+}
+function originLiveCoord(geom) {
+  if (!geom || typeof geom !== 'object') return null;
+  function pt(p) {
+    if (!Array.isArray(p) || p.length < 2) return null;
+    const lng = Number(p[0]), lat = Number(p[1]);
+    if (!isFinite(lng) || !isFinite(lat)) return null;
+    return { lat: lat, lng: lng };
+  }
+  function mean(arr) {
+    const pts = [];
+    (function walk(a) {
+      if (!Array.isArray(a) || !a.length) return;
+      if (typeof a[0] === 'number') { const q = pt(a); if (q) pts.push(q); return; }
+      for (let i = 0; i < a.length; i++) walk(a[i]);
+    })(arr);
+    if (!pts.length) return null;
+    let sl = 0, sa = 0;
+    for (let i = 0; i < pts.length; i++) { sl += pts[i].lng; sa += pts[i].lat; }
+    return { lat: sa / pts.length, lng: sl / pts.length };
+  }
+  const type = String(geom.type || '');
+  if (type === 'GeometryCollection' && Array.isArray(geom.geometries)) {
+    for (let i = 0; i < geom.geometries.length; i++) {
+      const q = originLiveCoord(geom.geometries[i]);
+      if (q) return q;
+    }
+    return null;
+  }
+  if (type === 'Point' || !type) return pt(geom.coordinates);
+  if (type === 'MultiPoint' || type === 'LineString' || type === 'MultiLineString' || type === 'Polygon' || type === 'MultiPolygon') return mean(geom.coordinates);
+  if (Array.isArray(geom.coordinates)) return pt(geom.coordinates);
+  return null;
+}
+/* 유래 설명 필드가 없을 때 — 이미 보여 준 이름·한자·구분·유래 값과 코드/좌표성 키를 뺀 나머지 속성만 '키: 값' 으로 */
+function originLiveSummary(props, name, hanja, kindLabel, desc) {
+  const out = [];
+  if (!props || typeof props !== 'object') return out;
+  const skipKey = /^(id|fid|ufid|mgtno|mgt_no|pnu|bd_mgt_sn|geom|geometry|the_geom|wkb_geometry|longitude|latitude|lon|lat|x|y|objid|objectid|ogc_fid)$/;
+  const skipTail = /(^|_)(id|code|cd|no|seq|num|sn)$/;
+  const keys = Object.keys(props);
+  for (let i = 0; i < keys.length && out.length < 8; i++) {
+    const k = keys[i], kl = String(k).toLowerCase();
+    if (skipKey.test(kl) || skipTail.test(kl)) continue;
+    if (LIVE_NAMES_NAME_KEYS.indexOf(kl) !== -1 || LIVE_NAMES_HANJA_KEYS.indexOf(kl) !== -1 || LIVE_NAMES_KIND_KEYS.indexOf(kl) !== -1 || LIVE_NAMES_DESC_KEYS.indexOf(kl) !== -1) continue;
+    const v = originLiveScalar(props[k]);
+    if (!v || v.length > 80) continue;
+    if (v === name || v === hanja || v === kindLabel || v === desc) continue;
+    out.push(k + ': ' + v);
+  }
+  return out;
+}
+function originLiveShort(text) {
+  const s = originLiveScalar(text);
+  return s.length > 20 ? (s.slice(0, 19) + '…') : s;
+}
+function originLiveId(name, lat, lng) {
+  const s = String(name) + '|' + Number(lat).toFixed(5) + '|' + Number(lng).toFixed(5);
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = (h * 16777619) >>> 0; }
+  return 'vw' + h.toString(36);
+}
+/* 응답 feature 들을 항목으로 변환 — 수록 377곳과 이름 정규화 + 800m 이내 중복은 버린다(수록 377곳 우선) */
+function originParseLiveFeatures(features) {
+  const statics = originList();
+  const statIdx = [];
+  for (let i = 0; i < statics.length; i++) {
+    const s = statics[i];
+    if (!s) continue;
+    statIdx.push({ norm: originNormName(s.name), lat: Number(s.lat), lng: Number(s.lng) });
+  }
+  const out = [], seen = [], ids = {};
+  const list = Array.isArray(features) ? features : [];
+  for (let i = 0; i < list.length && out.length < LIVE_NAMES_SIZE; i++) {
+    const f = list[i] || {};
+    const props = f.properties || {};
+    const name = originLiveName(props);
+    if (!name) continue;
+    const pt = originLiveCoord(f.geometry);
+    if (!pt) continue;
+    if (!(pt.lat >= 33.0 && pt.lat <= 39.5 && pt.lng >= 124.0 && pt.lng <= 132.5)) continue;
+    const norm = originNormName(name);
+    if (!norm) continue;
+    let dup = false;
+    for (let j = 0; j < statIdx.length; j++) {
+      if (statIdx[j].norm === norm && originDistM(pt.lat, pt.lng, statIdx[j].lat, statIdx[j].lng) <= LIVE_NAMES_DUP_M) { dup = true; break; }
+    }
+    for (let k = 0; !dup && k < seen.length; k++) {
+      if (seen[k].norm === norm && originDistM(pt.lat, pt.lng, seen[k].lat, seen[k].lng) <= LIVE_NAMES_DUP_M) dup = true;
+    }
+    if (dup) continue;
+    const hanja = originLiveHanja(props, name);
+    const kindLabel = originLiveKind(props);
+    const desc = originLiveDesc(props);
+    const summary = originLiveSummary(props, name, hanja, kindLabel, desc);
+    let id = originLiveId(name, pt.lat, pt.lng);
+    if (ids[id]) { let n = 2; while (ids[id + '_' + n]) n++; id = id + '_' + n; }
+    ids[id] = 1;
+    out.push({
+      id: id, name: name, hanja: hanja, kind: 'live', kindLabel: kindLabel,
+      lat: pt.lat, lng: pt.lng, region: '', elev: null,
+      desc: desc, summary: summary,
+      origin: desc || summary.join('\n'),
+      short: desc ? originLiveShort(desc) : (kindLabel || hanja || '국가지명'),
+      source: LIVE_NAMES_SOURCE, live: true, hasDesc: !!desc
+    });
+    seen.push({ norm: norm, lat: pt.lat, lng: pt.lng });
+  }
+  return out;
+}
+function originLiveBBoxKey(vp) {
+  return [vp.west.toFixed(3), vp.south.toFixed(3), vp.east.toFixed(3), vp.north.toFixed(3)].join(',');
+}
+function originLiveBoxParam(vp) {
+  return 'BOX(' + vp.west.toFixed(5) + ',' + vp.south.toFixed(5) + ',' + vp.east.toFixed(5) + ',' + vp.north.toFixed(5) + ')';
+}
+function originLiveUrl(vp, cbName) {
+  const host = (typeof location !== 'undefined' && location.hostname) ? location.hostname : '';
+  return LIVE_NAMES_ENDPOINT + '?service=data&version=2.0&request=GetFeature&format=json&size=' + LIVE_NAMES_SIZE +
+    '&crs=EPSG:4326&data=' + LIVE_NAMES_DATA + '&geomFilter=' + originLiveBoxParam(vp) +
+    '&key=' + encodeURIComponent(VWORLD_KEY) + '&domain=' + encodeURIComponent(host) + '&callback=' + encodeURIComponent(cbName);
+}
+function originLiveStore(key, items) {
+  if (!key) return;
+  mapOrigins.liveCache[key] = items;
+  const idx = mapOrigins.liveCacheOrder.indexOf(key);
+  if (idx !== -1) mapOrigins.liveCacheOrder.splice(idx, 1);
+  mapOrigins.liveCacheOrder.push(key);
+  while (mapOrigins.liveCacheOrder.length > LIVE_NAMES_CACHE_MAX) {
+    const old = mapOrigins.liveCacheOrder.shift();
+    if (old && old !== key) delete mapOrigins.liveCache[old];
+  }
+}
+function originLiveApply(items, key) {
+  const list = Array.isArray(items) ? items : [];
+  if (key) originLiveStore(key, list);
+  if (!mapOrigins.on || mapOrigins.live === false) return;
+  mapOrigins.liveItems = list;
+  if (mapOrigins.activeId && String(mapOrigins.activeId).indexOf('vw') === 0 && !originById(mapOrigins.activeId)) originClose();
+  originScheduleRender();
+}
+function originLiveSchedule() {
+  if (mapOrigins.liveTimer) { try { clearTimeout(mapOrigins.liveTimer); } catch (e) {} }
+  mapOrigins.liveTimer = setTimeout(function () {
+    mapOrigins.liveTimer = 0;
+    try { originLiveFetch(false); } catch (e) {}
+  }, LIVE_NAMES_DEBOUNCE_MS);
+}
+/* v10.20 국토교통부 브이월드 국가지명 실시간 호출 — z>=12 · 산·지명 유래 ON · 국가지명 실시간 ON 일 때만
+   현재 지도 bounds 를 BOX(west,south,east,north) 로 잘라 JSONP 로 받는다. 브라우저가 api.vworld.kr 을 직접 호출(공개 도메인 제한 키 · 해외 IP 차단이라 Worker 미경유).
+   · 같은 bbox 는 캐시 재사용 · 같은 범위 요청 중이면 중복 호출 없음 · 실패/타임아웃 시 20초 쿨다운 뒤에만 재시도
+   · 어떤 실패에도 throw 하지 않고 조용히 기존 수록 377곳만 유지(에러 스팸·UI 깨짐 없음) */
+function originLiveFetch(force) {
+  const map = originMap();
+  if (!map) return;
+  const vp = originViewport(map);
+  if (!vp) return;
+  if (!mapOrigins.on || mapOrigins.live === false || vp.zoom < LIVE_NAMES_MIN_ZOOM) {
+    if (mapOrigins.liveItems.length) { mapOrigins.liveItems = []; originScheduleRender(); }
+    return;
+  }
+  const key = originLiveBBoxKey(vp);
+  if (Object.prototype.hasOwnProperty.call(mapOrigins.liveCache, key)) {
+    const cached = mapOrigins.liveCache[key] || [];
+    if (JSON.stringify(cached) !== JSON.stringify(mapOrigins.liveItems)) originLiveApply(cached, '');
+    return;
+  }
+  if (mapOrigins.liveReqKey === key) return;
+  const now = Date.now();
+  if (!force && mapOrigins.liveFailAt && (now - mapOrigins.liveFailAt) < LIVE_NAMES_ERROR_COOLDOWN_MS) return;
+  if (typeof document === 'undefined' || typeof document.createElement !== 'function') return;
+  if (typeof VWORLD_KEY === 'undefined' || !VWORLD_KEY) return;
+  const seq = ++mapOrigins.liveSeq;
+  const cbName = '__rocLiveNamesCb' + seq;
+  let script = null, timer = 0, done = false;
+  function cleanup() {
+    if (timer) { try { clearTimeout(timer); } catch (e) {} }
+    timer = 0;
+    try { if (script && script.parentNode && typeof script.parentNode.removeChild === 'function') script.parentNode.removeChild(script); } catch (e) {}
+    script = null;
+    try { delete window[cbName]; } catch (e) { try { window[cbName] = undefined; } catch (e2) {} }
+    if (mapOrigins.liveReqKey === key) mapOrigins.liveReqKey = '';
+  }
+  function fail() {
+    if (done) return;
+    done = true;
+    cleanup();
+    mapOrigins.liveFailAt = Date.now();
+  }
+  function later() {
+    const m2 = originMap();
+    const vp2 = m2 ? originViewport(m2) : null;
+    if (vp2 && vp2.zoom >= LIVE_NAMES_MIN_ZOOM && mapOrigins.on && mapOrigins.live !== false && originLiveBBoxKey(vp2) !== key) originLiveSchedule();
+  }
+  window[cbName] = function (data) {
+    if (done) return;
+    done = true;
+    cleanup();
+    let features = null;
+    try {
+      const r = data && data.response;
+      if (!r) { mapOrigins.liveFailAt = Date.now(); return; }
+      if (r.status === 'NOT_FOUND') { mapOrigins.liveFailAt = 0; originLiveApply([], key); later(); return; }
+      if (r.status && r.status !== 'OK') { mapOrigins.liveFailAt = Date.now(); return; }
+      features = r.result && r.result.featureCollection && r.result.featureCollection.features;
+      if (!Array.isArray(features)) { mapOrigins.liveFailAt = Date.now(); return; }
+    } catch (e) { mapOrigins.liveFailAt = Date.now(); return; }
+    mapOrigins.liveFailAt = 0;
+    originLiveApply(originParseLiveFeatures(features), key);
+    later();
+  };
+  try {
+    script = document.createElement('script');
+    script.async = true;
+    script.setAttribute('src', originLiveUrl(vp, cbName));
+    script.onerror = function () { fail(); };
+    const host = document.head || document.body;
+    if (!host) { fail(); return; }
+    mapOrigins.liveReqKey = key;
+    host.appendChild(script);
+    timer = setTimeout(function () { if (!done) fail(); }, LIVE_NAMES_TIMEOUT_MS);
+  } catch (e) { fail(); }
+}
+function originLiveSet(on, persist) {
+  mapOrigins.live = !!on;
+  if (persist !== false) originLivePersist();
+  if (!mapOrigins.live) {
+    mapOrigins.liveItems = [];
+    if (mapOrigins.activeId && String(mapOrigins.activeId).indexOf('vw') === 0) originClose();
+  } else if (mapOrigins.on) {
+    originLiveSchedule();
+  }
+  originScheduleRender();
+  originSyncUI();
+  if (typeof renderEveryonesMap === 'function') renderEveryonesMap();
 }
 function originMap() {
   if (typeof navHasLeaflet !== 'function' || !navHasLeaflet()) return null;
@@ -12297,6 +12658,7 @@ function originScreenPoint(map, lat, lng) {
 function originKindLabel(o) {
   if (!o) return '';
   if (o.kind === 'mountain') return (o.elev != null && isFinite(Number(o.elev))) ? ('산 ' + o.elev + 'm') : '산';
+  if (o.live) return o.kindLabel ? ('국가지명 · ' + o.kindLabel) : '국가지명';
   return '지명';
 }
 function originChipWidth(o, detail) {
@@ -12308,8 +12670,10 @@ function originPinHtml(o, off, detail, active) {
   const dx = off ? (Number(off.dx) || 0) : 0;
   const dy = off ? (Number(off.dy) || 0) : 0;
   const isM = o.kind === 'mountain';
+  const isLive = !!o.live;
   const glyph = isM ? '⛰️' : '📍';
-  const cls = 'origin-pin origin-pin-' + (isM ? 'mountain' : 'place') + (detail ? ' is-detail' : '') + (dx ? ' is-shifted-x' : '') + (active ? ' is-active' : '');
+  const kindCls = isLive ? 'live' : (isM ? 'mountain' : 'place');
+  const cls = 'origin-pin origin-pin-' + kindCls + (detail ? ' is-detail' : '') + (dx ? ' is-shifted-x' : '') + (active ? ' is-active' : '');
   const style = (dx || dy) ? ' style="--origin-dx:' + dx + 'px;--origin-dy:' + dy + 'px"' : '';
   const label = originKindLabel(o) + ' · ' + o.name + ' — 유래 보기';
   return '<span class="origin-anchor"><i class="origin-dot" aria-hidden="true"></i>' +
@@ -12388,6 +12752,22 @@ function originSelect(map, vp, occupied) {
   try {
     if (map && typeof map.getSize === 'function') { const sz = map.getSize(); mapW = Number(sz && sz.x) || 0; mapH = Number(sz && sz.y) || 0; }
   } catch (e) {}
+  const chosen = [];
+  function placeOne(o, w) {
+    const pt = originScreenPoint(map, o.lat, o.lng);
+    if (!pt) { chosen.push({ o: o, dx: 0, dy: 0 }); return true; }
+    const top = high ? 48 : 32;
+    const offsets = [[0, 0], [0, -ORIGIN_STACK_Y], [0, -ORIGIN_STACK_Y * 2], [0, -ORIGIN_STACK_Y * 3], [-w, 0], [w, 0], [-w, -ORIGIN_STACK_Y], [w, -ORIGIN_STACK_Y], [-w, -ORIGIN_STACK_Y * 2], [w, -ORIGIN_STACK_Y * 2]];
+    for (let oi = 0; oi < offsets.length; oi++) {
+      const off = offsets[oi];
+      const box = [pt.x + off[0] - w / 2, pt.y + off[1] - top, pt.x + off[0] + w / 2, pt.y + off[1] - 4];
+      let clash = (mapW > 0 && (box[0] < 2 || box[2] > mapW - 2 || box[1] < 2 || box[3] > mapH - 2));
+      if (!clash) for (let k = 0; k < occupied.length; k++) { if (poiBoxesOverlap(box, occupied[k])) { clash = true; break; } }
+      if (!clash) { occupied.push(box); chosen.push({ o: o, dx: off[0], dy: off[1] }); return true; }
+    }
+    return false;
+  }
+  /* ① 수록 377곳이 항상 먼저(기존 상한 유지) */
   const cand = [];
   const list = originList();
   for (let i = 0; i < list.length; i++) {
@@ -12403,7 +12783,6 @@ function originSelect(map, vp, occupied) {
     if (a.d2 !== b.d2) return a.d2 - b.d2;
     return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
   });
-  const chosen = [];
   let mN = 0, pN = 0;
   for (let i = 0; i < cand.length && chosen.length < totalCap; i++) {
     const o = cand[i].o;
@@ -12411,19 +12790,33 @@ function originSelect(map, vp, occupied) {
     if (isM && mN >= mCap) continue;
     if (!isM && pN >= pCap) continue;
     const w = originChipWidth(o, high) + 6;
-    const pt = originScreenPoint(map, o.lat, o.lng);
-    if (!pt) { chosen.push({ o: o, dx: 0, dy: 0 }); if (isM) mN++; else pN++; continue; }
-    const top = high ? 48 : 32;
-    const offsets = [[0, 0], [0, -ORIGIN_STACK_Y], [0, -ORIGIN_STACK_Y * 2], [0, -ORIGIN_STACK_Y * 3], [-w, 0], [w, 0], [-w, -ORIGIN_STACK_Y], [w, -ORIGIN_STACK_Y], [-w, -ORIGIN_STACK_Y * 2], [w, -ORIGIN_STACK_Y * 2]];
-    let placed = false;
-    for (let oi = 0; oi < offsets.length; oi++) {
-      const off = offsets[oi];
-      const box = [pt.x + off[0] - w / 2, pt.y + off[1] - top, pt.x + off[0] + w / 2, pt.y + off[1] - 4];
-      let clash = (mapW > 0 && (box[0] < 2 || box[2] > mapW - 2 || box[1] < 2 || box[3] > mapH - 2));
-      if (!clash) for (let k = 0; k < occupied.length; k++) { if (poiBoxesOverlap(box, occupied[k])) { clash = true; break; } }
-      if (!clash) { occupied.push(box); chosen.push({ o: o, dx: off[0], dy: off[1] }); if (isM) mN++; else pN++; placed = true; break; }
+    if (!placeOne(o, w)) continue;
+    if (isM) mN++; else pN++;
+  }
+  /* ② v10.20 실시간 국가지명(브이월드 LT_P_NSNMSSITENM) — z>=12 · 국가지명 실시간 ON 일 때 수록 지명 뒤에 별도 상한으로 채운다 */
+  const live = (high && mapOrigins.live !== false) ? (mapOrigins.liveItems || []) : [];
+  if (live.length) {
+    const lcand = [];
+    for (let i = 0; i < live.length; i++) {
+      const o = live[i];
+      if (!o || !o.id) continue;
+      const lat = Number(o.lat), lng = Number(o.lng);
+      if (!isFinite(lat) || !isFinite(lng)) continue;
+      if (lat < vp.south || lat > vp.north || lng < vp.west || lng > vp.east) continue;
+      const dx0 = lng - vp.center.lng, dy0 = lat - vp.center.lat;
+      lcand.push({ o: o, d2: dx0 * dx0 + dy0 * dy0, id: String(o.id) });
     }
-    if (!placed) continue;
+    lcand.sort(function (a, b) {
+      if (a.d2 !== b.d2) return a.d2 - b.d2;
+      return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+    });
+    let lN = 0;
+    for (let i = 0; i < lcand.length && lN < LIVE_NAMES_SHOW_CAP; i++) {
+      const o = lcand[i].o;
+      const w = originChipWidth(o, high) + 6;
+      if (!placeOne(o, w)) continue;
+      lN++;
+    }
   }
   return chosen;
 }
@@ -12439,10 +12832,10 @@ function originRenderMarkers(map) {
   const detail = !!(vp && vp.zoom >= ORIGIN_DETAIL_ZOOM);
   const chosen = originSelect(target, vp, occupied);
   mapOrigins.selection = {};
-  mapOrigins.counts = { mountains: 0, places: 0, total: 0 };
+  mapOrigins.counts = { mountains: 0, places: 0, live: 0, total: 0 };
   chosen.forEach(function (item) {
     const o = item.o;
-    const kindKey = o.kind === 'mountain' ? 'mountains' : 'places';
+    const kindKey = o.live ? 'live' : (o.kind === 'mountain' ? 'mountains' : 'places');
     mapOrigins.counts[kindKey] += 1;
     mapOrigins.selection[o.id] = { item: o, dx: item.dx, dy: item.dy };
     let mk = null;
@@ -12485,6 +12878,8 @@ function originOnMapMove() {
     mapOrigins.relayoutTimer = 0;
     originRender();
   }, ORIGIN_RELAYOUT_MS);
+  /* v10.20: 지도 이동·확대가 멈추면 500ms 디바운스 뒤 현재 범위로 국가지명 실시간 조회(z>=12 에서만) */
+  if (typeof originLiveSchedule === 'function') originLiveSchedule();
 }
 let originScheduleTimer = 0;
 function originScheduleRender() {
@@ -12499,6 +12894,10 @@ function originCardHtml(o) {
   return (isM ? '⛰️ ' : '📍 ') + originKindLabel(o);
 }
 function originSpeakText(o) {
+  if (o && o.live) {
+    const body = o.desc || (o.summary && o.summary.length ? o.summary.join('. ') : '유래 설명은 제공되지 않았습니다.');
+    return o.name + ', 국가지명' + (o.kindLabel ? ' ' + o.kindLabel : '') + '. ' + body + ' 출처, 국토교통부 브이월드 국가지명 실시간.';
+  }
   const kind = (o.kind === 'mountain') ? ('산' + ((o.elev != null && isFinite(Number(o.elev))) ? ', 해발 ' + o.elev + '미터' : '')) : '지명';
   return o.name + ', ' + kind + '. ' + (o.origin || '') + ' 출처, ' + (o.source || '') + '.';
 }
@@ -12586,12 +12985,26 @@ function originOpen(id) {
   mapOrigins.activeId = id;
   mapOrigins.speaking = false;
   const isM = o.kind === 'mountain';
+  const isLive = !!o.live;
   const kindEl = document.getElementById('originKind');
-  if (kindEl) { kindEl.textContent = originCardHtml(o); kindEl.className = 'origin-card-kind' + (isM ? ' is-mountain' : ''); }
+  if (kindEl) { kindEl.textContent = originCardHtml(o); kindEl.className = 'origin-card-kind' + (isM ? ' is-mountain' : '') + (isLive ? ' is-live' : ''); }
   const nameEl = document.getElementById('originName'); if (nameEl) nameEl.textContent = o.name;
-  const regionEl = document.getElementById('originRegion'); if (regionEl) regionEl.textContent = o.region || '';
-  const textEl = document.getElementById('originText'); if (textEl) textEl.textContent = o.origin || '';
-  const srcEl = document.getElementById('originSrc'); if (srcEl) srcEl.textContent = '출처 · ' + (o.source || '');
+  const regionEl = document.getElementById('originRegion');
+  if (regionEl) regionEl.textContent = isLive ? (o.hanja ? ('한자 ' + o.hanja) : '') : (o.region || '');
+  const textEl = document.getElementById('originText');
+  if (textEl) {
+    if (isLive) {
+      /* 유래 설명 필드가 없으면 나머지 의미 있는 속성만 '키: 값' 줄로 정직하게(꾸며내지 않음) */
+      const noDesc = !o.desc;
+      textEl.textContent = noDesc ? ((o.summary && o.summary.length) ? o.summary.join('\n') : '유래 설명은 제공되지 않았습니다.') : o.desc;
+      textEl.className = 'origin-card-text' + (noDesc ? ' is-summary' : '');
+    } else {
+      textEl.textContent = o.origin || '';
+      textEl.className = 'origin-card-text';
+    }
+  }
+  const srcEl = document.getElementById('originSrc');
+  if (srcEl) srcEl.textContent = isLive ? ('출처: ' + (o.source || LIVE_NAMES_SOURCE)) : ('출처 · ' + (o.source || ''));
   const note = document.getElementById('originCardNote'); if (note) { note.hidden = true; note.textContent = ''; }
   const tts = document.getElementById('originTtsBtn');
   if (tts) { tts.setAttribute('aria-pressed', 'false'); tts.textContent = '🔊 듣기'; }
@@ -12612,8 +13025,8 @@ function originReadLayer() {
 function originSetLayer(on, persist) {
   mapOrigins.on = !!on;
   if (persist !== false) originPersist();
-  if (mapOrigins.on) { originBindMap(); originRender(); }
-  else { originClearMarkers(); originClose(); }
+  if (mapOrigins.on) { originBindMap(); originRender(); if (typeof originLiveSchedule === 'function') originLiveSchedule(); }
+  else { originClearMarkers(); originClose(); mapOrigins.liveItems = []; }
   originSyncUI();
   if (typeof rocSyncMaster === 'function') rocSyncMaster();
   if (typeof renderEveryonesMap === 'function') renderEveryonesMap();
@@ -12627,10 +13040,19 @@ function originSyncUI() {
       row.setAttribute('aria-checked', String(!!mapOrigins.on));
       row.setAttribute('aria-label', '산·강·고개·지명 유래 레이어 ' + (mapOrigins.on ? '끄기' : '켜기'));
     }
+    const lrow = document.querySelector ? document.querySelector('[data-em-layer="live-names"]') : null;
+    if (lrow && typeof lrow.querySelector === 'function') {
+      const lcnt = lrow.querySelector('.em-count');
+      const lnum = (mapOrigins.liveItems && mapOrigins.liveItems.length) || 0;
+      if (lcnt) lcnt.textContent = mapOrigins.live ? (lnum ? (lnum + '곳') : '실시간') : '꺼짐';
+      lrow.setAttribute('aria-checked', String(!!mapOrigins.live));
+      lrow.setAttribute('aria-label', '국가지명 실시간 레이어 ' + (mapOrigins.live ? '끄기' : '켜기'));
+    }
   } catch (e) {}
 }
 function initOriginLayer() {
   originReadLayer();
+  originLiveRead();
   originBindMap();
   originRender();
   const close = document.getElementById('originCardClose');
@@ -12659,6 +13081,9 @@ function emLayerRows() {
   if (typeof originList === 'function') {
     const oAll = originList();
     rows.push({ key: 'origins', group: 'poi', id: 'origins', name: '산·강·고개·지명 유래', on: (typeof mapOrigins !== 'undefined' && !!mapOrigins.on), meta: '확대하면 보이는 산·강·고개·지명 이름과 짧은 유래, 전체 ' + fmtNum(oAll.length) + '곳', count: ((typeof mapOrigins !== 'undefined' && mapOrigins.counts ? mapOrigins.counts.total : 0)) + '곳' });
+    const lLive = (typeof mapOrigins !== 'undefined' && !!mapOrigins.live);
+    const lNum = (typeof mapOrigins !== 'undefined' && mapOrigins.liveItems ? mapOrigins.liveItems.length : 0);
+    rows.push({ key: 'live-names', group: 'poi', id: 'live-names', name: '국가지명 실시간', on: lLive, meta: '국토교통부 브이월드 국가지명, z12 이상 확대 시 현재 지도 범위 실시간', count: lLive ? (lNum ? (lNum + '곳') : '실시간') : '꺼짐' });
   }
   rows.push({ key: 'weather', group: 'weather', name: '날씨', on: !!mapWeather.on, meta: 'Open-Meteo 실시간, 줌 연동 3단계', count: '실시간' });
   rows.push({ key: 'fuel:all', group: 'fuel', filter: 'all', name: '주유소', on: !!mapFuel.on && mapFuel.filter === 'all', meta: '한국석유공사 오피넷 실시간, 전체 유종', count: '실시간' });
@@ -12730,6 +13155,7 @@ function renderEveryonesMap() {
   }
 }
 function emToggleRow(key) {
+  if (key === 'live-names') { if (typeof originLiveSet === 'function') originLiveSet(!mapOrigins.live); return; }
   if (key === 'origins') { if (typeof originSetLayer === 'function') originSetLayer(!mapOrigins.on); return; }
   if (key.indexOf('poi:') === 0) {
     const id = key.slice(4);
@@ -12765,13 +13191,14 @@ function emSetAllLayers(on) {
   } else if (typeof setFuelLayerOn === 'function') {
     setFuelLayerOn(false);
   }
-  /* ④ 전국 산·강·고개·마을 유래 레이어(기본 ON) — 전체 선택/해제에 맞춰 함께 켜고 끔 */
+  /* ④ 전국 산·강·고개·마을 유래 레이어(기본 ON) — 전체 선택/해제에 맞춰 함께 켜고 끔 · v10.20 국가지명 실시간도 함께 */
   if (typeof originSetLayer === 'function') originSetLayer(next, false);
+  if (typeof originLiveSet === 'function') originLiveSet(next, false);
   renderEveryonesMap();
   return next;
 }
 function emAllLayersOn() {
-  return EM_POI_LAYER_IDS.every(function (id) { return !!mapPoi.layers[id]; }) && !!mapWeather.on && !!mapFuel.on && mapFuel.filter === 'all' && (typeof mapOrigins === 'undefined' || !!mapOrigins.on);
+  return EM_POI_LAYER_IDS.every(function (id) { return !!mapPoi.layers[id]; }) && !!mapWeather.on && !!mapFuel.on && mapFuel.filter === 'all' && (typeof mapOrigins === 'undefined' || (!!mapOrigins.on && mapOrigins.live !== false));
 }
 function setEveryonesMapOpen(open) {
   const sheet = document.getElementById('everyonesMapSheet');
@@ -13972,21 +14399,23 @@ $('wkGo').onclick=async()=>{
  if(!navigator.geolocation){msg('위치 기능을 지원하지 않는 기기입니다.');return}
  dist=0;last=null;km=1;t0=Date.now();$('wkGo').textContent='정지';msg('측정 중 · 1km마다 음성으로 알려드립니다.');
  watch=navigator.geolocation.watchPosition(p=>{
+  msg('측정 중 · GPS 오차 약 '+Math.round(p.coords.accuracy)+'m');
   if(p.coords.accuracy>30)return;
   const c=[p.coords.latitude,p.coords.longitude];
   if(!last){last=c;return}
-  const d=m(last,c);if(d<5)return;
+  const d=m(last,c);if(d<Math.max(3,p.coords.accuracy*0.25))return;
   dist+=d;last=c;draw();
   if(dist>=km*1000){if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(km+'킬로미터, '+Math.floor((Date.now()-t0)/60000)+'분 지났습니다.');u.lang='ko-KR';speechSynthesis.speak(u)}km++}
- },()=>{stop();msg('위치 권한을 확인해 주세요.')},{enableHighAccuracy:true});
+ },()=>{stop();msg('위치 권한을 확인해 주세요.')},{enableHighAccuracy:true,maximumAge:0});
  timer=setInterval(draw,1000);
  try{lock=await navigator.wakeLock.request('screen')}catch(e){}
 };
 const KINDS={toilets:['화장실',1500,['node[amenity=toilets]']],drinking_water:['음수대',1500,['node[amenity=drinking_water]']],
  pump:['공기주입·수리대',3000,['node[amenity=compressed_air]','node[amenity=bicycle_repair_station]']],
  shop:['자전거점',3000,['nwr[shop=bicycle]']],rest:['휴게소·쉼터',30000,['nwr[highway=rest_area]','nwr[highway=services]']]};
-document.querySelectorAll('#wkPanel [data-k]').forEach(btn=>btn.onclick=async()=>{
- const [name,r,f]=KINDS[btn.dataset.k];$('wkList').textContent='';msg('주변 '+name+' 찾는 중…');$('wkMsg').scrollIntoView({block:'nearest'});
+Object.assign(KINDS,{place:['지명',5000,['node[place][name]']],cafe:['카페',1000,['node[amenity=cafe]']],food:['식당',1000,['node[amenity=restaurant]']],peak:['산봉우리',10000,['node[natural=peak][name]']]});
+const find=async k=>{
+ const [name,r,f]=KINDS[k];$('wkPanel').hidden=false;$('wkList').textContent='';msg('주변 '+name+' 찾는 중…');$('wkMsg').scrollIntoView({block:'nearest'});
  let c;try{c=await here()}catch(e){msg('위치 권한을 확인해 주세요.');return}
  try{
   const q='[out:json][timeout:15];('+f.map(x=>x+`(around:${r},${c[0]},${c[1]});`).join('')+');out center 200;';
@@ -13994,10 +14423,12 @@ document.querySelectorAll('#wkPanel [data-k]').forEach(btn=>btn.onclick=async()=
   if(!res.ok)throw 0;
   const list=(await res.json()).elements.map(e=>{const p=e.center||e;return {n:(e.tags&&e.tags.name)||name,c:[p.lat,p.lon],d:m(c,[p.lat,p.lon])}}).sort((a,b)=>a.d-b.d).slice(0,5);
   msg(list.length?'가까운 순 (직선거리, 진행 방향 미반영) · 출처 OpenStreetMap, 누락 가능':r/1000+'km 안에 등록된 '+name+' 정보가 없습니다.');
-  list.forEach(x=>{const a=document.createElement('a');a.href='https://map.kakao.com/link/to/'+encodeURIComponent(x.n)+','+x.c[0]+','+x.c[1];a.target='_blank';a.rel='noopener';a.textContent=x.n+' · '+Math.round(x.d)+'m · 길찾기';$('wkList').appendChild(a)});
+  list.forEach(x=>{const a=document.createElement('a');a.href=k==='place'?'https://ko.wikipedia.org/w/index.php?search='+encodeURIComponent(x.n):'https://map.kakao.com/link/to/'+encodeURIComponent(x.n)+','+x.c[0]+','+x.c[1];a.target='_blank';a.rel='noopener';a.textContent=x.n+' · '+Math.round(x.d)+'m · '+(k==='place'?'지명 소개':'길찾기');$('wkList').appendChild(a)});
   if(typeof navState!=='undefined'&&navState.map&&window.L){if(layer)layer.remove();layer=L.layerGroup(list.map(x=>L.circleMarker(x.c,{radius:8,color:'#0f7b6c'}).bindTooltip(x.n))).addTo(navState.map)}
  }catch(e){msg('검색에 실패했습니다. 잠시 후 다시 눌러 주세요.')}
-});
+};
+window.wkFind=find;
+document.querySelectorAll('#wkPanel [data-k]').forEach(b=>b.onclick=()=>find(b.dataset.k));
 let trip=null,end=0;
 const say=t=>{msg(t);if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';speechSynthesis.speak(u)}};
 $('trGo').onclick=()=>{
@@ -14018,5 +14449,46 @@ $('wkBtn').onclick=()=>{$('wkPanel').hidden=false};
 $('wkClose').onclick=()=>{$('wkPanel').hidden=true};
 })();
 </script>
+<style>
+#wkBtn,#wkPanel{background:var(--glass-bg,rgba(255,252,247,.72));-webkit-backdrop-filter:var(--glass-blur,blur(22px) saturate(180%));backdrop-filter:var(--glass-blur,blur(22px) saturate(180%));border:1px solid var(--glass-border,#fff8);box-shadow:var(--glass-highlight,0 0 #0000),var(--glass-shadow,0 8px 24px #0003);color:var(--ink,#2b241d)}
+#wkPanel{background:var(--glass-bg-strong,rgba(255,252,247,.88))}
+#wkBtn{font-weight:600;font-size:13px}
+.wkRow>*{background:transparent;color:inherit;border-color:var(--glass-border,#8884)}
+#wkList a{color:var(--accent,#0b5cad)}
+#mapCats{flex-basis:100%;display:flex;gap:4px;width:100%}
+#mapCats button{flex:1;border:1px solid var(--glass-border,#8884);border-radius:14px;padding:7px 4px;font-size:12px;background:var(--glass-bg,#fffb);color:inherit}
+#mapCats button[aria-pressed=true]{background:var(--glass-bg-strong,#fff);font-weight:700;color:var(--accent,#0b5cad)}
+.catHide{display:none!important}
+</style>
+<script>
+(function(){
+const box=document.getElementById('mapSubChips');if(!box)return;
+const CATS={life:['교육·실생활',['chipTransit','chipMuseum','chipFarm','chipMarket'],[['place','📖 지명 소개']]],
+ travel:['여행·레저',['chipFestivals','chipPlaces'],[['cafe','☕ 카페'],['food','🍽 식당']]],
+ pro:['전문용도',['chipFuel'],[['rest','🚚 특수차량 쉼터'],['peak','🥾 하이킹'],['pump','🚲 라이딩']]]};
+const ids=Object.values(CATS).flatMap(c=>c[1]);
+const tabs=document.createElement('div');tabs.id='mapCats';box.prepend(tabs);
+const extra=[];
+for(const [key,[label,,acts]] of Object.entries(CATS)){
+ const t=document.createElement('button');t.type='button';t.textContent=label;t.dataset.cat=key;t.onclick=()=>show(key,true);tabs.appendChild(t);
+ for(const [k,text] of acts){const b=document.createElement('button');b.type='button';b.className='map-chip';b.textContent=text;b.dataset.g=key;b.onclick=()=>window.wkFind&&window.wkFind(k);box.appendChild(b);extra.push(b)}
+}
+function show(key,user){
+ for(const id of ids){const el=document.getElementById(id);if(!el)continue;const on=CATS[key][1].includes(id);
+  if(user&&!on&&el.getAttribute('aria-pressed')==='true')el.click();
+  el.classList.toggle('catHide',!on)}
+ extra.forEach(b=>b.classList.toggle('catHide',b.dataset.g!==key));
+ tabs.querySelectorAll('button').forEach(t=>t.setAttribute('aria-pressed',t.dataset.cat===key));
+ try{localStorage.setItem('mapCat',key)}catch(e){}
+}
+let k='travel';try{const v=localStorage.getItem('mapCat');if(CATS[v])k=v}catch(e){}
+show(k,false);
+})();
+</script>
+<style>
+/* v10.22 내 위치 버튼은 지도 조작 중에도 항상 보이고 눌리게 */
+body.is-immersive #mapLocateBtn,body.is-immersive #mapLocateBtn *{pointer-events:auto!important;visibility:visible!important}
+body.is-immersive #mapLocateBtn{opacity:.85!important;transform:none!important}
+</style>
 </body>
 </html>
