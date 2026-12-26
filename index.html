@@ -12338,7 +12338,7 @@ function originSelect(map, vp, occupied) {
     const pt = originScreenPoint(map, o.lat, o.lng);
     if (!pt) { chosen.push({ o: o, dx: 0, dy: 0 }); if (isM) mN++; else pN++; continue; }
     const top = high ? 48 : 32;
-    const offsets = [[0, 0], [0, -ORIGIN_STACK_Y], [0, -ORIGIN_STACK_Y * 2], [-w, 0], [w, 0], [-w, -ORIGIN_STACK_Y], [w, -ORIGIN_STACK_Y]];
+    const offsets = [[0, 0], [0, -ORIGIN_STACK_Y], [0, -ORIGIN_STACK_Y * 2], [0, -ORIGIN_STACK_Y * 3], [-w, 0], [w, 0], [-w, -ORIGIN_STACK_Y], [w, -ORIGIN_STACK_Y], [-w, -ORIGIN_STACK_Y * 2], [w, -ORIGIN_STACK_Y * 2]];
     let placed = false;
     for (let oi = 0; oi < offsets.length; oi++) {
       const off = offsets[oi];
