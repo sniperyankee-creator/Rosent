@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>모두의 지도 — 길 위의 도슨트</title>
-<meta name="description" content="주행 중 지나치는 전국 2,354곳 명소의 이야기를 들려주는 길 위의 도슨트, 모두의 지도. 오디 공식 성우 녹음 1,101곳 스트리밍 + 내장 AI 음성 5곳 + 구어체 도슨트 TTS + 전국 박물관·미술관 300곳·전통시장 200곳·체험농장 81곳 공공데이터 통합 탐색 · 유튜브·인스타 화제 명소 24곳. 공공데이터 활용 민간 시범 서비스.">
+<meta name="description" content="주행 중 지나치는 전국 2,354곳 명소와 지명 이야기를 들려주는 길 위의 도슨트, 모두의 지도. 오디 공식 성우 녹음 1,101곳 스트리밍 + 내장 AI 음성 5곳 + 구어체 도슨트 TTS + 전국 박물관·미술관 300곳·전통시장 200곳·체험농장 81곳 공공데이터 통합 탐색 · 유튜브·인스타 화제 명소 24곳. 공공데이터 활용 민간 시범 서비스.">
 <meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#FAF7F2">
@@ -32,7 +32,7 @@
 <meta property="og:site_name" content="모두의 지도 — 길 위의 도슨트">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="모두의 지도 — 길 위의 도슨트">
-<meta property="og:description" content="주행 중 지나치는 전국 2,354곳 명소의 이야기를 차 안에서. 실제 MP3 해설 1,106곳(오디 공식 성우 녹음 1,101곳 + 내장 AI 음성 5곳), 구어체 도슨트 TTS · 전국 박물관·미술관·전통시장·체험농장 공공데이터 통합 탐색 · 공공데이터 활용 민간 시범 서비스.">
+<meta property="og:description" content="주행 중 지나치는 전국 2,354곳 명소와 지명 이야기를 차 안에서. 실제 MP3 해설 1,106곳(오디 공식 성우 녹음 1,101곳 + 내장 AI 음성 5곳), 구어체 도슨트 TTS · 전국 박물관·미술관·전통시장·체험농장 공공데이터 통합 탐색 · 공공데이터 활용 민간 시범 서비스.">
 <meta property="og:image" content="https://sniperyankee-creator.github.io/Rosent/icons/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -2588,10 +2588,10 @@ body[data-sheet="open"] .map-full-btn { display: none; }
 
 <style id="v10-11-origins">
 /* ==========================================================================
-   v10.11 (12.26.) 산·지명 유래 레이어 — 확대할수록 이름과 짧은 유래가 담백하게
+   v10.13 (12.26.) 전국 산·강·고개·지명 유래 레이어 — 확대할수록 이름과 짧은 유래가 담백하게
    · #originsPane(z-index 575): 배경 타일 위 · poiPane 590 · 날씨/경로 600 · 유가 640 아래
-   · zoom < 10 숨김 · zoom 10~11 산 이름 칩 최대 10 + 지명 이름 칩 최대 8
-   · zoom >= 12 짧은 유래 한 줄(⛰️ 계룡산 · 닭 벼슬 쓴 용) 화면당 최대 14
+   · zoom < 10 숨김 · zoom 10~11 산 이름 칩 최대 12 + 지명 이름 칩 최대 10
+   · zoom >= 12 짧은 유래 한 줄(⛰️ 계룡산 · 닭 벼슬 쓴 용) 화면당 최대 22
    ========================================================================== */
 .origin-marker { background: transparent; border: 0; }
 .origin-anchor { position: relative; display: block; width: 0; height: 0; pointer-events: none; }
@@ -2878,8 +2878,8 @@ body.is-immersive .leaflet-origins-pane * { pointer-events: none !important; }
             <button type="button" class="fuel-card-close" id="fuelCardClose" aria-label="주유소 닫기">✕</button>
             <div class="fuel-card-body" id="fuelCardBody"></div>
           </div>
-          <!-- v10.11 산·지명 유래 카드 — 핀 탭 시 이름·구분(산 845m / 지명)·유래 전문·출처·🔊 듣기(TTS) -->
-          <div class="origin-card" id="originCard" role="dialog" aria-label="산·지명 유래" hidden>
+          <!-- v10.13 산·강·고개·지명 유래 카드 — 핀 탭 시 이름·구분(산 845m / 지명)·유래 전문·출처·🔊 듣기(TTS) -->
+          <div class="origin-card" id="originCard" role="dialog" aria-label="산·강·고개·지명 유래" hidden>
             <button type="button" class="origin-card-close" id="originCardClose" aria-label="유래 닫기">✕</button>
             <div class="origin-card-body" id="originCardBody">
               <div class="origin-card-head">
@@ -3317,7 +3317,7 @@ body.is-immersive .leaflet-origins-pane * { pointer-events: none !important; }
 <div class="menu-scrim" id="menuScrim"></div>
 <aside class="menu-drawer" id="menuDrawer" role="dialog" aria-modal="true" aria-label="설정" aria-hidden="true">
   <div class="menu-head">
-    <span class="menu-title">설정 <small style="font-weight:400">v10.11 · 12.26.</small></span>
+    <span class="menu-title">설정 <small style="font-weight:400">v10.13 · 12.26.</small></span>
     <button type="button" class="icon-btn" id="menuClose" aria-label="메뉴 닫기">✕</button>
   </div>
   <div class="menu-body">
@@ -3579,7 +3579,7 @@ body.is-immersive .leaflet-origins-pane * { pointer-events: none !important; }
 <script src="public-places.js"></script>
 <script src="civic-places.js"></script>
 <script src="hot-places.js"></script>
-<!-- v10.11 산·지명 유래 데이터(window.PLACE_ORIGINS) -->
+<!-- v10.13 산·강·고개·지명 유래 데이터(window.PLACE_ORIGINS) -->
 <script src="place-origins.js"></script>
 <script src="public-api-hub.js"></script>
 <!-- v6.0 실제 도로 내비: Leaflet 1.9.4 공식 CDN(unpkg). 실패 시 인라인 스크립트가 jsdelivr·cdnjs 로 폴백 로드 -->
@@ -6411,7 +6411,7 @@ function searchTokens(q) {
 
 function matchesQuery(l, tokens) {
   if (!tokens.length) return true;
-  const hay = (l.name + ' ' + (l.region || '') + ' ' + (l.addr || '') + ' ' + (l.theme || '') + ' ' + (l.cat || '') + ' ' + (l.sub || '') + ' ' + (l.office || '') + ' ' + (l.shortName || '') + ' ' + (l.province || '')).toLowerCase();
+  const hay = (l.name + ' ' + (l.region || '') + ' ' + (l.addr || '') + ' ' + (l.theme || '') + ' ' + (l.cat || '') + ' ' + (l.sub || '') + ' ' + (l.office || '') + ' ' + (l.shortName || '') + ' ' + (l.province || '') + ' ' + (l.story || '') + ' ' + (l.origin || '')).toLowerCase();
   return tokens.every(t => hay.indexOf(t) !== -1);
 }
 
@@ -6630,7 +6630,7 @@ function updateActiveSign(lm, persist = false) {
         : (lm.themeCourse ? '라이더 테마 코스 안내'
           : (lm.rider ? '라이더 카페·식당 안내' : (lm.publicPlace ? '공공데이터 도슨트 안내'
             : (lm.hotPlace ? '화제 명소 도슨트 안내'
-            : (lm.civicPlace ? (lm.kind === 'national_landmark' ? '국가 상징 기관 안내' : '행정구역 도슨트 안내') : '표지판 25초 해설')))))));
+            : (lm.geoStory ? '지명 유래·역사 해설' : (lm.civicPlace ? (lm.kind === 'national_landmark' ? '국가 상징 기관 안내' : '행정구역 도슨트 안내') : '표지판 25초 해설'))))))));
   document.getElementById('activeTitle').textContent = lm.name;
   document.getElementById('activeAddr').textContent = lm.odii
     ? (lm.addr + ' · ' + lm.lat.toFixed(5) + ', ' + lm.lng.toFixed(5))
@@ -12149,25 +12149,25 @@ function initPoiLayer() {
   try { if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener('resize', function () { poiScheduleRender(); }); } catch (e) {}
 }
 
-/* ---------- v10.11 산·지명 유래 레이어 — 확대할수록 산·지명 이름과 짧은 유래 ----------
+/* ---------- v10.13 산·강·고개·지명 유래 레이어 — 확대할수록 산·강·고개·지명 이름과 짧은 유래 ----------
    · window.PLACE_ORIGINS(place-origins.js): { id, name, kind:'mountain'|'place', lat, lng, region, elev, origin, short, source }
    · #originsPane(z-index 575): 배경 타일 위 · poiPane 590 · 날씨/경로 600 · 유가 640 아래
    · zoom < 10 숨김 · zoom 10~11 산 최대 10 + 지명 최대 8 이름 칩 · zoom >= 12 짧은 유래 한 줄 · 화면당 최대 14
-   · 핀 탭 → #originCard(이름 · 구분 · 유래 전문 · 출처 · 🔊 듣기 TTS) · 모두의 지도 시트 '산·지명 유래' 스위치(기본 ON) */
+   · 핀 탭 → #originCard(이름 · 구분 · 유래 전문 · 출처 · 🔊 듣기 TTS) · 모두의 지도 시트 '산·강·고개·지명 유래' 스위치(기본 ON) */
 const ORIGIN_LAYER_KEY = 'rocent_origin_layer_v1';
 const ORIGIN_PANE_NAME = 'originsPane';
 const ORIGIN_PANE_Z = 575;
 const ORIGIN_MIN_ZOOM = 10;
 const ORIGIN_DETAIL_ZOOM = 12;
-const ORIGIN_M_CAP = 10;              // z10~11: 뷰포트 안 산 이름 칩 최대 10
-const ORIGIN_P_CAP = 8;               // z10~11: 뷰포트 안 지명 이름 칩 최대 8
-const ORIGIN_HIGH_TOTAL = 14;         // z>=12: 화면당 최대 14
-const ORIGIN_HIGH_M = 9;
-const ORIGIN_HIGH_P = 6;
+const ORIGIN_M_CAP = 12;              // z10~11: 뷰포트 안 산 이름 칩 최대 12
+const ORIGIN_P_CAP = 10;               // z10~11: 뷰포트 안 지명 이름 칩 최대 10
+const ORIGIN_HIGH_TOTAL = 22;         // z>=12: 화면당 최대 22
+const ORIGIN_HIGH_M = 13;
+const ORIGIN_HIGH_P = 9;
 const ORIGIN_STACK_Y = 26;
 const ORIGIN_RELAYOUT_MS = 200;
 const mapOrigins = {
-  on: true,                            // 산·지명 유래 레이어(기본 ON · localStorage 기억)
+  on: true,                            // 전국 산·강·고개·마을 유래 레이어(기본 ON · localStorage 기억)
   markers: {},                         // id -> Leaflet marker
   selection: {},                       // id -> { item, dx, dy }
   counts: { mountains: 0, places: 0, total: 0 },
@@ -12525,7 +12525,7 @@ function originSyncUI() {
       const cnt = row.querySelector('.em-count');
       if (cnt) cnt.textContent = (mapOrigins.counts.total || 0) + '곳';
       row.setAttribute('aria-checked', String(!!mapOrigins.on));
-      row.setAttribute('aria-label', '산·지명 유래 레이어 ' + (mapOrigins.on ? '끄기' : '켜기'));
+      row.setAttribute('aria-label', '산·강·고개·지명 유래 레이어 ' + (mapOrigins.on ? '끄기' : '켜기'));
     }
   } catch (e) {}
 }
@@ -12558,7 +12558,7 @@ function emLayerRows() {
   addPoi('ice', '블랙아이스', '겨울철 상습 결빙 구간 안전 안내', (typeof getSeasonAlerts === 'function') ? getSeasonAlerts().length : 0);
   if (typeof originList === 'function') {
     const oAll = originList();
-    rows.push({ key: 'origins', group: 'poi', id: 'origins', name: '산·지명 유래', on: (typeof mapOrigins !== 'undefined' && !!mapOrigins.on), meta: '확대하면 보이는 산·지명 이름과 짧은 유래, 전체 ' + fmtNum(oAll.length) + '곳', count: ((typeof mapOrigins !== 'undefined' && mapOrigins.counts ? mapOrigins.counts.total : 0)) + '곳' });
+    rows.push({ key: 'origins', group: 'poi', id: 'origins', name: '산·강·고개·지명 유래', on: (typeof mapOrigins !== 'undefined' && !!mapOrigins.on), meta: '확대하면 보이는 산·강·고개·지명 이름과 짧은 유래, 전체 ' + fmtNum(oAll.length) + '곳', count: ((typeof mapOrigins !== 'undefined' && mapOrigins.counts ? mapOrigins.counts.total : 0)) + '곳' });
   }
   rows.push({ key: 'weather', group: 'weather', name: '날씨', on: !!mapWeather.on, meta: 'Open-Meteo 실시간, 줌 연동 3단계', count: '실시간' });
   rows.push({ key: 'fuel:all', group: 'fuel', filter: 'all', name: '주유소', on: !!mapFuel.on && mapFuel.filter === 'all', meta: '한국석유공사 오피넷 실시간, 전체 유종', count: '실시간' });
@@ -12665,7 +12665,7 @@ function emSetAllLayers(on) {
   } else if (typeof setFuelLayerOn === 'function') {
     setFuelLayerOn(false);
   }
-  /* ④ 산·지명 유래 레이어(기본 ON) — 전체 선택/해제에 맞춰 함께 켜고 끔 */
+  /* ④ 전국 산·강·고개·마을 유래 레이어(기본 ON) — 전체 선택/해제에 맞춰 함께 켜고 끔 */
   if (typeof originSetLayer === 'function') originSetLayer(next, false);
   renderEveryonesMap();
   return next;
@@ -13545,7 +13545,7 @@ initWeatherLayer();
 initFuelLayer();
 /* v9.1 지도 축제·명소 핀 레이어 + 모두의 지도 — 저장값 복원 · 칩 동기 · 첫 렌더 */
 initPoiLayer();
-/* v10.11 산·지명 유래 레이어 — 저장값 복원 · 지도 확대 연동 핀 · 근처 카드 닫기 */
+/* v10.13 산·강·고개·지명 유래 레이어 — 저장값 복원 · 지도 확대 연동 핀 · 근처 카드 닫기 */
 initOriginLayer();
 setDrawerOpen(false);
 setSheetOpen(false);
