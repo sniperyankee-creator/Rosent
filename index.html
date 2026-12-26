@@ -3355,7 +3355,7 @@ body.is-immersive #followResumeBtn * { pointer-events: none !important; }
 <div class="menu-scrim" id="menuScrim"></div>
 <aside class="menu-drawer" id="menuDrawer" role="dialog" aria-modal="true" aria-label="설정" aria-hidden="true">
   <div class="menu-head">
-    <span class="menu-title">설정 <small style="font-weight:400">v10.16 · 12.26.</small></span>
+    <span class="menu-title">설정 <small style="font-weight:400">v10.17 · 12.27.</small></span>
     <button type="button" class="icon-btn" id="menuClose" aria-label="메뉴 닫기">✕</button>
   </div>
   <div class="menu-body">
@@ -12075,7 +12075,7 @@ function poiScheduleRender() {
 /* v10.3 모두의 지도 마스터 토글 — 하위 항목 중 하나라도 켜져 있으면 '켜짐' */
 const ROC_MASTER_KEY = 'rocent_master_prev_v1';
 function rocAnyLayerOn() {
-  return EM_POI_LAYER_IDS.some(function (id) { return !!mapPoi.layers[id]; }) || !!mapFuel.on || (typeof mapOrigins !== 'undefined' && !!mapOrigins.on);
+  return EM_POI_LAYER_IDS.some(function (id) { return !!mapPoi.layers[id]; }) || (typeof mapOrigins !== 'undefined' && !!mapOrigins.on);
 }
 /* v10.8 터치한 지점 반경 10km 개수 */
 var rocPicked = null, rocRing = null, rocFuelN = null, rocFuelSeq = 0;
