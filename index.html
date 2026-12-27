@@ -3399,7 +3399,7 @@ body.is-immersive #followResumeBtn * { pointer-events: auto !important; }
 <div class="menu-scrim" id="menuScrim"></div>
 <aside class="menu-drawer" id="menuDrawer" role="dialog" aria-modal="true" aria-label="설정" aria-hidden="true">
   <div class="menu-head">
-    <span class="menu-title">설정 <small style="font-weight:400">v10.29 · 12.27.</small></span>
+    <span class="menu-title">설정 <small style="font-weight:400">v10.30 · 12.27.</small></span>
     <button type="button" class="icon-btn" id="menuClose" aria-label="메뉴 닫기">✕</button>
   </div>
   <div class="menu-body">
@@ -14668,7 +14668,7 @@ body.is-immersive #mapLocateBtn{opacity:.85!important;transform:none!important}
 <script>
 /* v10.27 길게 눌러 끌어서 메뉴 위치 옮기기 */
 (function(){
-const IDS=['mapLayerChips','mapLocateBtn','mapWeatherBtn','mapFuelBtn','navSearchFloat','miniPlayer','wkBtn','wkPanel'];
+const IDS=['mapLayerChips','mapLocateBtn','mapWeatherBtn','mapFuelBtn','navSearchFloat','miniPlayer','wkBtn','wkPanel','gpsSignalPill']; /* v10.30: GPS 신호 강도 배지(#gpsSignalPill) 추가 — 9개 */
 const KEY='dragPos';let pos={};try{pos=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(pos))}catch(e){}};
 const put=(el,p)=>el.style.translate=p?p[0]+'px '+p[1]+'px':'';
