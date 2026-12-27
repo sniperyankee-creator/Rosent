@@ -112,8 +112,11 @@
      📍 GPS 실시간 정밀도 개선 — state.watchId maximumAge 0 · getCurrentPosition/폴백 watchPosition maximumAge 5000 · navState.watchId maximumAge 0 · 이동 도우미 #wkGo 'GPS 오차 약 Nm' 표시 + 동적 이동 필터 if(d<Math.max(3,p.coords.accuracy*0.25))return + maximumAge 0 ·
      🎨 이동 도우미 KINDS 확장(지명·카페·식당·산봉우리) + window.wkFind 노출(지명은 위키백과 '지명 소개' 링크) · 글래스모피즘(#wkBtn·#wkPanel·.wkRow·#wkList a·#mapCats) · #mapCats 3단 카테고리 탭(교육·실생활/여행·레저/전문용도 · localStorage.mapCat) · 몰입 모드 #mapLocateBtn 항상 표시·클릭 가능 ·
      설정 v10.22 · 12.27. · public-api-hub.js 10.22(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 셸 파일 목록은 v37과 동일 · 테스트 페이지 jimyeong-test.html 은 프리캐시 제외)
+   - v39: v10.25 (12.27.) — 🚌 대중교통 칩 상시 노출(#mapCats CATS.life 에서 chipTransit 제거 → 어떤 카테고리 탭(교육·실생활/여행·레저/전문용도)에서도 #chipTransit 에 catHide 미부여 · 탭 전환 시에도 항상 표시) ·
+     #mapCats 3단 탭 한 줄 정렬(#mapCats grid-column: 1 / -1 로 #mapSubChips 3열 그리드 전체 너비 차지 · #mapCats button white-space: nowrap · padding 7px 6px · font-size 11.5px → 390px 폭에서도 교육·실생활 / 여행·레저 / 전문용도 한 줄) ·
+     설정 v10.25 · 12.27. · public-api-hub.js 10.25(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 셸 파일 목록은 v38과 동일 · 테스트 페이지 jimyeong-test.html 은 프리캐시 제외)
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v38';
+const CACHE = 'rocent-pwa-v39';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',
