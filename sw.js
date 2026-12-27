@@ -115,8 +115,11 @@
    - v39: v10.25 (12.27.) — 🚌 대중교통 칩 상시 노출(#mapCats CATS.life 에서 chipTransit 제거 → 어떤 카테고리 탭(교육·실생활/여행·레저/전문용도)에서도 #chipTransit 에 catHide 미부여 · 탭 전환 시에도 항상 표시) ·
      #mapCats 3단 탭 한 줄 정렬(#mapCats grid-column: 1 / -1 로 #mapSubChips 3열 그리드 전체 너비 차지 · #mapCats button white-space: nowrap · padding 7px 6px · font-size 11.5px → 390px 폭에서도 교육·실생활 / 여행·레저 / 전문용도 한 줄) ·
      설정 v10.25 · 12.27. · public-api-hub.js 10.25(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 셸 파일 목록은 v38과 동일 · 테스트 페이지 jimyeong-test.html 은 프리캐시 제외)
+   - v40: v10.26 (12.27.) — ⛰️ 산·지명 유래 미리보기 z10부터(ORIGIN_DETAIL_ZOOM 12 → 10 · z10~11에서도 이름과 함께 짧은 유래 한 줄 · originChipWidth(o, true) + 6 로 실제 칩 폭 기준 충돌 회피) ·
+     #originCard 구분 칩 — 수록 지명은 '📍 <짧은 유래>'(originCardHtml(o) · o.short 없으면 '유래') · 실시간 국가지명의 '📍 국가지명 · <구분>' 표시는 그대로 보존 ·
+     설정 v10.26 · 12.27. · public-api-hub.js 10.26(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 셸 파일 목록은 v39와 동일 · 테스트 페이지 jimyeong-test.html 은 프리캐시 제외)
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v39';
+const CACHE = 'rocent-pwa-v40';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',

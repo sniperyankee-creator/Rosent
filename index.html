@@ -3369,7 +3369,7 @@ body.is-immersive #followResumeBtn * { pointer-events: none !important; }
 <div class="menu-scrim" id="menuScrim"></div>
 <aside class="menu-drawer" id="menuDrawer" role="dialog" aria-modal="true" aria-label="설정" aria-hidden="true">
   <div class="menu-head">
-    <span class="menu-title">설정 <small style="font-weight:400">v10.25 · 12.27.</small></span>
+    <span class="menu-title">설정 <small style="font-weight:400">v10.26 · 12.27.</small></span>
     <button type="button" class="icon-btn" id="menuClose" aria-label="메뉴 닫기">✕</button>
   </div>
   <div class="menu-body">
@@ -12244,13 +12244,13 @@ function initPoiLayer() {
 /* ---------- v10.13 산·강·고개·지명 유래 레이어 — 확대할수록 산·강·고개·지명 이름과 짧은 유래 ----------
    · window.PLACE_ORIGINS(place-origins.js): { id, name, kind:'mountain'|'place', lat, lng, region, elev, origin, short, source }
    · #originsPane(z-index 575): 배경 타일 위 · poiPane 590 · 날씨/경로 600 · 유가 640 아래
-   · zoom < 10 숨김 · zoom 10~11 산 최대 12 + 지명 최대 10 이름 칩 · zoom >= 12 짧은 유래 한 줄 · 화면당 최대 22(산 13 · 지명 9)
+   · zoom < 10 숨김 · zoom >= 10 짧은 유래 한 줄(z10부터 유래 미리보기 · v10.26) · 화면당 최대 22(산 13 · 지명 9)
    · 핀 탭 → #originCard(이름 · 구분 · 유래 전문 · 출처 · 🔊 듣기 TTS) · 모두의 지도 시트 '산·강·고개·지명 유래' 스위치(기본 ON) */
 const ORIGIN_LAYER_KEY = 'rocent_origin_layer_v1';
 const ORIGIN_PANE_NAME = 'originsPane';
 const ORIGIN_PANE_Z = 575;
 const ORIGIN_MIN_ZOOM = 10;
-const ORIGIN_DETAIL_ZOOM = 12;
+const ORIGIN_DETAIL_ZOOM = 10;         // v10.26: z10부터 짧은 유래 한 줄 미리보기(기존 12)
 const ORIGIN_M_CAP = 12;              // z10~11: 뷰포트 안 산 이름 칩 최대 12
 const ORIGIN_P_CAP = 10;               // z10~11: 뷰포트 안 지명 이름 칩 최대 10
 const ORIGIN_HIGH_TOTAL = 22;         // z>=12: 화면당 최대 22
@@ -12789,7 +12789,7 @@ function originSelect(map, vp, occupied) {
     const isM = o.kind === 'mountain';
     if (isM && mN >= mCap) continue;
     if (!isM && pN >= pCap) continue;
-    const w = originChipWidth(o, high) + 6;
+    const w = originChipWidth(o, true) + 6;
     if (!placeOne(o, w)) continue;
     if (isM) mN++; else pN++;
   }
@@ -12813,7 +12813,7 @@ function originSelect(map, vp, occupied) {
     let lN = 0;
     for (let i = 0; i < lcand.length && lN < LIVE_NAMES_SHOW_CAP; i++) {
       const o = lcand[i].o;
-      const w = originChipWidth(o, high) + 6;
+      const w = originChipWidth(o, true) + 6;
       if (!placeOne(o, w)) continue;
       lN++;
     }
@@ -12891,7 +12891,9 @@ function originScheduleRender() {
 }
 function originCardHtml(o) {
   const isM = o.kind === 'mountain';
-  return (isM ? '⛰️ ' : '📍 ') + originKindLabel(o);
+  /* v10.26: 실시간 국가지명은 기존 '📍 국가지명 · <구분>' 유지(출처 구분 계약) · 수록 지명은 '📍 <짧은 유래>' */
+  if (o.live) return '📍 ' + originKindLabel(o);
+  return isM ? '⛰️ ' + originKindLabel(o) : '📍 ' + (o.short || '유래');
 }
 function originSpeakText(o) {
   if (o && o.live) {
