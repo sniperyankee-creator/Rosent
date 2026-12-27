@@ -2702,8 +2702,9 @@ body.is-immersive .leaflet-origins-pane * { pointer-events: none !important; }
 #followResumeBtn:active { transform: translateX(-50%) scale(.96); }
 body[data-dock="collapsed"] #followResumeBtn { bottom: calc(var(--dock-collapsed-h) + 14px + var(--safe-bottom)); }
 body:not([data-tab="nav"]) #followResumeBtn { display: none; }
-body.is-immersive #followResumeBtn { opacity: 0 !important; pointer-events: none !important; }
-body.is-immersive #followResumeBtn * { pointer-events: none !important; }
+/* v10.28 전체창(is-immersive)에서도 '◎ 내 위치로' 버튼은 항상 보이고 눌린다 */
+body.is-immersive #followResumeBtn { opacity: 1 !important; pointer-events: auto !important; visibility: visible !important; }
+body.is-immersive #followResumeBtn * { pointer-events: auto !important; }
 @media (prefers-reduced-motion: reduce) { #followResumeBtn { transition: none !important; } }
 </style>
 
@@ -3369,7 +3370,7 @@ body.is-immersive #followResumeBtn * { pointer-events: none !important; }
 <div class="menu-scrim" id="menuScrim"></div>
 <aside class="menu-drawer" id="menuDrawer" role="dialog" aria-modal="true" aria-label="설정" aria-hidden="true">
   <div class="menu-head">
-    <span class="menu-title">설정 <small style="font-weight:400">v10.27 · 12.27.</small></span>
+    <span class="menu-title">설정 <small style="font-weight:400">v10.28 · 12.27.</small></span>
     <button type="button" class="icon-btn" id="menuClose" aria-label="메뉴 닫기">✕</button>
   </div>
   <div class="menu-body">
@@ -7609,6 +7610,8 @@ function onNarrationEnded(finishedId) {
 
 function startDrive() {
   if (autoOn) return;
+  /* v10.28 자동 안내를 새로 시작하면 지도 따라가기·복귀 상태를 항상 초기화 */
+  followPaused = false; followZoomed = false; if (typeof followButton === 'function') followButton(false);
   // 반드시 클릭(사용자 제스처) 안에서 호출: 숨은 무음 WAV로 오디오 잠금 해제
   const unlockP = unlockAudio();
   autoOn = true;
@@ -7677,12 +7680,37 @@ function followMe() {
   followZoomed = true;
 }
 
+/* v10.28 GPS 안내를 지도 화면에도 바로 노출 — companionRadar 버튼 텍스트 + 토스트(같은 종류 10초 쿨다운) */
+const GPS_NOTICE_COOLDOWN_MS = 10000;
+function gpsNotice(kind, radarText, toastText) {
+  const now = Date.now();
+  if (!navState.gpsNoticeAt) navState.gpsNoticeAt = {};
+  const prev = navState.gpsNoticeAt[kind];
+  navState.gpsNotice = { kind: kind, text: radarText, at: now };
+  const txt = document.getElementById('companionRadarText');
+  const box = document.getElementById('companionRadar');
+  if (txt) txt.textContent = radarText;
+  if (box) { try { box.setAttribute('aria-label', radarText); box.setAttribute('data-gps-notice', kind); } catch (e) {} }
+  if (prev && (now - prev) < GPS_NOTICE_COOLDOWN_MS) return false;
+  navState.gpsNoticeAt[kind] = now;
+  if (typeof showToast === 'function') { try { showToast(toastText || radarText); } catch (e) {} }
+  try { setTimeout(function () { if (navState.gpsNotice && navState.gpsNotice.at === now) { navState.gpsNotice = null; if (typeof updateCompanionRadar === 'function') updateCompanionRadar(); } }, GPS_NOTICE_COOLDOWN_MS); } catch (e) {}
+  return true;
+}
+
 function onPosition(pos) {
-  /* v10.16 오차 1km 초과 위치(기지국·IP 추정)는 내 위치로 쓰지 않아요 */
-  if (pos.coords && pos.coords.accuracy > 1000) {
-    setStatus('live', '위치 정확도가 낮아요 (오차 약 ' + Math.round(pos.coords.accuracy / 1000) + 'km) · GPS와 정확한 위치 권한을 켜 주세요.');
+  /* v10.28 거친 GPS fix도 살려서 사용 — 10km 초과(명백한 오류)만 무시하고, 1~10km 거친 fix는 대략 위치로 사용 */
+  const accM = Number(pos.coords && pos.coords.accuracy) || 0;
+  if (pos.coords && pos.coords.accuracy > 10000) {
+    const farKm = Math.max(1, Math.round(pos.coords.accuracy / 1000));
+    setStatus('live', '위치 정확도가 너무 낮아요 (오차 약 ' + farKm + 'km) · 정밀 GPS 대기 중');
+    if (typeof gpsNotice === 'function') gpsNotice('lowacc', '위치 오차 너무 큼 · 정밀 GPS 대기 중', '위치 오차가 약 ' + farKm + 'km 로 너무 커요 · 정밀 GPS를 기다리는 중');
     return;
   }
+  const coarseGps = accM > 1000;
+  if (!coarseGps) navState.gpsNotice = null;   // v10.28 정밀 fix 가 오면 이전 GPS 안내(null)는 해제
+  const coarseKm = Math.max(1, Math.round(accM / 1000));
+  const coarseStatus = '대략 위치(약 ' + coarseKm + 'km) · 정밀 GPS 대기 중';
   state.userLat = pos.coords.latitude;
   state.userLng = pos.coords.longitude;
   if (pos.coords && pos.coords.accuracy != null) navState.gpsAccuracy = Number(pos.coords.accuracy) || 0;
@@ -7701,20 +7729,26 @@ function onPosition(pos) {
     document.getElementById('activeDist').textContent = fmtDist(curD);
     renderList();
 
-    if (autoOn) { evaluateDriveAtPosition(); return; }
+    if (autoOn) {
+      evaluateDriveAtPosition();
+    } else {
+      setStatus('live', coarseGps ? coarseStatus : ('GPS 수신 중 · 가장 가까운 명소: ' + nearest.region + ' ' + nearest.name + ' (' + fmtDist(nearestD) + ')'));
 
-    setStatus('live', 'GPS 수신 중 · 가장 가까운 명소: ' + nearest.region + ' ' + nearest.name + ' (' + fmtDist(nearestD) + ')');
-
-    if (nearestD <= state.radiusM && !state.triggeredInSession.has(nearest.id)) {
-      state.triggeredInSession.add(nearest.id);
-      if (isNarrationActive() && state.autoSpeak) {
-        // 앞선 해설을 끊지 않고 대기열에 넣었다가 이어서 안내
-        enqueueNarration(nearest, nearestD);
-      } else {
-        updateActiveSign(nearest, true);
-        if (state.autoSpeak) speakLandmark(nearest);
+      if (nearestD <= state.radiusM && !state.triggeredInSession.has(nearest.id)) {
+        state.triggeredInSession.add(nearest.id);
+        if (isNarrationActive() && state.autoSpeak) {
+          // 앞선 해설을 끊지 않고 대기열에 넣었다가 이어서 안내
+          enqueueNarration(nearest, nearestD);
+        } else {
+          updateActiveSign(nearest, true);
+          if (state.autoSpeak) speakLandmark(nearest);
+        }
       }
     }
+  }
+  if (coarseGps) {
+    setStatus('live', coarseStatus);
+    if (typeof gpsNotice === 'function') gpsNotice('coarse', coarseStatus, 'GPS 오차가 약 ' + coarseKm + 'km예요 · 대략 위치로 표시하고 정밀 GPS를 기다립니다');
   }
 }
 
@@ -7744,16 +7778,26 @@ function beginGpsWatch() {
     state.watchId = navigator.geolocation.watchPosition(
       onPosition,
       err => {
-        const msg = (err && err.message) || '권한 거부';
-        if (autoOn) {
-          endDrive(false);
-          setStatus('live', '주행 모드 · 위치를 가져오지 못했습니다 (' + msg + '). 위치 권한을 확인해 주세요.');
-        } else {
-          stopGps();
-          setStatus('', '위치를 가져오지 못했습니다 (' + msg + ').');
+        /* v10.28 TIMEOUT(3)·POSITION_UNAVAILABLE(2)은 watch를 살려 두고 재시도 대기 · 권한 거부(1)일 때만 종료 */
+        const code = err && err.code;
+        const msg = (err && err.message) || (code === 1 ? '권한 거부' : '일시 오류');
+        if (code === 1) {
+          if (autoOn) {
+            endDrive(false);
+            setStatus('live', '주행 모드 · 위치 권한이 거부됐어요 (' + msg + '). 브라우저·기기 설정에서 위치 권한을 허용해 주세요.');
+          } else {
+            stopGps();
+            setStatus('', '위치 권한이 거부됐어요 (' + msg + '). 브라우저·기기 설정에서 위치 권한을 허용해 주세요.');
+          }
+          if (typeof gpsNotice === 'function') gpsNotice('denied', '위치 권한 거부됨 · 허용 필요', '위치 권한이 거부됐어요 · 브라우저·기기 설정에서 위치 권한을 허용해 주세요');
+          return;
         }
+        const waitLabel = '신호 대기 중 · 재시도 중';
+        if (autoOn) setStatus('live', '주행 모드 · GPS ' + waitLabel + ' (' + msg + ')');
+        else setStatus('live', 'GPS ' + waitLabel + ' (' + msg + ')');
+        if (typeof gpsNotice === 'function') gpsNotice('wait', waitLabel, 'GPS ' + waitLabel + ' · 자동으로 다시 시도합니다');
       },
-      { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
+      { enableHighAccuracy: true, maximumAge: 3000, timeout: 25000 }
     );
   } catch (e) {
     state.watchId = null;
@@ -9007,8 +9051,8 @@ function initGpsDotOnLoad() {
           navigator.geolocation.getCurrentPosition(function (pos) {
             const c = (pos && pos.coords) || {};
             const lat = c.latitude, lng = c.longitude, acc = c.accuracy;
-            /* v10.16 오차 1km 초과(기지국·IP 추정)는 첫 위치 표시에 쓰지 않아요 */
-            if (acc > 1000) return;
+            /* v10.28 거친 fix도 살려서 사용 — 10km 초과(명백한 오류)만 무시하고 1~10km 거친 fix는 대략 위치로 표시 */
+            if (acc > 10000) return;
             if (!isFinite(lat) || !isFinite(lng)) return;
             state.userLat = lat; state.userLng = lng;
             navState.gpsAccuracy = Number(acc) || 0;
@@ -9021,6 +9065,11 @@ function initGpsDotOnLoad() {
             }
             updateCompanionRadar();
             renderLiveTicker();
+            if (acc > 1000) {
+              const initKm = Math.max(1, Math.round(acc / 1000));
+              setStatus('live', '대략 위치(약 ' + initKm + 'km) · 정밀 GPS 대기 중');
+              if (typeof gpsNotice === 'function') gpsNotice('coarse', '대략 위치(약 ' + initKm + 'km) · 정밀 GPS 대기 중', 'GPS 오차가 약 ' + initKm + 'km예요 · 대략 위치로 먼저 표시합니다');
+            }
           }, function () {}, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
         }
       }).catch(function () {});
@@ -9496,6 +9545,12 @@ function updateCompanionRadar() {
   box.classList.toggle('is-live', active);
   box.setAttribute('data-state', active ? 'live' : 'idle');
   if (stop) stop.hidden = !active;
+  /* v10.28 GPS 안내(저정확도·신호 대기·권한 거부)가 살아있는 동안은 레이더 문구보다 우선해서 보여준다 */
+  if (navState.gpsNotice && (Date.now() - navState.gpsNotice.at) < GPS_NOTICE_COOLDOWN_MS) {
+    txt.textContent = navState.gpsNotice.text;
+    box.setAttribute('aria-label', navState.gpsNotice.text);
+    return;
+  }
   if (!active) {
     radarNearestPlaceId = null;
     txt.textContent = RADAR_IDLE_LABEL;
@@ -14401,8 +14456,19 @@ $('wkGo').onclick=async()=>{
  if(!navigator.geolocation){msg('위치 기능을 지원하지 않는 기기입니다.');return}
  dist=0;last=null;km=1;t0=Date.now();$('wkGo').textContent='정지';msg('측정 중 · 1km마다 음성으로 알려드립니다.');
  watch=navigator.geolocation.watchPosition(p=>{
-  msg('측정 중 · GPS 오차 약 '+Math.round(p.coords.accuracy)+'m');
-  if(p.coords.accuracy>30)return;
+  const acc=Number(p.coords.accuracy)||0;
+  msg('측정 중 · GPS 오차 약 '+Math.round(acc)+'m');
+  /* v10.28 이동 도우미도 지도·파란 점 실시간 추적에 연동 — 10km 초과만 무시 */
+  if(acc<=10000){
+   state.userLat=p.coords.latitude;state.userLng=p.coords.longitude;navState.gpsAccuracy=acc;
+   if(typeof updateUserGpsDot==='function')updateUserGpsDot(p.coords.latitude,p.coords.longitude,acc);
+   if(typeof followMe==='function'&&state.watchId!=null)followMe();
+   else if(typeof navHasLeaflet==='function'&&navHasLeaflet()&&typeof navEnsureMap==='function'){
+    const mm=navEnsureMap();
+    if(mm&&typeof mm.setView==='function'){try{mm.setView([p.coords.latitude,p.coords.longitude],(typeof mm.getZoom==='function'&&mm.getZoom())||15)}catch(e){}}
+   }
+  }
+  if(acc>100)return;
   const c=[p.coords.latitude,p.coords.longitude];
   if(!last){last=c;return}
   const d=m(last,c);if(d<Math.max(3,p.coords.accuracy*0.25))return;
@@ -14507,7 +14573,7 @@ let cur=null,timer=null,block=0;
 const end=()=>{clearTimeout(timer);if(cur&&cur.on){cur.el.classList.remove('dragging');block=Date.now()+400;save()}cur=null};
 IDS.forEach(id=>{const el=document.getElementById(id);if(!el)return;el.classList.add('drag-ok');put(el,pos[id]);
  el.addEventListener('pointerdown',e=>{
-  if(e.button>0||e.target.closest('input,textarea,select'))return;
+  if(e.button>0||e.target.closest('input,textarea,select,#companionRadar,#driveBtn,button.primary'))return;
   end();cur={el,id,x:e.clientX,y:e.clientY,b:pos[id]||[0,0],on:false};
   timer=setTimeout(()=>{if(!cur)return;cur.on=true;cur.r=el.getBoundingClientRect();el.classList.add('dragging');navigator.vibrate&&navigator.vibrate(20)},350);
  },true);
@@ -14521,7 +14587,8 @@ addEventListener('pointermove',e=>{
  pos[cur.id]=[cur.b[0]+dx,cur.b[1]+dy];put(cur.el,pos[cur.id]);
 },true);
 addEventListener('pointerup',end,true);
-addEventListener('pointercancel',()=>{if(!cur||!cur.on)end()},true);
+addEventListener('pointercancel',()=>{if(cur)end()},true);
+addEventListener('touchcancel',end,true);
 addEventListener('touchmove',e=>{if(cur&&cur.on){e.preventDefault();e.stopPropagation()}},{passive:false,capture:true});
 addEventListener('touchend',end,true);
 addEventListener('click',e=>{if(Date.now()<block){e.preventDefault();e.stopImmediatePropagation()}},true);

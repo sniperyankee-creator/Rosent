@@ -119,8 +119,10 @@
      #originCard 구분 칩 — 수록 지명은 '📍 <짧은 유래>'(originCardHtml(o) · o.short 없으면 '유래') · 실시간 국가지명의 '📍 국가지명 · <구분>' 표시는 그대로 보존 ·
      설정 v10.26 · 12.27. · public-api-hub.js 10.26(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 셸 파일 목록은 v39와 동일 · 테스트 페이지 jimyeong-test.html 은 프리캐시 제외)
    - v41: v10.27 (12.27.) — ✋ 길게 눌러 끌어서 메뉴 위치 옮기기 — 지도 위 메뉴 8개(#mapLayerChips · #mapLocateBtn · #mapWeatherBtn · #mapFuelBtn · #navSearchFloat · #miniPlayer · #wkBtn · #wkPanel)를 350ms 길게 누른 뒤(pointerdown → 타이머 · .dragging 점선 외곽선 · 진동 20ms) 끌어서 화면 안쪽으로 위치 이동(pointermove · getBoundingClientRect 기준 가장자리 제한 · el.style.translate · localStorage 'dragPos' 에 [dx, dy] 저장 · 다음 접속 시 복원) · 8px 넘게 움직이면 롱프레스 취소 · 드래그 직후 400ms click 차단 · contextmenu 차단 · input/textarea/select 위에서는 시작 안 함 · 터치 드래그 중 touchmove preventDefault · #wkPanel 맨 아래 '↺ 메뉴 위치 처음으로' 버튼(.wkRow)으로 dragPos 초기화 · 설정 v10.27 · 12.27. · public-api-hub.js 10.27(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 셸 파일 목록은 v40과 동일 · 테스트 페이지 jimyeong-test.html 은 프리캐시 제외)
+   - v42: v10.28 (12.27.) — 🛠️ 먹통·추적 버그 6건 긴급 수정 — GPS 거친 fix(1~10km)도 살려서 사용(onPosition·initGpsDotOnLoad: 10km 초과만 무시 · '대략 위치(약 Nkm) · 정밀 GPS 대기 중' 정직 표시 · 파란 점·정확도 원·지도 이동·자동 안내에 그대로 사용) · GPS 안내를 지도 화면에 노출(gpsNotice: companionRadar 버튼 텍스트 + showToast · 같은 종류 10초 쿨다운) · watchPosition 타임아웃 1회로 종료 금지(beginGpsWatch: { enableHighAccuracy: true, maximumAge: 3000, timeout: 25000 } · TIMEOUT 3·POSITION_UNAVAILABLE 2 는 '신호 대기 중 · 재시도 중' 표시하며 watch 유지 · PERMISSION_DENIED 1 만 종료) · 전체창(is-immersive)에서도 '◎ 내 위치로' 복구 버튼 항상 표시·클릭(opacity 1 · pointer-events auto · visibility visible) + startDrive 시 followPaused/followZoomed 초기화 · v10.27 드래그 결함 수정(pointercancel 시 항상 종료 · touchcancel 추가 · pointerdown 가드 input,textarea,select,#companionRadar,#driveBtn,button.primary) · 이동 도우미 #wkGo 실행 중 지도·파란 점 실시간 추적 연동(accuracy <= 10000 updateUserGpsDot · state.userLat/Lng · 누적 컷 accuracy > 100 일 때만 보류) ·
+     설정 v10.28 · 12.27. · public-api-hub.js 10.28(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 셸 파일 목록은 v41과 동일 · 테스트 페이지 jimyeong-test.html 은 프리캐시 제외)
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v41';
+const CACHE = 'rocent-pwa-v42';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',
