@@ -801,6 +801,30 @@ body[data-tab="nav"] .wrap { padding-bottom: 0; }
 .map-fuel-btn svg { width: 20px; height: 20px; display: block; }
 .map-fuel-btn:active { background: var(--surface-2); }
 .map-fuel-btn.is-on { color: var(--accent); border-color: var(--accent-soft); }
+/* ---------- v10.29 GPS 신호 강도 배지 (#gpsSignalPill) — ⌖·날씨·유가 아래 우측 컨트롤 컬럼 ----------
+   3칸 막대 SVG + 오차 라벨 · strong(≤30m) 3칸 초록 #0a8f48 · fair(31~300m) 2칸 앰버 #c98a00
+   weak(301m~10km) 1칸 주황 #d96226 · wait(초기/10km 초과/TIMEOUT/위치 불가) 0칸 회색 #8b8680 · denied 빨강 #c93b2b + 사선
+   탭하면 현재 상태와 팁을 토스트로 안내 · 몰입 모드에서도 opacity .92 로 유지 · 지도 탭 밖에서는 숨김 */
+.gps-signal-pill {
+  position: absolute; top: calc(var(--safe-top) + 292px); right: calc(var(--edge) + var(--safe-right)); z-index: 1001;
+  display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px 0 8px; border-radius: 999px;
+  border: 1px solid var(--glass-border); background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  color: #8b8680; font: inherit; font-size: 11.5px; font-weight: 700; line-height: 1; letter-spacing: -0.02em;
+  white-space: nowrap; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.gps-signal-pill:active { background: var(--glass-bg-strong); }
+.gps-signal-pill .gps-signal-bars { display: inline-grid; place-items: center; width: 18px; height: 14px; flex-shrink: 0; }
+.gps-signal-pill .gps-signal-bars svg { display: block; width: 18px; height: 14px; }
+.gps-signal-pill .gps-signal-label { display: inline-block; font-variant-numeric: tabular-nums; }
+.gps-signal-pill[data-state="strong"] { color: #0a8f48; }
+.gps-signal-pill[data-state="fair"] { color: #c98a00; }
+.gps-signal-pill[data-state="weak"] { color: #d96226; }
+.gps-signal-pill[data-state="wait"] { color: #8b8680; }
+.gps-signal-pill[data-state="denied"] { color: #c93b2b; }
+body.is-immersive .gps-signal-pill { opacity: .92; }
+body:not([data-tab="nav"]) .gps-signal-pill { display: none; }
 .fuel-filters {
   position: absolute; z-index: 1001; left: 10px; right: 10px; bottom: 10px;
   display: flex; align-items: center; gap: 6px; overflow-x: auto;
@@ -1919,7 +1943,7 @@ body[data-sheet="open"] #viewNav { z-index: 1100; }
   :root[data-theme="dark"] { --glass-bg: rgba(26, 23, 20, 0.95); --glass-bg-strong: rgba(26, 23, 20, 0.97); }
   .topbar, .search-bar, .mini-player, .bottom-tabs, .live-ticker, .map-locate-btn, .map-weather-btn, .map-fuel-btn,
   .dock-collapse-btn, .dock-pill, .companion-radar, .nav-launch-chip, .fuel-chip, .nav-hud, .wx-card, .fuel-card,
-  .map-layer-chips, .em-sheet {
+  .map-layer-chips, .em-sheet, .gps-signal-pill {
     -webkit-backdrop-filter: none; backdrop-filter: none;
   }
 }
@@ -2926,6 +2950,11 @@ body.is-immersive #followResumeBtn * { pointer-events: auto !important; }
           </div>
           <!-- v8.6 지도 주유소·유가 레이어 토글 — 날씨 버튼 아래, 기본 OFF(드로어 #navFuelToggle 과 동기) -->
           <button type="button" class="map-fuel-btn" id="mapFuelBtn" aria-label="주유소 유가 레이어" aria-pressed="false" title="주유소 유가 레이어"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V5.6A1.6 1.6 0 0 1 6.6 4h6A1.6 1.6 0 0 1 14.2 5.6V20"/><path d="M3.8 20h11.4"/><path d="M7.6 8.4h4"/><path d="M14.2 10.2h2a1.8 1.8 0 0 1 1.8 1.8v4.2a1.2 1.2 0 0 0 2.4 0V9.2l-2-2.4"/></svg></button>
+          <!-- v10.29 GPS 신호 강도 배지 — ⌖·날씨·유가 아래 우측 컬럼 · 3칸 막대 SVG + 오차 라벨 · 탭하면 현재 상태·팁 토스트 -->
+          <button type="button" class="gps-signal-pill" id="gpsSignalPill" data-state="wait" data-level="0" aria-label="GPS 신호 대기 중" title="GPS 신호 강도">
+            <span class="gps-signal-bars" id="gpsSignalBars" aria-hidden="true"><svg viewBox="0 0 18 14" width="18" height="14" aria-hidden="true"><rect class="gps-bar" x="1" y="9" width="4" height="5" rx="1" fill="none" stroke="#8b8680" stroke-width="1.2"></rect><rect class="gps-bar" x="7" y="5" width="4" height="9" rx="1" fill="none" stroke="#8b8680" stroke-width="1.2"></rect><rect class="gps-bar" x="13" y="1" width="4" height="13" rx="1" fill="none" stroke="#8b8680" stroke-width="1.2"></rect></svg></span>
+            <span class="gps-signal-label" id="gpsSignalLabel">대기</span>
+          </button>
           <!-- v8.6 주유소·유가 상세 카드 — 마커 탭 시 가격표·출처·길찾기, 프록시 미연결 시 정직한 안내 -->
           <div class="fuel-card" id="fuelCard" role="dialog" aria-label="주유소 유가" hidden>
             <button type="button" class="fuel-card-close" id="fuelCardClose" aria-label="주유소 닫기">✕</button>
@@ -3370,7 +3399,7 @@ body.is-immersive #followResumeBtn * { pointer-events: auto !important; }
 <div class="menu-scrim" id="menuScrim"></div>
 <aside class="menu-drawer" id="menuDrawer" role="dialog" aria-modal="true" aria-label="설정" aria-hidden="true">
   <div class="menu-head">
-    <span class="menu-title">설정 <small style="font-weight:400">v10.28 · 12.27.</small></span>
+    <span class="menu-title">설정 <small style="font-weight:400">v10.29 · 12.27.</small></span>
     <button type="button" class="icon-btn" id="menuClose" aria-label="메뉴 닫기">✕</button>
   </div>
   <div class="menu-body">
@@ -7680,22 +7709,86 @@ function followMe() {
   followZoomed = true;
 }
 
-/* v10.28 GPS 안내를 지도 화면에도 바로 노출 — companionRadar 버튼 텍스트 + 토스트(같은 종류 10초 쿨다운) */
+/* v10.28 GPS 안내를 지도 화면에도 바로 노출 — 같은 종류 10초 쿨다운 토스트 */
+/* v10.29: 자동 안내 버튼 문구는 더 이상 덮어쓰지 않는다 — 390px 검색창 찌그러짐 해결 · 신호 강도는 #gpsSignalPill 배지가 표시 */
 const GPS_NOTICE_COOLDOWN_MS = 10000;
 function gpsNotice(kind, radarText, toastText) {
   const now = Date.now();
   if (!navState.gpsNoticeAt) navState.gpsNoticeAt = {};
   const prev = navState.gpsNoticeAt[kind];
   navState.gpsNotice = { kind: kind, text: radarText, at: now };
-  const txt = document.getElementById('companionRadarText');
-  const box = document.getElementById('companionRadar');
-  if (txt) txt.textContent = radarText;
-  if (box) { try { box.setAttribute('aria-label', radarText); box.setAttribute('data-gps-notice', kind); } catch (e) {} }
   if (prev && (now - prev) < GPS_NOTICE_COOLDOWN_MS) return false;
   navState.gpsNoticeAt[kind] = now;
   if (typeof showToast === 'function') { try { showToast(toastText || radarText); } catch (e) {} }
-  try { setTimeout(function () { if (navState.gpsNotice && navState.gpsNotice.at === now) { navState.gpsNotice = null; if (typeof updateCompanionRadar === 'function') updateCompanionRadar(); } }, GPS_NOTICE_COOLDOWN_MS); } catch (e) {}
+  try { setTimeout(function () { if (navState.gpsNotice && navState.gpsNotice.at === now) navState.gpsNotice = null; }, GPS_NOTICE_COOLDOWN_MS); } catch (e) {}
   return true;
+}
+
+/* v10.29 GPS 신호 강도 배지(#gpsSignalPill) — 인라인 SVG 3칸 막대 + 오차 라벨
+   strong(≤30m) 3칸 초록 #0a8f48 · fair(31~300m) 2칸 앰버 #c98a00 · weak(301m~10km) 1칸 주황 #d96226
+   wait(초기/10km 초과/TIMEOUT/위치 불가) 0칸 회색 #8b8680 · denied(권한 거부) 빨강 #c93b2b + 사선 */
+const GPS_SIGNAL_COLORS = { strong: '#0a8f48', fair: '#c98a00', weak: '#d96226', wait: '#8b8680', denied: '#c93b2b' };
+const GPS_SIGNAL_LEVELS = { strong: 3, fair: 2, weak: 1, wait: 0, denied: 0 };
+function gpsSignalKind(accM) {
+  const a = Number(accM);
+  if (!isFinite(a) || a <= 0) return 'wait';
+  if (a <= 30) return 'strong';
+  if (a <= 300) return 'fair';
+  if (a <= 10000) return 'weak';
+  return 'wait';
+}
+function gpsSignalLabelText(kind, accM) {
+  const a = Number(accM);
+  if (kind === 'denied') return '권한';
+  if (kind === 'wait') return '대기';
+  if (kind === 'weak' && a >= 1000) return '약 ' + Math.max(1, Math.round(a / 1000)) + 'km';
+  return Math.max(1, Math.round(a)) + 'm';
+}
+function gpsSignalSvg(kind) {
+  const col = GPS_SIGNAL_COLORS[kind] || GPS_SIGNAL_COLORS.wait;
+  const level = GPS_SIGNAL_LEVELS[kind] || 0;
+  const rects = [[1, 9, 4, 5], [7, 5, 4, 9], [13, 1, 4, 13]].map(function (b, i) {
+    const on = i < level;
+    return '<rect class="gps-bar' + (on ? ' is-on' : '') + '" x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + b[3] + '" rx="1" fill="' + (on ? col : 'none') + '" stroke="' + col + '" stroke-width="1.2"></rect>';
+  }).join('');
+  const slash = kind === 'denied'
+    ? '<path class="gps-slash" d="M2.5 12.5L15.5 1.5" fill="none" stroke="' + col + '" stroke-width="1.8" stroke-linecap="round"></path>'
+    : '';
+  return '<svg viewBox="0 0 18 14" width="18" height="14" aria-hidden="true">' + rects + slash + '</svg>';
+}
+function gpsSignalAria(kind, label) {
+  if (kind === 'strong') return 'GPS 신호 좋음 · 오차 ' + label;
+  if (kind === 'fair') return 'GPS 신호 보통 · 오차 ' + label;
+  if (kind === 'weak') return 'GPS 신호 약함 · 오차 ' + label;
+  if (kind === 'denied') return 'GPS 위치 권한 거부됨';
+  return 'GPS 신호 대기 중';
+}
+function updateGpsSignal(accM, stateKind) {
+  const kind = stateKind === 'denied' ? 'denied' : (stateKind === 'wait' ? 'wait' : gpsSignalKind(accM));
+  const accNum = Number(accM);
+  const label = gpsSignalLabelText(kind, accNum);
+  const level = GPS_SIGNAL_LEVELS[kind] || 0;
+  const sig = { kind: kind, level: level, label: label, acc: (isFinite(accNum) && accNum > 0) ? accNum : null, at: Date.now() };
+  navState.gpsSignal = sig;
+  const pill = document.getElementById('gpsSignalPill');
+  const bars = document.getElementById('gpsSignalBars');
+  const lab = document.getElementById('gpsSignalLabel');
+  if (bars) bars.innerHTML = gpsSignalSvg(kind);
+  if (lab) lab.textContent = label;
+  if (pill) {
+    pill.setAttribute('data-state', kind);
+    pill.setAttribute('data-level', String(level));
+    pill.setAttribute('aria-label', gpsSignalAria(kind, label));
+  }
+  return sig;
+}
+function gpsSignalToastText() {
+  const s = navState.gpsSignal || { kind: 'wait', label: '대기' };
+  if (s.kind === 'strong') return 'GPS 신호 좋음 (' + s.label + ') · 정확한 위치로 안내하고 있어요';
+  if (s.kind === 'fair') return 'GPS 신호 보통 (' + s.label + ') · 정확한 위치를 찾는 중이에요';
+  if (s.kind === 'weak') return 'GPS 신호 약함 (' + s.label + ') · 설정 → 위치 → 정확한 위치 사용을 켜 주세요';
+  if (s.kind === 'denied') return '위치 권한이 거부됐어요 · 브라우저·기기 설정에서 위치 권한을 허용해 주세요';
+  return 'GPS 신호 대기 중 · 탁 트인 곳에서 잠시 기다려 주세요';
 }
 
 function onPosition(pos) {
@@ -7704,11 +7797,13 @@ function onPosition(pos) {
   if (pos.coords && pos.coords.accuracy > 10000) {
     const farKm = Math.max(1, Math.round(pos.coords.accuracy / 1000));
     setStatus('live', '위치 정확도가 너무 낮아요 (오차 약 ' + farKm + 'km) · 정밀 GPS 대기 중');
+    if (typeof updateGpsSignal === 'function') updateGpsSignal(accM, 'wait');
     if (typeof gpsNotice === 'function') gpsNotice('lowacc', '위치 오차 너무 큼 · 정밀 GPS 대기 중', '위치 오차가 약 ' + farKm + 'km 로 너무 커요 · 정밀 GPS를 기다리는 중');
     return;
   }
   const coarseGps = accM > 1000;
   if (!coarseGps) navState.gpsNotice = null;   // v10.28 정밀 fix 가 오면 이전 GPS 안내(null)는 해제
+  if (typeof updateGpsSignal === 'function') updateGpsSignal(accM);
   const coarseKm = Math.max(1, Math.round(accM / 1000));
   const coarseStatus = '대략 위치(약 ' + coarseKm + 'km) · 정밀 GPS 대기 중';
   state.userLat = pos.coords.latitude;
@@ -7790,11 +7885,13 @@ function beginGpsWatch() {
             setStatus('', '위치 권한이 거부됐어요 (' + msg + '). 브라우저·기기 설정에서 위치 권한을 허용해 주세요.');
           }
           if (typeof gpsNotice === 'function') gpsNotice('denied', '위치 권한 거부됨 · 허용 필요', '위치 권한이 거부됐어요 · 브라우저·기기 설정에서 위치 권한을 허용해 주세요');
+          if (typeof updateGpsSignal === 'function') updateGpsSignal(null, 'denied');
           return;
         }
         const waitLabel = '신호 대기 중 · 재시도 중';
         if (autoOn) setStatus('live', '주행 모드 · GPS ' + waitLabel + ' (' + msg + ')');
         else setStatus('live', 'GPS ' + waitLabel + ' (' + msg + ')');
+        if (typeof updateGpsSignal === 'function') updateGpsSignal(null, 'wait');
         if (typeof gpsNotice === 'function') gpsNotice('wait', waitLabel, 'GPS ' + waitLabel + ' · 자동으로 다시 시도합니다');
       },
       { enableHighAccuracy: true, maximumAge: 3000, timeout: 25000 }
@@ -9027,6 +9124,7 @@ function locateUser(opts) {
       if (!isFinite(lat) || !isFinite(lng)) { finishFail(); return; }
       state.userLat = lat; state.userLng = lng;
       navState.gpsAccuracy = Number(acc) || 0;
+      if (typeof updateGpsSignal === 'function') updateGpsSignal(acc);
       updateUserGpsDot(lat, lng, acc);
       if (typeof onFuelGpsUpdate === 'function') onFuelGpsUpdate(lat, lng);
       if (o.pan !== false) moveMapToUser(lat, lng, zoom);
@@ -9038,6 +9136,7 @@ function locateUser(opts) {
       setStatus('live', (acc > 1000 ? '대략적인 위치(오차 약 ' + Math.round(acc / 1000) + 'km) · ' : '내 위치 표시 중 · ') + lat.toFixed(4) + ', ' + lng.toFixed(4));
       if (btn) btn.classList.remove('is-locating');
     }, function (err) {
+      if (typeof updateGpsSignal === 'function') updateGpsSignal(null, (err && err.code === 1) ? 'denied' : 'wait');
       finishFail('위치를 가져오지 못해 홈 화면으로 돌아왔어요 (' + ((err && err.message) || '권한 거부') + ').');
     }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
   } catch (e) { finishFail(); }
@@ -9052,10 +9151,11 @@ function initGpsDotOnLoad() {
             const c = (pos && pos.coords) || {};
             const lat = c.latitude, lng = c.longitude, acc = c.accuracy;
             /* v10.28 거친 fix도 살려서 사용 — 10km 초과(명백한 오류)만 무시하고 1~10km 거친 fix는 대략 위치로 표시 */
-            if (acc > 10000) return;
+            if (acc > 10000) { if (typeof updateGpsSignal === 'function') updateGpsSignal(acc, 'wait'); return; }
             if (!isFinite(lat) || !isFinite(lng)) return;
             state.userLat = lat; state.userLng = lng;
             navState.gpsAccuracy = Number(acc) || 0;
+            if (typeof updateGpsSignal === 'function') updateGpsSignal(acc);
             updateUserGpsDot(lat, lng, acc);
             if (typeof onFuelGpsUpdate === 'function') onFuelGpsUpdate(lat, lng);
             if (!navState.initialLocated) {
@@ -9443,6 +9543,8 @@ function initNav() {
       }).catch(function () {});
     }
   } catch (e) {}
+  /* v10.29 GPS 신호 강도 배지 초기 상태(대기) — 이후 모든 GPS 콜백이 즉시 갱신 */
+  if (typeof updateGpsSignal === 'function') updateGpsSignal(null, 'wait');
   initGpsDotOnLoad();
   if (typeof initLiveTicker === 'function') initLiveTicker();
 }
@@ -9545,12 +9647,6 @@ function updateCompanionRadar() {
   box.classList.toggle('is-live', active);
   box.setAttribute('data-state', active ? 'live' : 'idle');
   if (stop) stop.hidden = !active;
-  /* v10.28 GPS 안내(저정확도·신호 대기·권한 거부)가 살아있는 동안은 레이더 문구보다 우선해서 보여준다 */
-  if (navState.gpsNotice && (Date.now() - navState.gpsNotice.at) < GPS_NOTICE_COOLDOWN_MS) {
-    txt.textContent = navState.gpsNotice.text;
-    box.setAttribute('aria-label', navState.gpsNotice.text);
-    return;
-  }
   if (!active) {
     radarNearestPlaceId = null;
     txt.textContent = RADAR_IDLE_LABEL;
@@ -13479,6 +13575,11 @@ if (navMapEl) navMapEl.addEventListener('click', ev => {
 updateMuteUI();
 const companionRadarEl = document.getElementById('companionRadar');
 if (companionRadarEl) companionRadarEl.addEventListener('click', toggleCompanionRadar);
+/* v10.29 GPS 신호 강도 배지 — 탭하면 현재 상태와 팁을 토스트로 안내 */
+const gpsSignalPillEl = document.getElementById('gpsSignalPill');
+if (gpsSignalPillEl) gpsSignalPillEl.addEventListener('click', function () {
+  if (typeof showToast === 'function') showToast(gpsSignalToastText());
+});
 [['launchTmap', 'tmap'], ['launchKakao', 'kakao'], ['launchNaver', 'naver']].forEach(pair => {
   const a = document.getElementById(pair[0]);
   if (a) a.addEventListener('click', ev => navLaunchApp(pair[1], ev));
@@ -14458,6 +14559,8 @@ $('wkGo').onclick=async()=>{
  watch=navigator.geolocation.watchPosition(p=>{
   const acc=Number(p.coords.accuracy)||0;
   msg('측정 중 · GPS 오차 약 '+Math.round(acc)+'m');
+  /* v10.29 이동 도우미도 GPS 신호 강도 배지(#gpsSignalPill) 갱신 */
+  if(typeof updateGpsSignal==='function')updateGpsSignal(acc);
   /* v10.28 이동 도우미도 지도·파란 점 실시간 추적에 연동 — 10km 초과만 무시 */
   if(acc<=10000){
    state.userLat=p.coords.latitude;state.userLng=p.coords.longitude;navState.gpsAccuracy=acc;
