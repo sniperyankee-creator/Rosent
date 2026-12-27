@@ -118,8 +118,9 @@
    - v40: v10.26 (12.27.) — ⛰️ 산·지명 유래 미리보기 z10부터(ORIGIN_DETAIL_ZOOM 12 → 10 · z10~11에서도 이름과 함께 짧은 유래 한 줄 · originChipWidth(o, true) + 6 로 실제 칩 폭 기준 충돌 회피) ·
      #originCard 구분 칩 — 수록 지명은 '📍 <짧은 유래>'(originCardHtml(o) · o.short 없으면 '유래') · 실시간 국가지명의 '📍 국가지명 · <구분>' 표시는 그대로 보존 ·
      설정 v10.26 · 12.27. · public-api-hub.js 10.26(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 셸 파일 목록은 v39와 동일 · 테스트 페이지 jimyeong-test.html 은 프리캐시 제외)
+   - v41: v10.27 (12.27.) — ✋ 길게 눌러 끌어서 메뉴 위치 옮기기 — 지도 위 메뉴 8개(#mapLayerChips · #mapLocateBtn · #mapWeatherBtn · #mapFuelBtn · #navSearchFloat · #miniPlayer · #wkBtn · #wkPanel)를 350ms 길게 누른 뒤(pointerdown → 타이머 · .dragging 점선 외곽선 · 진동 20ms) 끌어서 화면 안쪽으로 위치 이동(pointermove · getBoundingClientRect 기준 가장자리 제한 · el.style.translate · localStorage 'dragPos' 에 [dx, dy] 저장 · 다음 접속 시 복원) · 8px 넘게 움직이면 롱프레스 취소 · 드래그 직후 400ms click 차단 · contextmenu 차단 · input/textarea/select 위에서는 시작 안 함 · 터치 드래그 중 touchmove preventDefault · #wkPanel 맨 아래 '↺ 메뉴 위치 처음으로' 버튼(.wkRow)으로 dragPos 초기화 · 설정 v10.27 · 12.27. · public-api-hub.js 10.27(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 셸 파일 목록은 v40과 동일 · 테스트 페이지 jimyeong-test.html 은 프리캐시 제외)
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v40';
+const CACHE = 'rocent-pwa-v41';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',

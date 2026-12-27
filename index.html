@@ -3369,7 +3369,7 @@ body.is-immersive #followResumeBtn * { pointer-events: none !important; }
 <div class="menu-scrim" id="menuScrim"></div>
 <aside class="menu-drawer" id="menuDrawer" role="dialog" aria-modal="true" aria-label="설정" aria-hidden="true">
   <div class="menu-head">
-    <span class="menu-title">설정 <small style="font-weight:400">v10.26 · 12.27.</small></span>
+    <span class="menu-title">설정 <small style="font-weight:400">v10.27 · 12.27.</small></span>
     <button type="button" class="icon-btn" id="menuClose" aria-label="메뉴 닫기">✕</button>
   </div>
   <div class="menu-body">
@@ -14492,5 +14492,44 @@ show(k,false);
 body.is-immersive #mapLocateBtn,body.is-immersive #mapLocateBtn *{pointer-events:auto!important;visibility:visible!important}
 body.is-immersive #mapLocateBtn{opacity:.85!important;transform:none!important}
 </style>
+<style>
+.dragging{opacity:.85!important;outline:2px dashed var(--accent,#0b5cad);outline-offset:2px}
+.drag-ok{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+</style>
+<script>
+/* v10.27 길게 눌러 끌어서 메뉴 위치 옮기기 */
+(function(){
+const IDS=['mapLayerChips','mapLocateBtn','mapWeatherBtn','mapFuelBtn','navSearchFloat','miniPlayer','wkBtn','wkPanel'];
+const KEY='dragPos';let pos={};try{pos=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(pos))}catch(e){}};
+const put=(el,p)=>el.style.translate=p?p[0]+'px '+p[1]+'px':'';
+let cur=null,timer=null,block=0;
+const end=()=>{clearTimeout(timer);if(cur&&cur.on){cur.el.classList.remove('dragging');block=Date.now()+400;save()}cur=null};
+IDS.forEach(id=>{const el=document.getElementById(id);if(!el)return;el.classList.add('drag-ok');put(el,pos[id]);
+ el.addEventListener('pointerdown',e=>{
+  if(e.button>0||e.target.closest('input,textarea,select'))return;
+  end();cur={el,id,x:e.clientX,y:e.clientY,b:pos[id]||[0,0],on:false};
+  timer=setTimeout(()=>{if(!cur)return;cur.on=true;cur.r=el.getBoundingClientRect();el.classList.add('dragging');navigator.vibrate&&navigator.vibrate(20)},350);
+ },true);
+ el.addEventListener('contextmenu',e=>e.preventDefault());
+});
+addEventListener('pointermove',e=>{
+ if(!cur)return;let dx=e.clientX-cur.x,dy=e.clientY-cur.y;
+ if(!cur.on){if(Math.hypot(dx,dy)>8)end();return}
+ e.stopPropagation();const r=cur.r;
+ dx=Math.max(-r.left,Math.min(innerWidth-r.right,dx));dy=Math.max(-r.top,Math.min(innerHeight-r.bottom,dy));
+ pos[cur.id]=[cur.b[0]+dx,cur.b[1]+dy];put(cur.el,pos[cur.id]);
+},true);
+addEventListener('pointerup',end,true);
+addEventListener('pointercancel',()=>{if(!cur||!cur.on)end()},true);
+addEventListener('touchmove',e=>{if(cur&&cur.on){e.preventDefault();e.stopPropagation()}},{passive:false,capture:true});
+addEventListener('touchend',end,true);
+addEventListener('click',e=>{if(Date.now()<block){e.preventDefault();e.stopImmediatePropagation()}},true);
+const panel=document.getElementById('wkPanel');
+if(panel){const b=document.createElement('button');b.type='button';b.textContent='↺ 메뉴 위치 처음으로';
+ b.onclick=()=>{pos={};save();IDS.forEach(id=>{const el=document.getElementById(id);el&&put(el)})};
+ const row=document.createElement('div');row.className='wkRow';row.appendChild(b);panel.appendChild(row)}
+})();
+</script>
 </body>
 </html>
