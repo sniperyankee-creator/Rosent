@@ -123,8 +123,9 @@
      설정 v10.28 · 12.27. · public-api-hub.js 10.28(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 셸 파일 목록은 v41과 동일 · 테스트 페이지 jimyeong-test.html 은 프리캐시 제외)
    - v43: v10.29 (12.27.) — 📶 GPS 신호 강도 배지(#gpsSignalPill) — ⌖·날씨·유가 아래 우측 컨트롤 컬럼에 작은 알약형 버튼(3칸 막대 인라인 SVG + 오차 라벨 · strong≤30m 3칸 초록 #0a8f48 / fair 31~300m 2칸 앰버 #c98a00 / weak 301m~10km 1칸 주황 #d96226 '약 Nkm' / wait 0칸 회색 #8b8680 '대기' / denied 빨강 #c93b2b + 사선 '권한') · onPosition·initGpsDotOnLoad·beginGpsWatch 오류·locateUser·#wkGo 콜백에서 updateGpsSignal 즉시 갱신 · 배지 탭 → 현재 상태·팁 토스트 · 몰입 모드 opacity .92 · 자동 안내 버튼(#companionRadarText) 원복('자동 안내 시작' / '감지 중 · …' — gpsNotice 가 더 이상 검색창 문구를 덮어쓰지 않아 390px 검색창 찌그러짐 해결 · 같은 종류 10초 토스트 쿨다운 유지) · 설정 v10.29 · 12.27. · public-api-hub.js 10.29(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 셸 파일 목록은 v42과 동일 · 테스트 페이지 jimyeong-test.html 은 프리캐시 제외)
    - v44: v10.30 (12.27.) — 📶 GPS 신호 강도 배지(#gpsSignalPill)도 길게 눌러 끌어서 위치 옮기기 — v10.27 dragPos IDS 배열에 'gpsSignalPill' 추가(8개 → 9개: #mapLayerChips · #mapLocateBtn · #mapWeatherBtn · #mapFuelBtn · #navSearchFloat · #miniPlayer · #wkBtn · #wkPanel · #gpsSignalPill) · 350ms 롱프레스 · 화면 안쪽 제한 · localStorage 'dragPos' 저장/복원 · '↺ 메뉴 위치 처음으로' 초기화 · 드래그 직후 400ms click 차단 자동 적용(350ms 미만 짧은 탭은 그대로 통과해 배지 탭 토스트 정상 동작) · 설정 v10.30 · 12.27. · public-api-hub.js 10.30(실시간 7 · 번들 1 · 키 대기 3 유지) (정적 셸 파일 목록은 v43과 동일 · 테스트 페이지 jimyeong-test.html 은 프리캐시 제외)
+   - v45: v10.31 (12.28.) — 🤖 자율주행 실증도시 레이어 — av-zones.js(국토교통부 자율주행 시범운행지구 운영 57곳 + 지정해제 5곳 · 대표 서비스 · 개략 반경) · 칩 #chipAv(전문용도 · 기본 OFF · 마스터 토글·모두의 지도 시트·전체 선택 연동) · 운영 지구 시안/틸 반투명 원·점선(고시 영역 개략 표시) / 지정해제 회색(선택 표시) · 지구 탭 → #avZoneCard(지구명·관할·면적/연장·상한·최초지정일(최종변경일)·출처·실시간 운행현황) · 실시간 자율차 핀(Worker /av/tago-bus 충청권 A노선 · /av/busan-bus 부산 오시리아 · 실제 좌표 차량만) · 광주 실증도시 배지(2026년 실증도시 200대 · '27년 +800대) · #avPolicyCard('27 실증도시 5~6개 도시 3,000대 · 무인 DRT 50개 노선·구역 · 공모 일정) · #avBanner · 설정 v10.31 · 12.28. · public-api-hub.js 10.31(실시간 7 · 번들 1 · 키 대기 3 유지) · 프리캐시에 av-zones.js 포함 (테스트 페이지 jimyeong-test.html 은 프리캐시 제외)
    - 페이지 이동은 네트워크 우선(새 버전 즉시 반영), 오프라인이면 캐시된 index.html 로 폴백 */
-const CACHE = 'rocent-pwa-v44';
+const CACHE = 'rocent-pwa-v45';
 
 const LOCAL_AUDIO_FILES = [
   'audio/ieung.mp3', 'audio/lake.mp3', 'audio/gobok.mp3', 'audio/hapgang.mp3',
@@ -134,7 +135,7 @@ const LOCAL_AUDIO_FILES = [
 
 const SHELL = [
   './', './index.html', './manifest.json',
-  './odii-data.js', './odii-audio.js', './festivals.js', './rider-spots.js', './rider-themes.js', './public-places.js', './civic-places.js', './hot-places.js', './place-origins.js', './public-api-hub.js',
+  './odii-data.js', './odii-audio.js', './festivals.js', './rider-spots.js', './rider-themes.js', './public-places.js', './civic-places.js', './hot-places.js', './place-origins.js', './av-zones.js', './public-api-hub.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
   './icons/apple-touch-icon-180.png', './icons/og-image.png',
   './icons/favicon.ico', './icons/favicon-32.png', './icons/favicon-16.png'

@@ -2932,6 +2932,8 @@ body.is-immersive #followResumeBtn * { pointer-events: auto !important; }
             <button type="button" class="map-chip" id="chipFestivals" aria-pressed="false" aria-label="축제 표시" title="축제 표시"><span>축제</span><span class="map-chip-count" id="chipFestivalsCount">0</span></button>
             <button type="button" class="map-chip" id="chipPlaces" aria-pressed="false" aria-label="명소 표시" title="명소 표시"><span>명소</span><span class="map-chip-count" id="chipPlacesCount">0</span></button>
             <button type="button" class="map-chip" id="chipFuel" aria-pressed="false" aria-label="주유소 표시" title="주유소 표시"><span>주유소</span><span class="map-chip-count" id="chipFuelCount">0</span></button>
+            <!-- v10.31 🤖 자율주행 실증도시 레이어 칩 — 전문용도 카테고리 · 기본 OFF · 마스터 토글 연동 -->
+            <button type="button" class="map-chip" id="chipAv" aria-pressed="false" aria-label="자율주행 실증도시 표시" title="자율주행 실증도시"><span>🤖 자율주행</span><span class="map-chip-count" id="chipAvCount">0</span></button>
             <button type="button" class="map-chip" id="chipMuseum" aria-pressed="false" aria-label="박물관·미술관 표시" title="박물관·미술관 표시"><span>박물관</span><span class="map-chip-count" id="chipMuseumCount">0</span></button>
             <button type="button" class="map-chip" id="chipFarm" aria-pressed="false" aria-label="체험농장 표시" title="체험농장 표시"><span>체험농장</span><span class="map-chip-count" id="chipFarmCount">0</span></button>
             <button type="button" class="map-chip" id="chipMarket" aria-pressed="false" aria-label="전통시장 표시" title="전통시장 표시"><span>전통시장</span><span class="map-chip-count" id="chipMarketCount">0</span></button>
@@ -2977,6 +2979,22 @@ body.is-immersive #followResumeBtn * { pointer-events: auto !important; }
               <p class="origin-card-note" id="originCardNote" hidden></p>
             </div>
           </div>
+          <!-- v10.31 자율주행 실증도시 상세 카드 — 지구 탭 시 표시(지구명·관할·면적/연장·상한·지정일·출처·실시간 운행현황) -->
+          <div class="av-card" id="avZoneCard" role="dialog" aria-label="자율주행 실증도시" hidden>
+            <button type="button" class="av-card-close" id="avZoneCardClose" aria-label="자율주행 지구 닫기">✕</button>
+            <div class="av-card-body" id="avZoneCardBody"></div>
+            <div class="av-card-actions">
+              <button type="button" class="av-btn" id="avPolicyBtn">📋 '27 실증도시·무인 DRT 계획 보기</button>
+              <button type="button" class="av-btn is-ghost" id="avRevokedBtn">지정해제 5곳 표시</button>
+            </div>
+          </div>
+          <!-- v10.31 '27 자율주행 실증도시 확대·무인 DRT 공식 요약 카드 (국토교통부 자율주행실증추진단 보도자료 2026.12.28.) -->
+          <div class="av-card" id="avPolicyCard" role="dialog" aria-label="'27 자율주행 실증도시 확대·무인 DRT" hidden>
+            <button type="button" class="av-card-close" id="avPolicyCardClose" aria-label="자율주행 정책 요약 닫기">✕</button>
+            <div class="av-card-body" id="avPolicyCardBody"></div>
+          </div>
+          <!-- v10.31 자율주행 레이어 요약 배너 — 레이어 ON일 때 지도 아래에 슬림하게 · 탭하면 '27 계획 요약 카드 -->
+          <button type="button" class="av-banner" id="avBanner" hidden>🤖 자율주행 시범운행지구 57곳 운영 · '27 실증도시 5~6곳·무인 DRT 50개 노선 계획 보기</button>
           <!-- v8.6 유종 필터 칩 — 레이어 활성 시 지도 하단에 슬림하게 -->
           <div class="fuel-filters" id="fuelFilters" role="group" aria-label="유종 필터" hidden>
             <button type="button" class="fuel-chip" data-fuel-filter="all" aria-pressed="true">전체</button>
@@ -3399,7 +3417,7 @@ body.is-immersive #followResumeBtn * { pointer-events: auto !important; }
 <div class="menu-scrim" id="menuScrim"></div>
 <aside class="menu-drawer" id="menuDrawer" role="dialog" aria-modal="true" aria-label="설정" aria-hidden="true">
   <div class="menu-head">
-    <span class="menu-title">설정 <small style="font-weight:400">v10.30 · 12.27.</small></span>
+    <span class="menu-title">설정 <small style="font-weight:400">v10.31 · 12.28.</small></span>
     <button type="button" class="icon-btn" id="menuClose" aria-label="메뉴 닫기">✕</button>
   </div>
   <div class="menu-body">
@@ -3663,6 +3681,8 @@ body.is-immersive #followResumeBtn * { pointer-events: auto !important; }
 <script src="hot-places.js"></script>
 <!-- v10.13 산·강·고개·지명 유래 데이터(window.PLACE_ORIGINS) -->
 <script src="place-origins.js"></script>
+<!-- v10.31 전국 자율주행 시범운행지구 57+5 · '27 실증도시·무인 DRT 정책 (window.AV_ZONES · AV_POLICY) -->
+<script src="av-zones.js"></script>
 <script src="public-api-hub.js"></script>
 <!-- v6.0 실제 도로 내비: Leaflet 1.9.4 공식 CDN(unpkg). 실패 시 인라인 스크립트가 jsdelivr·cdnjs 로 폴백 로드 -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -11650,8 +11670,8 @@ const POI_RELAYOUT_MS = 200;
 const POI_LAYER_ORDER = ['festivals', 'places', 'museum', 'market', 'farm', 'ice', 'civic'];
 const POI_BOX_W = { festivals: 106, places: 98, museum: 98, market: 98, farm: 98, civic: 86, ice: 98 };
 const mapPoi = {
-  layers: { festivals: true, places: true, museum: false, market: false, farm: false, civic: false, ice: false },
-  counts: { festivals: 0, places: 0, museum: 0, market: 0, farm: 0, civic: 0, ice: 0 },
+  layers: { festivals: true, places: true, museum: false, market: false, farm: false, civic: false, ice: false, av: false }, /* v10.31: av = 🤖 자율주행 */
+  counts: { festivals: 0, places: 0, museum: 0, market: 0, farm: 0, civic: 0, ice: 0, av: 0 },
   selection: {},
   markers: {},
   activeId: '',
@@ -12309,6 +12329,7 @@ function rocToggleMaster() {
   poiSyncUI();
   poiRender();
   if (typeof renderEveryonesMap === 'function') renderEveryonesMap();
+  if (typeof avSyncFromLayer === 'function') avSyncFromLayer();   /* v10.31 자율주행 레이어 동기 */
 }
 function rocSyncMaster() {
   const on = rocAnyLayerOn();
@@ -12333,6 +12354,7 @@ function rocSyncMaster() {
   set('chipMuseum', mapPoi.layers.museum, num(pub('museum')));
   set('chipFarm', mapPoi.layers.farm, num(pub('farm')));
   set('chipMarket', mapPoi.layers.market, num(pub('market')));
+  set('chipAv', mapPoi.layers.av, num(near(typeof AV_ZONES !== 'undefined' ? AV_ZONES.filter(function (z) { return z.status === 'active'; }) : [])));
 }
 function poiSyncUI() {
   rocSyncMaster();
@@ -12356,6 +12378,7 @@ function poiSetLayer(layer, on, persist) {
   poiSyncUI();
   poiRender();
   if (typeof renderEveryonesMap === 'function') renderEveryonesMap();
+  if (typeof avSyncFromLayer === 'function') avSyncFromLayer();   /* v10.31 자율주행 레이어 동기 */
 }
 function poiToggleLayer(layer) { poiSetLayer(layer, !mapPoi.layers[layer]); }
 function poiOpenPlace(id) {
@@ -13231,6 +13254,7 @@ function emLayerRows() {
   addPoi('farm', '체험농장', '공공데이터포털 표준데이터, 인기 과수원', pubN('farm'));
   addPoi('civic', '행정구역·청와대', '광역·기초 자치단체와 국가 상징 기관', (typeof CIVIC_PLACES !== 'undefined') ? CIVIC_PLACES.length : 0);
   addPoi('ice', '블랙아이스', '겨울철 상습 결빙 구간 안전 안내', (typeof getSeasonAlerts === 'function') ? getSeasonAlerts().length : 0);
+  if (typeof AV_ZONES !== 'undefined') addPoi('av', '🤖 자율주행', '국토교통부 자율주행 시범운행지구 운영 57곳(지정해제 5곳) · 충청권·부산 실시간', AV_ZONES.filter(function (z) { return z.status === 'active'; }).length);
   if (typeof originList === 'function') {
     const oAll = originList();
     rows.push({ key: 'origins', group: 'poi', id: 'origins', name: '산·강·고개·지명 유래', on: (typeof mapOrigins !== 'undefined' && !!mapOrigins.on), meta: '확대하면 보이는 산·강·고개·지명 이름과 짧은 유래, 전체 ' + fmtNum(oAll.length) + '곳', count: ((typeof mapOrigins !== 'undefined' && mapOrigins.counts ? mapOrigins.counts.total : 0)) + '곳' });
@@ -13325,7 +13349,7 @@ function emToggleRow(key) {
   }
 }
 /* v10.1 지도 레이어 전체 선택 · 전체 해제 — 11개 토글 상태·localStorage·지도 핀/실시간 레이어를 한 번에 동기화 */
-const EM_POI_LAYER_IDS = ['festivals', 'places', 'museum', 'market', 'farm', 'civic', 'ice'];
+const EM_POI_LAYER_IDS = ['festivals', 'places', 'museum', 'market', 'farm', 'civic', 'ice', 'av']; /* v10.31: av 추가(마스터 토글·전체 선택) */
 function emSetAllLayers(on) {
   const next = !!on;
   /* ① 축제·명소 핀 등 POI 레이어 7종 일괄 ON/OFF + localStorage 저장 + 지도 핀 다시 그리기 */
@@ -13347,6 +13371,7 @@ function emSetAllLayers(on) {
   /* ④ 전국 산·강·고개·마을 유래 레이어(기본 ON) — 전체 선택/해제에 맞춰 함께 켜고 끔 · v10.20 국가지명 실시간도 함께 */
   if (typeof originSetLayer === 'function') originSetLayer(next, false);
   if (typeof originLiveSet === 'function') originLiveSet(next, false);
+  if (typeof avSyncFromLayer === 'function') avSyncFromLayer();   /* v10.31 자율주행 레이어 동기 */
   renderEveryonesMap();
   return next;
 }
@@ -14636,7 +14661,7 @@ $('wkClose').onclick=()=>{$('wkPanel').hidden=true};
 const box=document.getElementById('mapSubChips');if(!box)return;
 const CATS={life:['교육·실생활',['chipMuseum','chipFarm','chipMarket'],[['place','📖 지명 소개']]],
  travel:['여행·레저',['chipFestivals','chipPlaces'],[['cafe','☕ 카페'],['food','🍽 식당']]],
- pro:['전문용도',['chipFuel'],[['rest','🚚 특수차량 쉼터'],['peak','🥾 하이킹'],['pump','🚲 라이딩']]]};
+ pro:['전문용도',['chipFuel','chipAv'],[['rest','🚚 특수차량 쉼터'],['peak','🥾 하이킹'],['pump','🚲 라이딩']]]};
 const ids=Object.values(CATS).flatMap(c=>c[1]);
 const tabs=document.createElement('div');tabs.id='mapCats';box.prepend(tabs);
 const extra=[];
@@ -14654,6 +14679,493 @@ function show(key,user){
 }
 let k='travel';try{const v=localStorage.getItem('mapCat');if(CATS[v])k=v}catch(e){}
 show(k,false);
+})();
+</script>
+<style id="v10-31-av">
+/* v10.31 (12.28.) 자율주행 실증도시 카드 · 정책 요약 카드 · 요약 배너 · 지도 라벨/실시간 자율차 핀 */
+.av-card {
+  position: absolute; z-index: 1003; top: 12px; left: 56px;
+  width: min(310px, calc(100% - 112px)); max-height: calc(100dvh - 190px); overflow-y: auto;
+  padding: 12px 13px 11px; border-radius: 18px;
+  border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 95%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
+  color: var(--ink); box-shadow: var(--shadow-float);
+}
+.av-card[hidden] { display: none; }
+.av-card-close {
+  position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 999px;
+  border: 0; background: transparent; color: var(--ink-muted); font-size: 12px; line-height: 1;
+  display: grid; place-items: center; cursor: pointer;
+}
+.av-card-head { display: flex; align-items: center; gap: 5px; padding-right: 22px; flex-wrap: wrap; }
+.av-card-name { font-size: 15px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.25; }
+.av-badge {
+  flex: 0 0 auto; display: inline-flex; align-items: center; height: 17px; padding: 0 6px; border-radius: 5px;
+  font-size: 10px; font-weight: 700; line-height: 1;
+}
+.av-badge.is-active { background: color-mix(in srgb, #0e8f86 14%, var(--surface)); color: #0b6f68; border: 1px solid color-mix(in srgb, #0e8f86 40%, transparent); }
+.av-badge.is-revoked { background: var(--surface-2); color: var(--ink-muted); border: 1px solid var(--line-strong); }
+.av-badge.is-gwangju { height: auto; padding: 3px 7px; border-radius: 7px; background: #0b5cad; color: #fff; white-space: normal; line-height: 1.35; }
+.av-card-meta { margin-top: 3px; font-size: 11.5px; color: var(--ink-muted); }
+.av-kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 9px 0 0; }
+.av-kv > div { border-radius: 10px; background: var(--surface-2); padding: 6px 8px; }
+.av-kv dt { font-size: 10.5px; color: var(--ink-muted); margin: 0; }
+.av-kv dd { margin: 1px 0 0; font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; word-break: keep-all; }
+.av-kv .av-kv-wide { grid-column: 1 / -1; }
+.av-live { margin-top: 9px; padding: 8px 9px; border-radius: 12px; background: color-mix(in srgb, #0e8f86 7%, var(--surface)); border: 1px solid color-mix(in srgb, #0e8f86 26%, transparent); }
+.av-live-title { margin: 0; font-size: 11px; font-weight: 800; color: #0b6f68; letter-spacing: -0.01em; }
+.av-live-count { margin: 3px 0 0; font-size: 12.5px; font-weight: 800; }
+.av-live-row { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-top: 4px; font-size: 11.5px; }
+.av-live-row b { font-weight: 700; }
+.av-live-row span { color: var(--ink-muted); font-variant-numeric: tabular-nums; text-align: right; }
+.av-live-note { margin: 4px 0 0; font-size: 10.5px; line-height: 1.45; color: var(--ink-muted); word-break: keep-all; }
+.av-card-src { margin: 8px 0 0; font-size: 10.5px; line-height: 1.45; color: var(--ink-muted); word-break: keep-all; }
+.av-card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.av-btn { min-height: 30px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--accent-soft); background: var(--accent-tint); color: var(--accent); font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+.av-btn.is-ghost { border-color: var(--line-strong); background: var(--surface); color: var(--ink-muted); }
+.av-policy-sec { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.av-policy-h { margin: 0; font-size: 11.5px; font-weight: 800; }
+.av-policy-t { margin: 3px 0 0; font-size: 11.5px; line-height: 1.55; word-break: keep-all; }
+.av-policy-t b { font-weight: 700; }
+.av-sched { margin: 4px 0 0; padding: 0; list-style: none; }
+.av-sched li { display: flex; justify-content: space-between; gap: 6px; font-size: 11px; margin-top: 3px; }
+.av-sched li span { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.av-banner {
+  position: absolute; z-index: 1012; left: calc(var(--edge-tight, 10px) + var(--safe-left, 0px)); right: calc(var(--edge-tight, 10px) + var(--safe-right, 0px));
+  bottom: calc(var(--dock-stack-h, 0px) + 16px + var(--safe-bottom, 0px));
+  min-height: 36px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--glass-border, #8884);
+  background: var(--glass-bg-strong, #fff); -webkit-backdrop-filter: var(--glass-blur, blur(22px)); backdrop-filter: var(--glass-blur, blur(22px));
+  box-shadow: var(--glass-highlight, none), var(--glass-shadow, none); color: var(--ink, #2b241d);
+  font: inherit; font-size: 11.5px; font-weight: 700; text-align: center; cursor: pointer;
+}
+.av-banner[hidden] { display: none; }
+body:not([data-tab="nav"]) .av-card, body:not([data-tab="nav"]) .av-banner { display: none; }
+body.is-immersive .av-card, body.is-immersive .av-banner { display: none; }
+.av-anchor { position: relative; display: block; width: 0; height: 0; }
+.av-pill {
+  position: absolute; left: 0; bottom: 7px; transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 2px; padding: 2px 6px; border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid color-mix(in srgb, #0e8f86 45%, transparent);
+  color: #0b6f68; font: inherit; font-size: 10px; font-weight: 800; line-height: 1.2; white-space: nowrap; cursor: pointer;
+  box-shadow: 0 2px 6px -2px rgba(11, 111, 104, 0.4);
+}
+.av-pill.is-revoked { color: #8b8680; border-color: #8b868066; border-style: dashed; background: var(--surface); font-weight: 600; }
+.av-pill.is-gwangju { border-color: #0b5cad; color: #0b5cad; }
+.av-live-pin {
+  position: absolute; left: 0; bottom: 10px; transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px; border-radius: 999px;
+  background: #0b5cad; color: #fff; border: 1.5px solid #fff; font: inherit; font-size: 10.5px; font-weight: 800;
+  line-height: 1.2; white-space: nowrap; cursor: pointer; box-shadow: 0 4px 10px -3px rgba(11, 92, 173, 0.55);
+}
+.av-live-pin.is-busan { background: #c2410c; box-shadow: 0 4px 10px -3px rgba(194, 65, 12, 0.55); }
+</style>
+
+<script>
+/* ==========================================================================
+   v10.31 (12.28.) 🤖 자율주행 실증도시 레이어 + 실시간 자율버스
+   --------------------------------------------------------------------------
+   · av-zones.js(window.AV_ZONES 62곳 = 운영 57 + 지정해제 5 · window.AV_POLICY '27 계획)을 지도에 표시
+   · 운영 지구 = 시안/틸 반투명 원 + 점선(고시 영역 개략 표시) · 지정해제 = 회색 점선(선택 시 표시 · 기본 숨김)
+   · 지구 탭 → #avZoneCard(지구명·관할·면적/연장·상한·최초지정일(최종변경일)·출처·실시간 운행현황)
+   · 실시간: Worker /av/tago-bus(충청권 A노선) + /av/busan-bus(부산 오시리아) — 실제 좌표가 있는 차량만 지도 핀
+   · #avPolicyCard = 국토교통부 자율주행실증추진단 보도자료(2026.12.28.) '27 실증도시 확대·무인 DRT 요약
+   · 칩 #chipAv 는 mapPoi.layers.av 와 연동(마스터 토글 · 모두의 지도 시트 행 · '#mapCats' 전문용도 탭)
+   ========================================================================== */
+(function () {
+  var AV_API = 'https://rocent-opinet-proxy.atmcasa22.workers.dev/av';
+  var AV_REVOKED_KEY = 'rocent_av_show_revoked';
+  var AV_LIVE_TTL_MS = 45 * 1000;
+  var ZONES = (typeof window.AV_ZONES !== 'undefined' && Array.isArray(window.AV_ZONES)) ? window.AV_ZONES : [];
+  var ZMETA = window.AV_ZONES_META || {};
+  var POL = window.AV_POLICY || {};
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  };
+  var avState = {
+    circles: {}, pills: {}, liveMarks: [], live: null, liveAt: 0, liveLoading: false, liveErr: '',
+    showRevoked: false, cardZone: '', bound: false, labelTimer: 0
+  };
+  function avMap() {
+    try { if (typeof poiMap === 'function') return poiMap(); } catch (e) {}
+    return null;
+  }
+  function avLayerOn() {
+    try { return !!(typeof mapPoi !== 'undefined' && mapPoi && mapPoi.layers && mapPoi.layers.av); } catch (e) { return false; }
+  }
+  function avZoneById(id) {
+    for (var i = 0; i < ZONES.length; i++) if (ZONES[i].id === id) return ZONES[i];
+    return null;
+  }
+  function avFmtNum(n) {
+    var v = Number(n);
+    if (!isFinite(v)) return String(n == null ? '' : n);
+    return (Math.round(v * 1000) / 1000).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function avAsOfText(s) {
+    var m = /^(\d{4})-(\d{2})$/.exec(String(s || ''));
+    return m ? ('\'' + m[1].slice(2) + '년 ' + Number(m[2]) + '월') : String(s || '');
+  }
+  function avViewport(map) {
+    try {
+      if (map && typeof map.getBounds === 'function') {
+        var b = map.getBounds();
+        if (b && typeof b.getSouth === 'function') {
+          var s = Number(b.getSouth()), n = Number(b.getNorth()), w = Number(b.getWest()), e = Number(b.getEast());
+          var z = (typeof map.getZoom === 'function') ? Number(map.getZoom()) : 8;
+          if (isFinite(s) && isFinite(n) && isFinite(w) && isFinite(e)) return { south: s, north: n, west: w, east: e, zoom: isFinite(z) ? z : 8 };
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+  function avEnsurePane(map) {
+    try {
+      if (!map || typeof map.createPane !== 'function') return null;
+      var pane = (typeof map.getPane === 'function') ? map.getPane('avPane') : null;
+      if (!pane) pane = map.createPane('avPane');
+      if (pane && pane.style) pane.style.zIndex = '585';
+      return 'avPane';
+    } catch (e) { return null; }
+  }
+  function avRemoveLayer(map, layer) {
+    if (!layer) return;
+    try {
+      if (map && typeof map.removeLayer === 'function') map.removeLayer(layer);
+      else if (typeof layer.remove === 'function') layer.remove();
+    } catch (e) {}
+  }
+  function avClear() {
+    var map = avMap();
+    Object.keys(avState.circles).forEach(function (k) { avRemoveLayer(map, avState.circles[k]); });
+    Object.keys(avState.pills).forEach(function (k) { avRemoveLayer(map, avState.pills[k]); });
+    avState.liveMarks.forEach(function (m) { avRemoveLayer(map, m); });
+    avState.circles = {}; avState.pills = {}; avState.liveMarks = [];
+  }
+  /* 지구 영역 원 — 운영: 시안/틸 · 지정해제(선택 시): 회색 */
+  function avRender() {
+    avClear();
+    if (!avLayerOn()) return;
+    var map = avMap();
+    if (!map || !window.L || typeof window.L.circle !== 'function') return;
+    ZONES.forEach(function (z) {
+      if (z.status !== 'active' && !avState.showRevoked) return;
+      var st = z.status === 'revoked';
+      var c = null;
+      try {
+        c = window.L.circle([z.lat, z.lng], {
+          radius: Math.round(Number(z.r) * 1000), interactive: true,
+          color: st ? '#8b8680' : '#0e8f86', weight: st ? 1.2 : 1.4, opacity: st ? 0.7 : 0.85,
+          dashArray: st ? '2 6' : '5 6', fillColor: st ? '#8b8680' : '#1fb3a2', fillOpacity: st ? 0.04 : 0.09,
+          bubblingMouseEvents: false
+        });
+        if (c && typeof c.addTo === 'function') c.addTo(map);
+        if (c && typeof c.on === 'function') c.on('click', function () { avOpenZone(z.id); });
+      } catch (e) {}
+      if (c) avState.circles[z.id] = c;
+    });
+    if (typeof mapPoi !== 'undefined' && mapPoi && mapPoi.counts) mapPoi.counts.av = ZONES.filter(function (z) { return z.status === 'active'; }).length;
+    avRenderLabels();
+    avRenderLive();
+  }
+  /* 지구 이름 알약 라벨 — 뷰포트 안 · 화면 겹침 회피(간단 박스) · 최대 16개 */
+  function avRenderLabels() {
+    var map = avMap();
+    Object.keys(avState.pills).forEach(function (k) { avRemoveLayer(map, avState.pills[k]); });
+    avState.pills = {};
+    if (!avLayerOn() || !map || !window.L || typeof window.L.marker !== 'function' || typeof window.L.divIcon !== 'function') return;
+    var vp = avViewport(map);
+    if (!vp) return;
+    var hasPt = (typeof map.latLngToContainerPoint === 'function');
+    var occupied = [];
+    var cand = ZONES.filter(function (z) {
+      if (z.status !== 'active' && !avState.showRevoked) return false;
+      return z.lat >= vp.south && z.lat <= vp.north && z.lng >= vp.west && z.lng <= vp.east;
+    });
+    var cLat = (vp.south + vp.north) / 2, cLng = (vp.west + vp.east) / 2;
+    cand.sort(function (a, b) {
+      var da = Math.pow(a.lat - cLat, 2) + Math.pow(a.lng - cLng, 2), db = Math.pow(b.lat - cLat, 2) + Math.pow(b.lng - cLng, 2);
+      return da - db;
+    });
+    var pane = avEnsurePane(map);
+    var placed = 0;
+    for (var i = 0; i < cand.length && placed < 16; i++) {
+      var z = cand[i];
+      if (hasPt) {
+        var pt = null;
+        try { pt = map.latLngToContainerPoint([z.lat, z.lng]); } catch (e) { pt = null; }
+        if (pt && isFinite(pt.x) && isFinite(pt.y)) {
+          var w = 22 + String(z.short || '').length * 9;
+          var box = [pt.x - w / 2, pt.y - 30, pt.x + w / 2, pt.y - 6];
+          var clash = false;
+          for (var k = 0; k < occupied.length; k++) {
+            var o = occupied[k];
+            if (box[0] < o[2] + 2 && box[2] > o[0] - 2 && box[1] < o[3] + 2 && box[3] > o[1] - 2) { clash = true; break; }
+          }
+          if (clash) continue;
+          occupied.push(box);
+        }
+      }
+      var cls = 'av-pill' + (z.status === 'revoked' ? ' is-revoked' : '') + (z.gwangju ? ' is-gwangju' : '');
+      var html = '<span class="av-anchor"><button type="button" class="' + cls + '" data-av-id="' + esc(z.id) + '" aria-label="' + esc(z.name) + ' 자율주행 지구">🤖 ' + esc(z.short) + '</button></span>';
+      var mk = null;
+      try {
+        var opts = { icon: window.L.divIcon({ className: 'av-label', html: html, iconSize: [0, 0], iconAnchor: [0, 0] }), keyboard: false, title: z.name };
+        if (pane) opts.pane = pane;
+        mk = window.L.marker([z.lat, z.lng], opts);
+        if (mk && typeof mk.addTo === 'function') mk.addTo(map);
+        if (mk && typeof mk.on === 'function') mk.on('click', (function (zz) { return function () { avOpenZone(zz.id); }; })(z));
+      } catch (e) { mk = null; }
+      if (mk) { avState.pills[z.id] = mk; placed++; }
+    }
+  }
+  /* 실시간 자율차 핀 — Worker 응답에 실제 좌표가 있는 차량만 (가짜/모의 차량 0) */
+  function avRenderLive() {
+    var map = avMap();
+    avState.liveMarks.forEach(function (m) { avRemoveLayer(map, m); });
+    avState.liveMarks = [];
+    if (!avLayerOn() || !map || !window.L || typeof window.L.marker !== 'function' || typeof window.L.divIcon !== 'function') return;
+    var live = avState.live;
+    if (!live) return;
+    var pane = avEnsurePane(map);
+    function addPin(lat, lng, label, aria, isBusan, zoneId) {
+      var la = Number(lat), ln = Number(lng);
+      if (!isFinite(la) || !isFinite(ln) || la < 33 || la > 39 || ln < 124 || ln > 132.5) return;
+      var html = '<span class="av-anchor"><button type="button" class="av-live-pin' + (isBusan ? ' is-busan' : '') + '" aria-label="' + esc(aria) + '">🤖 ' + esc(label) + '</button></span>';
+      var mk = null;
+      try {
+        var opts = { icon: window.L.divIcon({ className: 'av-live-marker', html: html, iconSize: [0, 0], iconAnchor: [0, 0] }), keyboard: false, title: aria };
+        if (pane) opts.pane = pane;
+        mk = window.L.marker([la, ln], opts);
+        if (mk && typeof mk.addTo === 'function') mk.addTo(map);
+        if (mk && typeof mk.on === 'function') mk.on('click', function () { avOpenZone(zoneId); });
+      } catch (e) { mk = null; }
+      if (mk) avState.liveMarks.push(mk);
+    }
+    var tago = live.tago;
+    if (tago && Array.isArray(tago.vehicles)) {
+      tago.vehicles.forEach(function (v) {
+        var zid = String(v.city) === '12' ? 'sejong' : 'chungcheong';
+        addPin(v.lat, v.lng, (v.routeNo || 'A') + ' · ' + (v.vehicleNo || '자율버스'), '자율주행버스 ' + (v.routeNo || '') + ' ' + (v.vehicleNo || ''), false, zid);
+      });
+    }
+    var busan = live.busan;
+    if (busan && busan.liveNow && Array.isArray(busan.driving)) {
+      busan.driving.forEach(function (d) {
+        addPin(d.lat, d.lng, (d.routeNo || '') + ' · ' + (d.vehicleNo || d.terminalId || 'BigAi'), '부산 자율주행버스 ' + (d.vehicleNo || ''), true, 'busan-osiria');
+      });
+    }
+  }
+  function avFetchLive(force) {
+    if (!force && avState.live && (Date.now() - avState.liveAt) < AV_LIVE_TTL_MS) return;
+    if (avState.liveLoading) return;
+    if (typeof fetch !== 'function') return;
+    avState.liveLoading = true;
+    var get = function (u) {
+      try {
+        return fetch(u).then(function (r) { return (r && r.ok) ? r.json() : null; }).catch(function () { return null; });
+      } catch (e) { return Promise.resolve(null); }
+    };
+    Promise.all([get(AV_API + '/tago-bus'), get(AV_API + '/busan-bus')]).then(function (res) {
+      avState.liveLoading = false;
+      avState.liveAt = Date.now();
+      avState.live = { tago: res[0], busan: res[1] };
+      avState.liveErr = (!res[0] && !res[1]) ? 'fail' : '';
+      avRenderLive();
+      avRefreshCard();
+    });
+  }
+  /* 지구 상세 카드 — 실시간 운행현황 블록 */
+  function avTagoLiveHtml(z) {
+    var t = avState.live && avState.live.tago;
+    var h = '<div class="av-live" data-av-live="tago"><p class="av-live-title">실시간 자율주행버스 · 국토교통부 TAGO</p>';
+    if (!t) return h + '<p class="av-live-note">실시간 정보를 불러오지 못했습니다 · 잠시 후 다시 시도해 주세요</p></div>';
+    var only = z.id === 'sejong' ? ['12'] : null;
+    var routes = (t.routes || []).filter(function (r) { return !only || only.indexOf(String(r.city)) !== -1; });
+    var vs = (t.vehicles || []).filter(function (v) { return !only || only.indexOf(String(v.city)) !== -1; });
+    if (!routes.length) return h + '<p class="av-live-note">노선 정보를 불러오지 못했습니다</p></div>';
+    h += '<p class="av-live-count">' + (vs.length ? ('운행 중 ' + vs.length + '대') : '현재 실시간 운행 차량 없음') + '</p>';
+    routes.forEach(function (r) {
+      h += '<div class="av-live-row"><b>' + esc(r.routeNo) + ' · ' + esc(r.cityName || '') + '</b><span>' + (r.count ? (r.count + '대 운행') : '운행 없음') + '</span></div>';
+    });
+    vs.forEach(function (v) {
+      h += '<div class="av-live-row"><b>🚌 ' + esc(v.routeNo) + ' · ' + esc(v.vehicleNo || '차량') + '</b><span>' + esc(v.nodeName || v.nodeId || '') + ' ' + Number(v.lat).toFixed(4) + ', ' + Number(v.lng).toFixed(4) + '</span></div>';
+    });
+    h += '<p class="av-live-note">' + esc(vs.length ? 'TAGO 버스위치정보 실시간' : (t.note || '현재 실시간 운행 차량 없음 · 운행 시간대에만 표시')) +
+      (t.sessionLimited ? ' · TAGO 세션 한도로 일부 노선은 조회하지 못했습니다' : '') + '</p>';
+    return h + '</div>';
+  }
+  function avBusanLiveHtml(z) {
+    var b = avState.live && avState.live.busan;
+    var h = '<div class="av-live" data-av-live="busan"><p class="av-live-title">실시간 자율주행버스 · 부산 오시리아 (BigAi)</p>';
+    if (!b) return h + '<p class="av-live-note">실시간 정보를 불러오지 못했습니다 · 잠시 후 다시 시도해 주세요</p></div>';
+    var vnames = (b.vehicles || []).map(function (v) { return (v.name || v.no) + '(' + v.no + ')'; }).join(' · ');
+    h += '<p class="av-live-count">' + ((b.liveNow && b.drivingCount) ? ('운행 중 ' + b.drivingCount + '대') : '현재 실시간 운행 차량 없음') + '</p>';
+    (b.driving || []).forEach(function (d) {
+      h += '<div class="av-live-row"><b>🚌 ' + esc(d.vehicleNo || d.terminalId) + ' · ' + esc(d.routeNo || '') + '</b><span>속도 ' + (d.speed == null ? '–' : d.speed) + 'km/h' + (d.stationId ? ' · ' + esc(d.stationId) : '') + '</span></div>';
+    });
+    (b.status || []).forEach(function (s) {
+      h += '<div class="av-live-row"><b>' + esc(s.terminalId) + ' ' + esc(s.runTypeLabel || '상태') + '</b><span>속도 ' + (s.speed == null ? '–' : s.speed) + ' · 센서 레이더 ' + (s.radarStatus == null ? '–' : s.radarStatus) + '·라이다 ' + (s.lidarStatus == null ? '–' : s.lidarStatus) + '·카메라 ' + (s.cameraStatus == null ? '–' : s.cameraStatus) + '</span></div>';
+    });
+    h += '<p class="av-live-note">' + esc(b.note || '') + ' · 차량 ' + (b.vehicleCount || 0) + '대: ' + esc(vnames) + (b.logDate ? ' · 기록 ' + esc(b.logDate) : '') + '</p>';
+    return h + '</div>';
+  }
+  function avLiveHtml(z) {
+    if (!z.live) {
+      return '<div class="av-live"><p class="av-live-title">실시간 자율차 운행현황</p><p class="av-live-note">이 지구는 아직 실시간 데이터가 연동되지 않았습니다 · 현재 연동: 충청권 자율주행버스 A1~A5(TAGO) · 부산(오시리아) 자율주행버스</p></div>';
+    }
+    if (!avState.live) {
+      return '<div class="av-live"><p class="av-live-title">실시간 자율차 운행현황</p><p class="av-live-note">' + (avState.liveErr ? '실시간 정보를 불러오지 못했습니다 · 잠시 후 다시 시도해 주세요' : '불러오는 중…') + '</p></div>';
+    }
+    if (z.live === 'tago') return avTagoLiveHtml(z);
+    if (z.live === 'busan') return avBusanLiveHtml(z);
+    return '';
+  }
+  function avZoneCardHtml(z) {
+    var st = z.status === 'revoked';
+    var h = '<div class="av-card-head"><span class="av-card-name">🤖 ' + esc(z.name) + '</span>' +
+      '<span class="av-badge ' + (st ? 'is-revoked' : 'is-active') + '">' + (st ? ('지정해제' + (z.revoked ? ' ' + esc(z.revoked) : '')) : '운영 중') + '</span></div>';
+    h += '<div class="av-card-meta">' + esc(z.region) + ' · 자율주행자동차 시범운행지구</div>';
+    if (z.gwangju) h += '<div class="av-badge is-gwangju" style="margin-top:6px" data-av-badge="gwangju">' + esc(z.badge || '') + '</div>';
+    h += '<dl class="av-kv">' +
+      '<div><dt>면적 / 연장</dt><dd>' + avFmtNum(z.area) + '㎢ / ' + avFmtNum(z.length) + '㎞</dd></div>' +
+      '<div><dt>상한 (여객 / 화물)</dt><dd>' + z.paxCap + '대 / ' + z.cargoCap + '대</dd></div>' +
+      '<div class="av-kv-wide"><dt>최초지정일 (최종변경일)</dt><dd>' + esc(z.first) + (z.last ? ' (' + esc(z.last) + ')' : '') + '</dd></div>' +
+      '<div class="av-kv-wide"><dt>대표 서비스</dt><dd>' + (z.service ? esc(z.service) : '공식 표에 미기재') + '</dd></div>' +
+      '</dl>';
+    h += avLiveHtml(z);
+    if (z.gwangju && POL.city && POL.city.gwangju) h += '<p class="av-live-note">' + esc(POL.city.gwangju) + '</p>';
+    h += '<p class="av-card-src">출처: ' + esc(ZMETA.source || 'avzone.koti.re.kr') + ' (\'' + esc(avAsOfText(ZMETA.asOf)) + ' 기준) · ' + esc(ZMETA.note || '') + '</p>';
+    return h;
+  }
+  function avPolicyHtml() {
+    var pr = POL.press || {}, c = POL.city || {}, d = POL.drt || {};
+    var h = '<div class="av-card-head"><span class="av-card-name">📋 ' + esc(POL.title || '') + '</span></div>';
+    h += '<div class="av-card-meta">' + esc(pr.org || '국토교통부') + ' 보도자료 · ' + esc(pr.date || '') + ' ' + esc(pr.time || '') + '</div>';
+    if (POL.briefing) h += '<p class="av-policy-t"><b>사전설명회</b> ' + esc(POL.briefing.when || '') + ' · ' + esc(POL.briefing.where || '') + '<br>' + esc(POL.briefing.what || '') + '</p>';
+    h += '<div class="av-policy-sec"><p class="av-policy-h">① ' + esc(c.title || '') + '</p><p class="av-policy-t">' + esc(c.now || '') + ' → <b>' + esc(c.plan || '') + '</b></p>';
+    if (c.detail) h += '<p class="av-policy-t">' + esc(c.detail) + '</p>';
+    if (c.gwangju) h += '<p class="av-policy-t"><b>광주(5개 자치구)</b> ' + esc(c.gwangju) + '</p>';
+    h += '</div><div class="av-policy-sec"><p class="av-policy-h">② ' + esc(d.title || '') + '</p><p class="av-policy-t"><b>' + esc(d.scale || '') + '</b></p>';
+    if (d.phase) h += '<p class="av-policy-t">' + esc(d.phase) + '</p>';
+    if (d.target) h += '<p class="av-policy-t">' + esc(d.target) + '</p>';
+    h += '</div><div class="av-policy-sec"><p class="av-policy-h">③ 공모 일정 (2027년)</p><ul class="av-sched">';
+    (POL.schedule || []).forEach(function (s) {
+      var f = String(s.from || '').slice(5).replace('-', '.'), t = String(s.to || '').slice(5).replace('-', '.');
+      h += '<li><b>' + esc(s.who) + '</b><span>' + esc(f) + '~' + esc(t) + ' (' + s.days + '일)</span></li>';
+    });
+    h += '</ul></div>';
+    h += '<p class="av-card-src">출처: ' + esc(pr.source || '국토교통부') + (pr.headline ? ' · 「' + esc(pr.headline) + '」' : '') + '</p>';
+    return h;
+  }
+  function avSyncActionBtns() {
+    var rb = $('avRevokedBtn');
+    if (rb) rb.textContent = avState.showRevoked ? '지정해제 5곳 숨기기' : '지정해제 5곳 표시';
+  }
+  function avToggleRevoked() {
+    avState.showRevoked = !avState.showRevoked;
+    try { localStorage.setItem(AV_REVOKED_KEY, avState.showRevoked ? '1' : '0'); } catch (e) {}
+    avSyncActionBtns();
+    avRender();
+    avRefreshCard();
+  }
+  function avRefreshCard() {
+    if (!avState.cardZone) return;
+    var z = avZoneById(avState.cardZone);
+    var card = $('avZoneCard'), body = $('avZoneCardBody');
+    if (!z || !card || !body) return;
+    var pol = $('avPolicyCard');
+    if (pol && !pol.hidden) return;
+    body.innerHTML = avZoneCardHtml(z);
+    card.hidden = false;
+    avSyncActionBtns();
+  }
+  function avOpenZone(id) {
+    var z = avZoneById(id);
+    if (!z) return;
+    avState.cardZone = id;
+    try { if (typeof fuelCloseCard === 'function') fuelCloseCard(); } catch (e) {}
+    try { if (typeof originClose === 'function') originClose(); } catch (e) {}
+    try { if (typeof weatherCloseCard === 'function') weatherCloseCard(); } catch (e) {}
+    var pol = $('avPolicyCard'); if (pol) pol.hidden = true;
+    var card = $('avZoneCard'), body = $('avZoneCardBody');
+    if (!card || !body) return;
+    body.innerHTML = avZoneCardHtml(z);
+    card.hidden = false;
+    avSyncActionBtns();
+    if (!avState.live && !avState.liveLoading) avFetchLive(true);
+  }
+  function avOpenPolicy() {
+    var card = $('avPolicyCard'), body = $('avPolicyCardBody');
+    if (!card || !body) return;
+    body.innerHTML = avPolicyHtml();
+    card.hidden = false;
+    var zc = $('avZoneCard'); if (zc) zc.hidden = true;
+  }
+  function avClosePolicy() {
+    var card = $('avPolicyCard');
+    if (card) card.hidden = true;
+    if (avState.cardZone) avRefreshCard();
+  }
+  function avCloseCards() {
+    avState.cardZone = '';
+    var c1 = $('avZoneCard'); if (c1) c1.hidden = true;
+    var c2 = $('avPolicyCard'); if (c2) c2.hidden = true;
+  }
+  function avOnMapMove() {
+    if (!avLayerOn()) return;
+    if (avState.labelTimer) { try { clearTimeout(avState.labelTimer); } catch (e) {} }
+    avState.labelTimer = setTimeout(function () { avState.labelTimer = 0; if (avLayerOn()) avRenderLabels(); }, 140);
+  }
+  /* 레이어 ON/OFF 동기 — 칩 · 마스터 토글 · 모두의 지도 시트 · 전체 선택/해제에서 호출 */
+  function avSyncFromLayer() {
+    var on = avLayerOn();
+    avBindMap();
+    var bn = $('avBanner');
+    if (bn) bn.hidden = !on;
+    if (on) {
+      avRender();
+      avFetchLive(false);
+    } else {
+      avClear();
+      avCloseCards();
+    }
+  }
+  function avBindMap() {
+    if (avState.bound) return;
+    var map = avMap();
+    if (map && typeof map.on === 'function') {
+      avState.bound = true;
+      try { map.on('moveend', avOnMapMove); map.on('zoomend', avOnMapMove); } catch (e) {}
+    }
+  }
+  function initAvLayer() {
+    try { avState.showRevoked = localStorage.getItem(AV_REVOKED_KEY) === '1'; } catch (e) {}
+    var chip = $('chipAv');
+    if (chip) chip.addEventListener('click', function () { if (typeof poiToggleLayer === 'function') poiToggleLayer('av'); });
+    var c1 = $('avZoneCardClose');
+    if (c1) c1.addEventListener('click', function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); avCloseCards(); });
+    var c2 = $('avPolicyCardClose');
+    if (c2) c2.addEventListener('click', function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); avClosePolicy(); });
+    var bn = $('avBanner');
+    if (bn) bn.addEventListener('click', function () { avOpenPolicy(); });
+    var pb = $('avPolicyBtn');
+    if (pb) pb.addEventListener('click', function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); avOpenPolicy(); });
+    var rb = $('avRevokedBtn');
+    if (rb) rb.addEventListener('click', function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); avToggleRevoked(); });
+    avBindMap();
+    avSyncActionBtns();
+    avSyncFromLayer();
+    if (typeof rocSyncMaster === 'function') { try { rocSyncMaster(); } catch (e) {} }
+  }
+  window.avSyncFromLayer = avSyncFromLayer;
+  window.AV_LAYER = {
+    state: avState, zones: ZONES, meta: ZMETA, policy: POL,
+    render: avRender, sync: avSyncFromLayer, fetchLive: avFetchLive, renderLive: avRenderLive,
+    openZone: avOpenZone, openPolicy: avOpenPolicy, closePolicy: avClosePolicy, closeCards: avCloseCards,
+    zoneCardHtml: avZoneCardHtml, policyHtml: avPolicyHtml, liveHtml: avLiveHtml, tagoLiveHtml: avTagoLiveHtml, busanLiveHtml: avBusanLiveHtml
+  };
+  initAvLayer();
 })();
 </script>
 <style>
