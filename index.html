@@ -3417,7 +3417,7 @@ body.is-immersive #followResumeBtn * { pointer-events: auto !important; }
 <div class="menu-scrim" id="menuScrim"></div>
 <aside class="menu-drawer" id="menuDrawer" role="dialog" aria-modal="true" aria-label="설정" aria-hidden="true">
   <div class="menu-head">
-    <span class="menu-title">설정 <small style="font-weight:400">v10.31 · 12.28.</small></span>
+    <span class="menu-title">설정 <small style="font-weight:400">v10.32 · 12.28.</small></span>
     <button type="button" class="icon-btn" id="menuClose" aria-label="메뉴 닫기">✕</button>
   </div>
   <div class="menu-body">
@@ -14703,7 +14703,7 @@ show(k,false);
   flex: 0 0 auto; display: inline-flex; align-items: center; height: 17px; padding: 0 6px; border-radius: 5px;
   font-size: 10px; font-weight: 700; line-height: 1;
 }
-.av-badge.is-active { background: color-mix(in srgb, #0e8f86 14%, var(--surface)); color: #0b6f68; border: 1px solid color-mix(in srgb, #0e8f86 40%, transparent); }
+.av-badge.is-active { background: color-mix(in srgb, #7C5CE0 14%, var(--surface)); color: #5B3FC4; border: 1px solid color-mix(in srgb, #7C5CE0 40%, transparent); }
 .av-badge.is-revoked { background: var(--surface-2); color: var(--ink-muted); border: 1px solid var(--line-strong); }
 .av-badge.is-gwangju { height: auto; padding: 3px 7px; border-radius: 7px; background: #0b5cad; color: #fff; white-space: normal; line-height: 1.35; }
 .av-card-meta { margin-top: 2px; font-size: 11px; color: var(--ink-muted); }
@@ -14712,8 +14712,8 @@ show(k,false);
 .av-kv dt { font-size: 10px; color: var(--ink-muted); margin: 0; }
 .av-kv dd { margin: 0; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; word-break: keep-all; }
 .av-kv .av-kv-wide { grid-column: 1 / -1; }
-.av-live { margin-top: 7px; padding: 6px 8px; border-radius: 11px; background: color-mix(in srgb, #0e8f86 7%, var(--surface)); border: 1px solid color-mix(in srgb, #0e8f86 26%, transparent); }
-.av-live-title { margin: 0; font-size: 10.5px; font-weight: 800; color: #0b6f68; letter-spacing: -0.01em; }
+.av-live { margin-top: 7px; padding: 6px 8px; border-radius: 11px; background: color-mix(in srgb, #7C5CE0 7%, var(--surface)); border: 1px solid color-mix(in srgb, #7C5CE0 26%, transparent); }
+.av-live-title { margin: 0; font-size: 10.5px; font-weight: 800; color: #5B3FC4; letter-spacing: -0.01em; }
 .av-live-count { margin: 2px 0 0; font-size: 12px; font-weight: 800; }
 .av-live-row { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-top: 3px; font-size: 11px; }
 .av-live-row b { font-weight: 700; }
@@ -14745,9 +14745,9 @@ body.is-immersive .av-card, body.is-immersive .av-banner { display: none; }
 .av-pill {
   position: absolute; left: 0; bottom: 7px; transform: translateX(-50%);
   display: inline-flex; align-items: center; gap: 2px; padding: 2px 6px; border-radius: 999px;
-  background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid color-mix(in srgb, #0e8f86 45%, transparent);
-  color: #0b6f68; font: inherit; font-size: 10px; font-weight: 800; line-height: 1.2; white-space: nowrap; cursor: pointer;
-  box-shadow: 0 2px 6px -2px rgba(11, 111, 104, 0.4);
+  background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid color-mix(in srgb, #7C5CE0 45%, transparent);
+  color: #5B3FC4; font: inherit; font-size: 10px; font-weight: 800; line-height: 1.2; white-space: nowrap; cursor: pointer;
+  box-shadow: 0 2px 6px -2px rgba(91, 63, 196, 0.4);
 }
 .av-pill.is-revoked { color: #8b8680; border-color: #8b868066; border-style: dashed; background: var(--surface); font-weight: 600; }
 .av-pill.is-gwangju { border-color: #0b5cad; color: #0b5cad; }
@@ -14842,12 +14842,21 @@ body.is-immersive .av-card, body.is-immersive .av-banner { display: none; }
     avState.liveMarks.forEach(function (m) { avRemoveLayer(map, m); });
     avState.circles = {}; avState.pills = {}; avState.liveMarks = [];
   }
-  /* 지구 영역 원 — 운영: 시안/틸 · 지정해제(선택 시): 회색 */
+  function avEnsureGrad() {
+    if (document.getElementById('avZoneGrad')) return;
+    var box = document.createElement('div');
+    box.innerHTML = '<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><radialGradient id="avZoneGrad">' +
+      '<stop offset="0%" stop-color="#7C5CE0" stop-opacity="0.24"/><stop offset="60%" stop-color="#7C5CE0" stop-opacity="0.11"/>' +
+      '<stop offset="100%" stop-color="#7C5CE0" stop-opacity="0"/></radialGradient></defs></svg>';
+    document.body.appendChild(box.firstChild);
+  }
+  /* 지구 영역 원 — 운영: 보라 · 지정해제(선택 시): 회색 */
   function avRender() {
     avClear();
     if (!avLayerOn()) return;
     var map = avMap();
     if (!map || !window.L || typeof window.L.circle !== 'function') return;
+    avEnsureGrad();
     ZONES.forEach(function (z) {
       if (z.status !== 'active' && !avState.showRevoked) return;
       var st = z.status === 'revoked';
@@ -14855,8 +14864,9 @@ body.is-immersive .av-card, body.is-immersive .av-banner { display: none; }
       try {
         c = window.L.circle([z.lat, z.lng], {
           radius: Math.round(Number(z.r) * 1000), interactive: true,
-          color: st ? '#8b8680' : '#0e8f86', weight: st ? 1.2 : 1.4, opacity: st ? 0.7 : 0.85,
-          dashArray: st ? '2 6' : '5 6', fillColor: st ? '#8b8680' : '#1fb3a2', fillOpacity: st ? 0.04 : 0.09,
+          /* 운영 지구: 테두리 없이 중심→가장자리로 옅어지는 보라 그라데이션 (해제 지구는 옅은 회색) */
+          stroke: !!st, color: '#8b8680', weight: 1, opacity: 0.4, dashArray: '2 6',
+          fillColor: st ? '#8b8680' : 'url(#avZoneGrad)', fillOpacity: st ? 0.04 : 1,
           bubblingMouseEvents: false
         });
         if (c && typeof c.addTo === 'function') c.addTo(map);
@@ -15035,6 +15045,7 @@ body.is-immersive .av-card, body.is-immersive .av-banner { display: none; }
       '</dl>';
     h += avLiveHtml(z);
     if (z.gwangju && POL.city && POL.city.gwangju) h += '<p class="av-live-note">' + esc(POL.city.gwangju) + '</p>';
+    h += '<p class="av-live-note">지도의 보라색 원은 대략적인 위치 표시이며, 실제 지정 구역·운행 노선과 다를 수 있습니다.</p>';
     h += '<p class="av-card-src">출처: ' + esc(ZMETA.source || 'avzone.koti.re.kr') + ' (' + esc(avAsOfText(ZMETA.asOf)) + ' 기준) · ' + esc(ZMETA.note || '') + '</p>';
     return h;
   }
