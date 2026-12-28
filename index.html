@@ -14864,8 +14864,8 @@ body.is-immersive .av-card, body.is-immersive .av-banner { display: none; }
       try {
         c = window.L.circle([z.lat, z.lng], {
           radius: Math.round(Number(z.r) * 1000), interactive: true,
-          /* 운영 지구: 테두리 없이 중심→가장자리로 옅어지는 보라 그라데이션 (해제 지구는 옅은 회색) */
-          stroke: !!st, color: '#8b8680', weight: 1, opacity: 0.4, dashArray: '2 6',
+          /* 운영 지구: 옅은 점선 경계 + 중심→가장자리로 옅어지는 보라 그라데이션 (해제 지구는 옅은 회색) */
+          stroke: true, color: st ? '#8b8680' : '#7C5CE0', weight: 1, opacity: st ? 0.4 : 0.38, dashArray: st ? '2 6' : '3 5',
           fillColor: st ? '#8b8680' : 'url(#avZoneGrad)', fillOpacity: st ? 0.04 : 1,
           bubblingMouseEvents: false
         });
